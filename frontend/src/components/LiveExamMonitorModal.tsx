@@ -366,16 +366,26 @@ export function LiveExamMonitorModal({
     if (!data || !data.students) return;
     setCopyMenuOpen(false);
 
+    const sortedStudents = [...data.students].sort((a, b) => {
+      const aLast = (a.last_name || a.name || "").trim().toLowerCase();
+      const bLast = (b.last_name || b.name || "").trim().toLowerCase();
+      const lastCmp = aLast.localeCompare(bLast);
+      if (lastCmp !== 0) return lastCmp;
+      const aFirst = (a.first_name || "").trim().toLowerCase();
+      const bFirst = (b.first_name || "").trim().toLowerCase();
+      return aFirst.localeCompare(bFirst);
+    });
+
     let textToCopy = "";
     if (mode === "scores") {
-      // Single column of scores matching the roster order: perfect for pasting into Excel
-      textToCopy = data.students
+      // Single column of scores matching the alphabetical roster order: perfect for pasting into Excel
+      textToCopy = sortedStudents
         .map((s) => (s.status === "SUBMITTED" ? String(s.total_score ?? 0) : "0"))
         .join("\n");
       setCopiedType("Scores Copied!");
     } else if (mode === "id_score") {
       // 2 columns: Student ID \t Score
-      const rows = data.students.map((s) => {
+      const rows = sortedStudents.map((s) => {
         const id = s.full_student_id || `02000${String(s.student_number).padStart(6, "0")}`;
         const score = s.status === "SUBMITTED" ? (s.total_score ?? 0) : 0;
         return `${id}\t${score}`;
@@ -396,7 +406,7 @@ export function LiveExamMonitorModal({
         "Violations",
         "Submitted At",
       ];
-      const rows = data.students.map((s, idx) => {
+      const rows = sortedStudents.map((s, idx) => {
         const isAbsent = s.status === "NOT_JOINED";
         const attendance = isAbsent ? "ABSENT" : "PRESENT";
         const score = s.status === "SUBMITTED" ? (s.total_score ?? 0) : 0;

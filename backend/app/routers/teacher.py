@@ -2539,6 +2539,18 @@ async def scan_sheet(
 
 # ─── Section Exam Gradebook & Excel Export ───────────────────
 
+def _student_name_sort_key(st: Student) -> tuple[str, str, int]:
+    """Sort students alphabetically by (last_name, first_name, student_number)."""
+    u = st.user
+    if not u:
+        return ("", "", st.student_number or 0)
+    return (
+        (u.last_name or "").strip().casefold(),
+        (u.first_name or "").strip().casefold(),
+        st.student_number or 0,
+    )
+
+
 @router.get("/sections/{section_id}/exams/{exam_id}/gradebook")
 async def get_section_exam_gradebook(
     section_id: str,
@@ -2573,9 +2585,8 @@ async def get_section_exam_gradebook(
             select(Student)
             .options(selectinload(Student.user))
             .where(Student.id.in_(sec_student_ids))
-            .order_by(Student.student_number.asc())
         )
-        students = students_res.scalars().all()
+        students = sorted(students_res.scalars().all(), key=_student_name_sort_key)
 
     # Fetch all submissions for this exam from students in this section
     student_ids = [s.id for s in students]
@@ -2698,9 +2709,8 @@ async def export_section_exam_excel(
             select(Student)
             .options(selectinload(Student.user))
             .where(Student.id.in_(sec_student_ids))
-            .order_by(Student.student_number.asc())
         )
-        students = students_res.scalars().all()
+        students = sorted(students_res.scalars().all(), key=_student_name_sort_key)
 
     student_ids = [s.id for s in students]
     submissions_map = {}
@@ -2843,6 +2853,9 @@ async def export_section_exam_excel(
                     cell.font = graded_font
 
         current_row += 1
+
+    if students:
+        ws.auto_filter.ref = f"A{start_row}:I{current_row - 1}"
 
     # Auto-adjust column widths
     for col in ws.columns:
