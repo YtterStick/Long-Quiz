@@ -35,6 +35,17 @@ class StudentResetRequestBody(BaseModel):
     identifier: str = Field(..., max_length=150)  # 6-digit OMR ID, 02000-prefixed ID, or username
 
 
+class MicrosoftCallbackRequest(BaseModel):
+    code: str = Field(..., min_length=1, max_length=4096)
+    redirect_uri: str = Field(..., min_length=1, max_length=512)
+    state: Optional[str] = Field(default=None, max_length=512)
+
+
+class MicrosoftCompleteRequest(BaseModel):
+    pending_token: str = Field(..., min_length=1, max_length=2048)
+    student_number: str = Field(..., min_length=4, max_length=32)
+
+
 # ─── User ─────────────────────────────────────────────────────
 class UserBase(BaseModel):
     username: str

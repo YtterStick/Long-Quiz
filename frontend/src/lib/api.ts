@@ -133,6 +133,25 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   return JSON.parse(text);
 }
 
+export type MicrosoftCallbackResponse =
+  | {
+      needs_student_id: true;
+      pending_token: string;
+      microsoft_profile: {
+        email: string;
+        name: string;
+        first_name: string;
+        last_name: string;
+      };
+    }
+  | {
+      needs_student_id?: false;
+      access_token: string;
+      role: string;
+      must_change_password: boolean;
+      user_id: string;
+    };
+
 // ─── Auth ─────────────────────────────────────────────────────
 export const auth = {
   login: (username: string, password: string) =>
@@ -144,6 +163,28 @@ export const auth = {
     }>("/api/auth/login", {
       method: "POST",
       body: { username, password },
+    }),
+
+  getMicrosoftConfig: (redirectUri?: string) => {
+    const q = redirectUri ? `?redirect_uri=${encodeURIComponent(redirectUri)}` : "";
+    return request<{ configured: boolean; auth_url: string | null }>(`/api/auth/microsoft/config${q}`);
+  },
+
+  microsoftCallback: (data: { code: string; redirect_uri: string; state?: string }) =>
+    request<MicrosoftCallbackResponse>("/api/auth/microsoft/callback", {
+      method: "POST",
+      body: data,
+    }),
+
+  microsoftComplete: (data: { pending_token: string; student_number: string }) =>
+    request<{
+      access_token: string;
+      role: string;
+      must_change_password: boolean;
+      user_id: string;
+    }>("/api/auth/microsoft/complete", {
+      method: "POST",
+      body: data,
     }),
 
   changePassword: async (currentPassword: string, newPassword: string) => {

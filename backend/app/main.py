@@ -173,6 +173,11 @@ async def lifespan(app: FastAPI):
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_login_attempts INTEGER NOT NULL DEFAULT 0",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMP WITH TIME ZONE",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP WITH TIME ZONE",
+                # Microsoft Entra ID linkage
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS microsoft_oid VARCHAR",
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS microsoft_email VARCHAR",
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_microsoft_oid ON users (microsoft_oid) WHERE microsoft_oid IS NOT NULL",
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_microsoft_email ON users (microsoft_email) WHERE microsoft_email IS NOT NULL",
             ):
                 await conn.execute(text(stmt))
 

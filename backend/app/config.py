@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     # Google Gemini AI (Free Tier from environment variable GEMINI_API_KEY)
     GEMINI_API_KEY: str = ""
 
+    # Microsoft Entra ID / OAuth 2.0 Sign-In
+    MICROSOFT_CLIENT_ID: str = ""
+    MICROSOFT_CLIENT_SECRET: str = ""
+    MICROSOFT_TENANT_ID: str = "common"
+    MICROSOFT_REDIRECT_URI: str = ""
+
     # ─── Security ─────────────────────────────────────────────
     # Initial administrator. Created on startup ONLY if no user with this
     # username exists yet. Remove these from the environment after first login.

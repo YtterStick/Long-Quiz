@@ -40,6 +40,9 @@ class User(Base):
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False, server_default="0")
     locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Microsoft Entra ID linkage
+    microsoft_oid: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True, index=True)
+    microsoft_email: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True, index=True)
 
     teacher_profile: Mapped[Optional["Teacher"]] = relationship("Teacher", back_populates="user", uselist=False, cascade="all, delete-orphan")
     student_profile: Mapped[Optional["Student"]] = relationship("Student", back_populates="user", uselist=False, cascade="all, delete-orphan")

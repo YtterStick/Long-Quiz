@@ -20,6 +20,7 @@ interface AuthContextType {
   token: string | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<{ must_change_password: boolean; role: string }>;
+  completeTokenLogin: (accessToken: string) => Promise<{ must_change_password: boolean; role: string }>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -182,12 +183,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [clearSession]);
 
-  const login = async (username: string, password: string) => {
-    const result = await authApi.login(username, password);
+  const completeTokenLogin = async (accessToken: string) => {
     if (typeof window !== "undefined") {
-      localStorage.setItem(TOKEN_KEY, result.access_token);
+      localStorage.setItem(TOKEN_KEY, accessToken);
     }
-    setToken(result.access_token);
+    setToken(accessToken);
 
     const me = await authApi.getMe();
     setUser(me as User);
@@ -195,7 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(USER_KEY, JSON.stringify(me));
       try {
         const channel = new BroadcastChannel("evalo_auth_sync");
-        channel.postMessage({ type: "LOGIN", user: me, token: result.access_token });
+        channel.postMessage({ type: "LOGIN", user: me, token: accessToken });
         channel.close();
       } catch {
         // ignore
@@ -204,9 +204,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(false);
 
     return {
-      must_change_password: result.must_change_password,
-      role: result.role,
+      must_change_password: Boolean(me.must_change_password),
+      role: me.role,
     };
+  };
+
+  const login = async (username: string, password: string) => {
+    const result = await authApi.login(username, password);
+    return completeTokenLogin(result.access_token);
   };
 
   const logout = () => {
@@ -232,7 +237,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, token, loading, login, completeTokenLogin, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

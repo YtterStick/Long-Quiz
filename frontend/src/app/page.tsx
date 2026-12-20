@@ -3,19 +3,16 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
+import { auth as authApi } from "@/lib/api";
 import {
-  User,
-  Lock,
   ArrowRight,
   AlertCircle,
   CheckCircle2,
   Loader2,
-  Eye,
-  EyeOff,
   GraduationCap,
+  ShieldCheck,
 } from "lucide-react";
 import { PasswordChangeModal } from "@/components/PasswordChangeModal";
-import { ForgotPasswordModal } from "@/components/ForgotPasswordModal";
 import { ExamIcon } from "@/components/ui/ExamIcon";
 import { SkeletonDashboardPage } from "@/components/ui/Skeleton";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -25,29 +22,36 @@ import {
   DoodleBackgroundElements,
 } from "@/components/ui/Illustrations";
 
+function MicrosoftLogo({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 21 21" className={className} aria-hidden="true">
+      <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+      <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+    </svg>
+  );
+}
+
 export default function LoginPage() {
-  const { user, login, loading } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
   const [mustResetPassword, setMustResetPassword] = useState(false);
-  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
-  const [isInputFocused, setIsInputFocused] = useState(false);
 
-  // Check for reset=success in URL query
+  // Check for OAuth error or reset status in URL query
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("reset") === "success") {
-        setSuccessMsg("Password set successfully! Please sign in with your new password.");
-        const u = params.get("u");
-        if (u) setUsername(decodeURIComponent(u));
+      const errParam = params.get("ms_error");
+      if (errParam) {
+        setError(errParam);
+        window.history.replaceState({}, "", "/");
+      } else if (params.get("reset") === "success") {
+        setSuccessMsg("Password updated successfully.");
         window.history.replaceState({}, "", "/");
       }
     }
@@ -67,51 +71,38 @@ export default function LoginPage() {
     }
   }, [user, loading, router]);
 
-  const handleInputFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    if (typeof window !== "undefined" && window.innerWidth < 640) {
-      setIsInputFocused(true);
-      setTimeout(() => {
-        e.target.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 150);
-    }
-  };
-
-  const handleInputBlur = () => {
-    setIsInputFocused(false);
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleMicrosoftSignIn = async () => {
     setError(null);
     setSuccessMsg(null);
     setSubmitting(true);
 
     try {
-      const res = await login(username, password);
-      if (res.must_change_password) {
-        setMustResetPassword(true);
-      } else {
-        if (res.role === "ADMIN") router.push("/admin/dashboard");
-        else if (res.role === "TEACHER") router.push("/teacher/dashboard");
-        else if (res.role === "STUDENT") {
-          try {
-            sessionStorage.removeItem("evalo_student_dashboard_state");
-          } catch {}
-          router.push("/student/dashboard");
-        }
+      const redirectUri =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/auth/microsoft/callback`
+          : undefined;
+      const cfg = await authApi.getMicrosoftConfig(redirectUri);
+
+      if (!cfg.configured || !cfg.auth_url) {
+        setError(
+          "Microsoft Sign-In is not configured yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET to the backend environment."
+        );
+        setSubmitting(false);
+        return;
       }
+
+      window.location.href = cfg.auth_url;
     } catch (err: unknown) {
       if (err instanceof Error) {
         const msg = err.message;
         if (msg.toLowerCase().includes("failed to fetch")) {
-          setError("Unable to connect to server. Please try again.");
+          setError("Unable to reach the authentication server. Please try again.");
         } else {
           setError(msg);
         }
       } else {
-        setError("Invalid username or password");
+        setError("Failed to start Microsoft sign-in.");
       }
-    } finally {
       setSubmitting(false);
     }
   };
@@ -151,20 +142,19 @@ export default function LoginPage() {
           <ExamSheetIllustration className="w-80 h-80 drop-shadow-xl" />
         </div>
 
-        {/* Center: Main Elevated Login Card */}
-        <div
-          className={`relative w-full max-w-md mx-auto sm:transform-none sm:transition-none ${
-            isInputFocused ? "-translate-y-8 transition-transform duration-300 ease-out" : ""
-          }`}
-        >
+        {/* Center: Main Elevated Microsoft Sign-In Card */}
+        <div className="relative w-full max-w-md mx-auto">
           <div className="glass-card rounded-4xl p-6 sm:p-10 shadow-2xl border border-border-emphasis/70 backdrop-blur-2xl bg-surface-raised/95">
             {/* Card Title */}
             <div className="text-center mb-7">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-steel-ghost border border-steel-border text-steel">
+                <ShieldCheck className="h-6 w-6" />
+              </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-text-primary">
                 Sign In to Evalo
               </h2>
-              <p className="text-xs text-text-muted mt-1.5 leading-relaxed">
-                Enter your username or Student ID to continue
+              <p className="text-xs text-text-muted mt-2 leading-relaxed">
+                Use your Microsoft account to automatically sync your Student ID and account name.
               </p>
             </div>
 
@@ -178,101 +168,38 @@ export default function LoginPage() {
 
             {/* Error Notification */}
             {error && (
-              <div className="mb-5 flex items-center gap-2.5 rounded-2xl bg-burgundy-ghost border border-burgundy-border p-3.5 text-xs text-burgundy-light animate-in fade-in duration-200">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+              <div className="mb-5 flex items-start gap-2.5 rounded-2xl bg-burgundy-ghost border border-burgundy-border p-3.5 text-xs text-burgundy-light animate-in fade-in duration-200">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Login Form */}
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-text-secondary mb-1.5">
-                  Username or Student ID
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onFocus={handleInputFocus}
-                    onBlur={handleInputBlur}
-                    placeholder="Username or Student ID"
-                    className="w-full rounded-2xl border border-border-default bg-surface-base px-4 py-3.5 pl-11 text-sm text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none focus:ring-4 focus:ring-steel/10 transition-all font-medium"
-                  />
-                  <User className="absolute left-3.5 top-4 h-4 w-4 text-text-muted" />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-text-secondary">
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setForgotPasswordOpen(true)}
-                    className="text-[11px] font-semibold text-steel hover:text-steel-light transition-colors focus:outline-none cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={handleInputFocus}
-                    onBlur={handleInputBlur}
-                    placeholder="Password"
-                    className={`w-full rounded-2xl border border-border-default bg-surface-base px-4 py-3.5 pl-11 pr-11 text-sm text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none focus:ring-4 focus:ring-steel/10 transition-all ${
-                      password && !showPassword ? "font-mono tracking-widest text-base" : "font-medium"
-                    }`}
-                  />
-                  <Lock className="absolute left-3.5 top-4 h-4 w-4 text-text-muted" />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3.5 top-3.5 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-muted/50 transition-colors focus:outline-none cursor-pointer"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Submit CTA */}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="group mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-steel py-3.5 text-sm font-bold text-white shadow-lg shadow-steel/25 hover:bg-steel-light hover:shadow-steel/35 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    Sign In
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </>
-                )}
-              </button>
-            </form>
+            {/* Primary Microsoft Sign-In CTA */}
+            <button
+              type="button"
+              onClick={handleMicrosoftSignIn}
+              disabled={submitting}
+              className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-border-emphasis bg-surface-base hover:bg-surface-subtle py-4 px-5 text-sm font-bold text-text-primary shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin text-steel" />
+                  <span>Redirecting to Microsoft...</span>
+                </>
+              ) : (
+                <>
+                  <MicrosoftLogo className="h-5 w-5 shrink-0" />
+                  <span>Continue with Microsoft</span>
+                  <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-1" />
+                </>
+              )}
+            </button>
 
             {/* Student Helper Tip */}
-            <div className="mt-6 pt-5 border-t border-border-default/70 text-center">
+            <div className="mt-6 pt-5 border-t border-border-default/70 text-center space-y-1.5">
               <p className="text-xs text-text-muted flex items-center justify-center gap-1.5">
                 <GraduationCap className="h-4 w-4 text-sage shrink-0" />
-                <span>Students: Sign in with your 6-digit Student ID</span>
+                <span>Your Student ID and display name are pulled from Microsoft</span>
               </p>
             </div>
           </div>
@@ -288,12 +215,6 @@ export default function LoginPage() {
       <footer className="relative z-20 w-full max-w-7xl mx-auto py-4 text-center text-xs text-text-muted border-t border-border-default/40">
         <p>© {new Date().getFullYear()} Evalo. Designed for classroom assessments & student learning.</p>
       </footer>
-
-      {/* Modals */}
-      <ForgotPasswordModal
-        isOpen={forgotPasswordOpen}
-        onClose={() => setForgotPasswordOpen(false)}
-      />
 
       <PasswordChangeModal
         isOpen={mustResetPassword || Boolean(user?.must_change_password)}
