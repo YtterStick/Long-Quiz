@@ -43,7 +43,7 @@ export default function AboutPage() {
             One system for paper exams, online quizzes, and student review.
           </h1>
           <p className="text-base leading-relaxed text-text-secondary">
-            Evalo was built to remove the manual friction around classroom assessments. Instructors often switch between printed bubble sheets, spreadsheets, and chat tools just to grade a single long quiz and share feedback. Evalo unifies roster management, OMR scanning, proctored online exams, and answer-key review into one structured workspace.
+            Developed by an STI teacher specifically for STI faculty and students, Evalo removes the manual friction around classroom assessments. Instructors often switch between printed bubble sheets, spreadsheets, and chat tools just to grade a single long quiz and share feedback. Evalo unifies roster management, OMR scanning, proctored online exams, and answer-key review into one structured workspace.
           </p>
         </section>
 

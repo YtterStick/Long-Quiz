@@ -571,6 +571,33 @@ select:disabled {
   .animate-confetti {
     animation: confettiBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
+  .animate-marquee {
+    animation: marqueeScroll 32s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+  .animate-drift-a {
+    animation: driftSoftA 14s ease-in-out infinite;
+  }
+  .animate-drift-b {
+    animation: driftSoftB 18s ease-in-out infinite;
+  }
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes driftSoftA {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(28px, -18px) scale(1.06); }
+}
+
+@keyframes driftSoftB {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-26px, 20px) scale(1.08); }
 }
 
 

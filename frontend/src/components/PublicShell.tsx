@@ -143,7 +143,7 @@ export function PublicFooter() {
               <span className="text-base font-bold tracking-tight text-text-primary">Evalo</span>
             </Link>
             <p className="max-w-sm text-xs leading-relaxed text-text-muted">
-              Classroom assessment, OMR bubble-sheet grading, proctored online exams, and verified answer-key review integrated with Microsoft 365.
+              Developed by an STI teacher for STI faculty and students. Classroom assessment, OMR bubble-sheet grading, proctored online exams, and verified answer-key review integrated with Microsoft 365.
             </p>
           </div>
 
@@ -190,7 +190,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
-          <p>© {new Date().getFullYear()} Evalo. Built for academic assessment workflows.</p>
+          <p>© {new Date().getFullYear()} Evalo. Developed by an STI teacher for STI faculty and students.</p>
           <p className="font-mono text-[11px] text-text-faint">Microsoft 365 Single Sign-On</p>
         </div>
       </div>
