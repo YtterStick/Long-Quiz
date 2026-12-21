@@ -29,43 +29,14 @@ import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 import { VensaComputerScene } from "@/components/home/VensaComputerScene";
 import { VensaCornerHud } from "@/components/home/VensaCornerHud";
 
-const HARDWARE_BREAKDOWN = [
-  {
-    code: "01",
-    part: "CPU Core",
-    module: "Automated Assessment Engine",
-    icon: Cpu,
-    specs: "Instant key comparison · Anti-tamper scores · Randomized order",
-    detail:
-      "Like a processor executing deterministic instructions, Evalo evaluates every submitted answer sheet and online exam attempt server-side, enforcing strictly read-only verified scores that students cannot alter.",
-  },
-  {
-    code: "02",
-    part: "GPU Vision",
-    module: "OMR Bubble-Sheet Scanner",
-    icon: ScanLine,
-    specs: "Camera & file upload · Contour alignment · Manual override",
-    detail:
-      "Parallel visual detection aligns paper bubble sheets, reads shaded marks in seconds, and lets instructors verify or override any ambiguous bubble directly inside the section gradebook.",
-  },
-  {
-    code: "03",
-    part: "DDR5 Memory",
-    module: "Live Proctored Exam Lobbies",
-    icon: MemoryStick,
-    specs: "Lobby locking · Fullscreen guard · Alt-tab strike log",
-    detail:
-      "Real-time session state keeps live class attendance, latecomer locks, and focus-loss alerts synchronized between student browsers and the faculty monitor modal without page refreshes.",
-  },
-  {
-    code: "04",
-    part: "NVMe Storage",
-    module: "Gradebooks & 3D Study Reviewers",
-    icon: HardDrive,
-    specs: "Alphabetical .xlsx · Missed-item keys · PDF flashcards",
-    detail:
-      "Every exam record, unanswered item key, and PDF-generated 3D flashcard deck is stored cleanly for instant Excel exports, long-term student review, and Study Circle sharing.",
-  },
+const STAGE_LABELS = [
+  "STAGE 01 · FULL WORKSTATION",
+  "STAGE 02 · SIDE PANEL OPEN",
+  "STAGE 03 · CPU DIE & AIO COOLER",
+  "STAGE 04 · TRIPLE-FAN GPU VISION",
+  "STAGE 05 · DDR5 MEMORY & NVME BUS",
+  "STAGE 06 · VISION & MISSION",
+  "STAGE 07 · REASSEMBLY",
 ];
 
 const CAPABILITY_TILES = [
@@ -104,7 +75,7 @@ const LETTERS = ["A", "B", "C", "D"];
 export default function HomePage() {
   const { user, loading } = useAuth();
   const [msError, setMsError] = useState<string | null>(null);
-  const [activeHardware, setActiveHardware] = useState(0);
+  const [stageIdx, setStageIdx] = useState(0);
   const horizontalRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress: hProgress } = useScroll({
@@ -129,7 +100,17 @@ export default function HomePage() {
   // Panel 4: 3D Flashcard
   const [cardFlipped, setCardFlipped] = useState(false);
 
-  // Initialize Lenis silky smooth scroll (cleaned up on unmount)
+  // Listen to 3D scene scroll stage updates
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<number>).detail;
+      if (typeof detail === "number") setStageIdx(detail);
+    };
+    window.addEventListener("evalo_3d_stage", handler);
+    return () => window.removeEventListener("evalo_3d_stage", handler);
+  }, []);
+
+  // Initialize Lenis silky smooth scroll
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -137,7 +118,7 @@ export default function HomePage() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.075,
+      lerp: 0.072,
       smoothWheel: true,
     });
 
@@ -199,11 +180,19 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[#0D0C0E] text-[#F2F2F2] vensa-iso-grid overflow-x-clip selection:bg-[#E52521] selection:text-white">
-      {/* Persistent Three.js 3D Exploding Computer Workstation */}
+      {/* Persistent Hyper-Detailed Three.js 3D Workstation & Exploding Internals */}
       <VensaComputerScene />
 
       {/* Persistent Vensa One Corner HUD + Sound Toggle */}
       <VensaCornerHud />
+
+      {/* Live 3D Hardware Stage Telemetry Pill (bottom-center on lg+) */}
+      <div className="hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none items-center gap-2 border border-white/15 bg-[#0D0C0E]/75 backdrop-blur-md px-3.5 py-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#E52521] animate-pulse" />
+        <span className="font-mono text-[10px] tracking-[0.2em] text-white/80 whitespace-nowrap">
+          {STAGE_LABELS[stageIdx] || STAGE_LABELS[0]}
+        </span>
+      </div>
 
       <main className="relative z-10">
         {msError && (
@@ -212,7 +201,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* ── 01. HERO: Spotlight + 3D Workstation + Title ──────── */}
+        {/* ── 01. HERO: Full Workstation + Crimson Spotlight ────── */}
         <section
           id="intro"
           className="relative min-h-screen flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-28 pb-20"
@@ -222,7 +211,7 @@ export default function HomePage() {
             className="pointer-events-none absolute inset-0 -z-10"
             style={{
               background:
-                "radial-gradient(circle at 50% 44%, rgba(229, 37, 33, 0.24) 0%, rgba(26, 11, 11, 0.42) 38%, rgba(13, 12, 14, 0) 70%)",
+                "radial-gradient(circle at 50% 44%, rgba(229, 37, 33, 0.25) 0%, rgba(26, 11, 11, 0.42) 38%, rgba(13, 12, 14, 0) 70%)",
             }}
           />
 
@@ -256,13 +245,13 @@ export default function HomePage() {
                   Scroll Down
                   <ArrowDown className="h-3.5 w-3.5 text-[#E52521] transition-transform group-hover:translate-y-0.5" />
                 </span>
-                <span className="text-[#9A9A9A]">To Open The Machine</span>
+                <span className="text-[#9A9A9A]">To Fly Inside The Machine</span>
               </a>
             </div>
 
             <div className="md:col-span-6 md:text-right space-y-4">
               <p className="font-condensed text-base sm:text-lg leading-snug text-[#D4D4D4] max-w-md md:ml-auto">
-                Scroll through an exploded 3D computer architecture — every component represents a real module powering STI classrooms.
+                Scroll to strip the tempered glass panel, fly past the AIO cooler, CPU die, triple-fan GPU, DDR5 memory, and animated motherboard circuits.
               </p>
               <div className="flex flex-wrap items-center md:justify-end gap-3">
                 <Link
@@ -273,10 +262,10 @@ export default function HomePage() {
                   <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
                 </Link>
                 <a
-                  href="#hardware"
+                  href="#cpu"
                   className="inline-flex items-center gap-1.5 border border-white/25 hover:border-[#F2F2F2] text-[#F2F2F2] px-5 py-2.5 font-condensed text-xs font-bold uppercase tracking-[0.18em] transition-colors"
                 >
-                  <span>Inspect Parts</span>
+                  <span>Explore Inside</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -284,10 +273,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 02. INSIDE: Glass Side Panel Slides Away ──────────── */}
+        {/* ── 02. INSIDE THE CHASSIS ────────────────────────────── */}
         <section
           id="inside"
-          className="relative min-h-[85vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
+          className="relative min-h-[100vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
         >
           <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-end">
             <motion.div
@@ -295,98 +284,159 @@ export default function HomePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-4"
+              className="lg:col-span-6 space-y-5 bg-[#0D0C0E]/70 backdrop-blur-xs border-l-2 border-[#E52521] pl-6 py-4"
             >
               <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
                 02 — Inside The Chassis
               </span>
-              <h2 className="font-sans text-[clamp(2.2rem,4.8vw,4.25rem)] font-medium tracking-[-0.03em] leading-[1.04] text-[#F2F2F2]">
-                Engineered Like A Workstation.
+              <h2 className="font-sans text-[clamp(2.2rem,4.6vw,4.1rem)] font-medium tracking-[-0.03em] leading-[1.04] text-[#F2F2F2]">
+                Engineered Like A Custom Workstation.
               </h2>
-              <p className="font-condensed text-base sm:text-lg leading-relaxed text-[#B5B5B5] max-w-lg">
-                As you scroll, the chassis opens to expose the motherboard, CPU die, dual-fan GPU, DDR5 memory sticks, and NVMe storage — showing how Evalo replaces disconnected paper checklists and spreadsheets with one integrated system.
+              <p className="font-condensed text-base sm:text-lg leading-relaxed text-[#C2C2C2]">
+                Just as a high-performance PC routes power, cooling, memory, and storage through one motherboard, Evalo connects every STI classroom tool — rosters, OMR scanning, live proctoring, answer-key review, and PDF flashcards — under one Microsoft 365 login.
               </p>
             </motion.div>
             <div className="hidden lg:block lg:col-span-6" />
           </div>
         </section>
 
-        {/* ── 03. HARDWARE MAP: Exploded Parts -> Evalo Modules ─── */}
+        {/* ── 03. CPU CORE & AIO COOLER (Camera Zooms Inside!) ─── */}
         <section
-          id="hardware"
-          className="relative px-6 sm:px-12 lg:px-20 py-28"
+          id="cpu"
+          className="relative min-h-[98vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
         >
-          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-5 space-y-3 lg:sticky lg:top-28">
-              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                03 — Hardware Architecture
-              </span>
-              <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
-                Every Component Has A Purpose.
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-center">
+            <div className="hidden lg:block lg:col-span-6" />
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 bg-[#1A0B0B]/88 backdrop-blur-sm border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-10 space-y-5"
+            >
+              <div className="flex items-center gap-3 text-[#E52521]">
+                <Cpu className="h-5 w-5" />
+                <span className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em]">
+                  03 — CPU Core &amp; AIO Loop
+                </span>
+              </div>
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] leading-tight">
+                Automated Assessment Engine
               </h2>
-              <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#9A9A9A]">
-                Click any internal part below to inspect how it maps directly to Evalo&apos;s grading, proctoring, and study engine.
+              <p className="font-condensed text-base leading-relaxed text-[#C2C2C2]">
+                Underneath the liquid-cooled pump block lies the exposed silicon die — representing Evalo&apos;s deterministic grading core. Every submitted sheet and online exam attempt is evaluated strictly server-side against the official key.
               </p>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4">
-              {HARDWARE_BREAKDOWN.map((item, idx) => {
-                const Icon = item.icon;
-                const isOpen = activeHardware === idx;
-                return (
-                  <motion.button
-                    key={item.code}
-                    type="button"
-                    onClick={() => setActiveHardware(idx)}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.45, delay: idx * 0.06 }}
-                    className={`w-full text-left border p-6 sm:p-7 transition-colors cursor-pointer ${
-                      isOpen
-                        ? "bg-[#1A0B0B]/92 border-[#E52521]"
-                        : "bg-[#0D0C0E]/75 border-white/15 hover:border-white/35"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-4">
-                        <span className="font-mono text-xs text-[#E52521] pt-1">
-                          {item.code}
-                        </span>
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-condensed text-xs uppercase tracking-[0.2em] text-[#9A9A9A]">
-                              {item.part}
-                            </span>
-                            <span className="text-white/25">/</span>
-                            <span className="font-sans text-lg sm:text-xl font-medium text-[#F2F2F2]">
-                              {item.module}
-                            </span>
-                          </div>
-                          <p className="font-mono text-[11px] text-[#E52521]/90">
-                            {item.specs}
-                          </p>
-                        </div>
-                      </div>
-                      <Icon className={`h-5 w-5 shrink-0 ${isOpen ? "text-[#E52521]" : "text-white/40"}`} />
-                    </div>
-                    <p className="mt-4 pl-8 font-condensed text-sm sm:text-base leading-relaxed text-[#C2C2C2]">
-                      {item.detail}
-                    </p>
-                  </motion.button>
-                );
-              })}
-            </div>
+              <div className="divide-y divide-white/12 border-t border-b border-white/12 font-mono text-xs">
+                {[
+                  ["SERVER-SIDE GRADING", "Anti-tamper read-only scores"],
+                  ["QUESTION BUILDER", "Manual entry, quick paste, or PDF draft"],
+                  ["ATTEMPT CONTROL", "Single attempt + teacher retake grant"],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex flex-wrap justify-between gap-2 py-3">
+                    <span className="text-[#E52521]">{k}</span>
+                    <span className="text-[#D4D4D4]">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
           </div>
         </section>
 
-        {/* ── 04. VISION, MISSION & ORIGIN (Exact Screenshot Rhythm) ─ */}
+        {/* ── 04. TRIPLE-FAN GPU — OMR BUBBLE-SHEET VISION ──────── */}
+        <section
+          id="gpu"
+          className="relative min-h-[98vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
+        >
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 bg-[#111014]/88 backdrop-blur-sm border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-10 space-y-5"
+            >
+              <div className="flex items-center gap-3 text-[#E52521]">
+                <ScanLine className="h-5 w-5" />
+                <span className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em]">
+                  04 — Triple-Fan GPU Vision
+                </span>
+              </div>
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] leading-tight">
+                OMR Bubble-Sheet Scanner
+              </h2>
+              <p className="font-condensed text-base leading-relaxed text-[#C2C2C2]">
+                Powered by parallel computer vision, Evalo aligns printed answer sheets from a webcam, phone camera, or uploaded photo — reading shaded bubbles and matching Student IDs in seconds with one-click instructor overrides.
+              </p>
+              <div className="divide-y divide-white/12 border-t border-b border-white/12 font-mono text-xs">
+                {[
+                  ["INPUT SOURCES", "Webcam, mobile camera, image upload"],
+                  ["ALIGNMENT", "Perspective deskew & fiducial anchors"],
+                  ["VERIFICATION", "Instant manual bubble override"],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex flex-wrap justify-between gap-2 py-3">
+                    <span className="text-[#E52521]">{k}</span>
+                    <span className="text-[#D4D4D4]">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+            <div className="hidden lg:block lg:col-span-6" />
+          </div>
+        </section>
+
+        {/* ── 05. DDR5 MEMORY & NVME — PROCTORING & STORAGE ─────── */}
+        <section
+          id="memory"
+          className="relative min-h-[98vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
+        >
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-center">
+            <div className="hidden lg:block lg:col-span-6" />
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 space-y-5"
+            >
+              <div className="bg-[#1A0B0B]/88 backdrop-blur-sm border border-white/15 p-7 space-y-3">
+                <div className="flex items-center gap-2.5 text-[#E52521]">
+                  <MemoryStick className="h-5 w-5" />
+                  <span className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em]">
+                    05A — 4× DDR5 Memory Bus
+                  </span>
+                </div>
+                <h3 className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                  Live Proctored Exam Lobbies
+                </h3>
+                <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#C2C2C2]">
+                  Low-latency WebSocket state tracks enrolled attendance, lobby locks against latecomers, fullscreen enforcement, and alt-tab violation logs in real time across the entire section.
+                </p>
+              </div>
+
+              <div className="bg-[#111014]/88 backdrop-blur-sm border border-white/15 p-7 space-y-3">
+                <div className="flex items-center gap-2.5 text-[#E52521]">
+                  <HardDrive className="h-5 w-5" />
+                  <span className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em]">
+                    05B — Armored NVMe Storage
+                  </span>
+                </div>
+                <h3 className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                  Sorted Gradebooks &amp; 3D Reviewers
+                </h3>
+                <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#C2C2C2]">
+                  Every verified score, unanswered item key, and PDF-generated 3D flashcard deck persists cleanly — ready for alphabetically sorted Excel (.xlsx) exports and multi-select Study Circle sharing.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── 06. VISION, MISSION & ORIGIN (Screenshot Layout) ──── */}
         <section
           id="vision"
           className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10"
         >
           <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-14 lg:grid-cols-12 items-start">
-            {/* Left monumental stacked headline over glowing 3D motherboard & vertical drop-lines */}
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -395,7 +445,7 @@ export default function HomePage() {
               className="lg:col-span-6 space-y-4"
             >
               <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                04 — Purpose
+                06 — Purpose
               </span>
               <h2 className="font-sans text-[clamp(2.5rem,5.4vw,4.75rem)] font-medium tracking-[-0.03em] leading-[1.02] text-[#F2F2F2]">
                 Design That
@@ -408,7 +458,6 @@ export default function HomePage() {
               </h2>
             </motion.div>
 
-            {/* Right crisp architectural Vision / Mission / Quote stack */}
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -416,7 +465,7 @@ export default function HomePage() {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="lg:col-span-6 space-y-8 lg:pt-20"
             >
-              <div className="bg-[#0D0C0E]/75 backdrop-blur-sm border-l-2 border-[#E52521] pl-5 py-2 space-y-2">
+              <div className="bg-[#0D0C0E]/80 backdrop-blur-sm border-l-2 border-[#E52521] pl-5 py-2 space-y-2">
                 <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
                   Vision
                 </p>
@@ -425,7 +474,7 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="bg-[#0D0C0E]/75 backdrop-blur-sm border-l-2 border-white/35 pl-5 py-2 space-y-2">
+              <div className="bg-[#0D0C0E]/80 backdrop-blur-sm border-l-2 border-white/35 pl-5 py-2 space-y-2">
                 <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/75">
                   Mission
                 </p>
@@ -448,7 +497,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 05. MATTE CRIMSON SLAB + SQUARE BORDERED ICON GRID ── */}
+        {/* ── 07. MATTE CRIMSON SLAB + SQUARE BORDERED ICON GRID ── */}
         <section
           id="capabilities"
           className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10"
@@ -463,7 +512,7 @@ export default function HomePage() {
             >
               <div className="space-y-3">
                 <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                  05 — Core Modules
+                  07 — Core Modules
                 </span>
                 <p className="font-condensed text-2xl sm:text-3xl font-semibold leading-tight text-[#F2F2F2]">
                   Built for every STI classroom — from printed bubble sheets to live online lobbies.
@@ -515,7 +564,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 06. HORIZONTAL SCROLL-SCRUBBED INTERACTIVE SHOWCASE ─ */}
+        {/* ── 08. HORIZONTAL SCROLL-SCRUBBED INTERACTIVE SHOWCASE ─ */}
         <section
           id="showcase"
           ref={horizontalRef}
@@ -525,7 +574,7 @@ export default function HomePage() {
             <div className="mx-auto w-full max-w-6xl mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                  06 — Interactive Showcase
+                  08 — Interactive Showcase
                 </span>
                 <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                   Test Every Workflow
@@ -759,90 +808,83 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 07. TWO DEDICATED PORTALS: STUDENT VS. FACULTY ─────── */}
+        {/* ── 09. DEDICATED PORTALS & TECHNICAL SPECS ───────────── */}
         <section className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10">
-          <div className="mx-auto w-full max-w-6xl space-y-12">
-            <div>
-              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                07 — Dedicated Portals
-              </span>
-              <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2] mt-2">
-                Two Workspaces. One Sign-In.
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="bg-[#111014]/92 border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-9 space-y-5">
-                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
-                  Student Portal
-                </p>
-                <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
-                  Take exams, review every mistake, and study smarter.
-                </p>
-                <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live online quizzes with instant submission receipts</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Verified read-only grades synced from faculty records</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Missed and unanswered items visible alongside official keys</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> PDF-to-3D flashcards, pointers, and practice quizzes</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Multi-select Study Circle sharing with classmates</li>
-                </ul>
+          <div className="mx-auto w-full max-w-6xl space-y-16">
+            <div className="space-y-8">
+              <div>
+                <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                  09 — Dedicated Portals
+                </span>
+                <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2] mt-2">
+                  Two Workspaces. One Sign-In.
+                </h2>
               </div>
 
-              <div className="bg-[#1B0E0D]/92 border border-white/15 border-t-2 border-t-white/40 p-7 sm:p-9 space-y-5">
-                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/80">
-                  Faculty Portal
-                </p>
-                <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
-                  Manage sections, scan sheets, and export gradebooks.
-                </p>
-                <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Complete section rosters &amp; batch Excel/CSV enrollment</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> OMR bubble-sheet scanning via webcam or photo upload</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Manual answer overrides directly inside the gradebook</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live proctored lobbies with lock &amp; alt-tab strike logs</li>
-                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Alphabetically sorted Excel (.xlsx) class exports</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 08. SYSTEM SPECIFICATIONS TABLE ───────────────────── */}
-        <section className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10">
-          <div className="mx-auto w-full max-w-6xl space-y-8">
-            <div>
-              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                08 — System Specifications
-              </span>
-              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-2">
-                Technical Architecture
-              </h2>
-            </div>
-
-            <div className="divide-y divide-white/12 border-t border-b border-white/12 font-condensed text-sm sm:text-base">
-              {[
-                ["Authentication", "Microsoft Entra ID OAuth 2.0 (@fairview.sti.edu.ph auto role routing)"],
-                ["Grading Pipeline", "Server-side key evaluation + OpenCV OMR bubble-sheet alignment"],
-                ["Proctoring Controls", "Lobby locking, fullscreen detection, focus-loss & exit strike logs"],
-                ["Gradebook Exports", "Alphabetically sorted .xlsx workbooks with attendance & remarks"],
-                ["Study Engine", "PDF handout extraction into pointers, 3D flashcards & practice quizzes"],
-                ["Data Privacy", "Strictly institutional — zero third-party ads or public student data"],
-              ].map(([spec, value]) => (
-                <div key={spec} className="grid grid-cols-1 sm:grid-cols-12 gap-2 py-5">
-                  <span className="sm:col-span-4 font-bold uppercase tracking-[0.14em] text-[#F2F2F2]">
-                    {spec}
-                  </span>
-                  <span className="sm:col-span-8 text-[#B5B5B5] font-mono text-xs sm:text-sm">
-                    {value}
-                  </span>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="bg-[#111014]/92 border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-9 space-y-5">
+                  <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
+                    Student Portal
+                  </p>
+                  <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                    Take exams, review every mistake, and study smarter.
+                  </p>
+                  <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live online quizzes with instant submission receipts</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Verified read-only grades synced from faculty records</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Missed and unanswered items visible alongside official keys</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> PDF-to-3D flashcards, pointers, and practice quizzes</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Multi-select Study Circle sharing with classmates</li>
+                  </ul>
                 </div>
-              ))}
+
+                <div className="bg-[#1B0E0D]/92 border border-white/15 border-t-2 border-t-white/40 p-7 sm:p-9 space-y-5">
+                  <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/80">
+                    Faculty Portal
+                  </p>
+                  <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                    Manage sections, scan sheets, and export gradebooks.
+                  </p>
+                  <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Complete section rosters &amp; batch Excel/CSV enrollment</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> OMR bubble-sheet scanning via webcam or photo upload</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Manual answer overrides directly inside the gradebook</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live proctored lobbies with lock &amp; alt-tab strike logs</li>
+                    <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Alphabetically sorted Excel (.xlsx) class exports</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <h3 className="font-sans text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
+                System Specifications
+              </h3>
+              <div className="divide-y divide-white/12 border-t border-b border-white/12 font-condensed text-sm sm:text-base">
+                {[
+                  ["Authentication", "Microsoft Entra ID OAuth 2.0 (@fairview.sti.edu.ph auto role routing)"],
+                  ["Grading Pipeline", "Server-side key evaluation + OpenCV OMR bubble-sheet alignment"],
+                  ["Proctoring Controls", "Lobby locking, fullscreen detection, focus-loss & exit strike logs"],
+                  ["Gradebook Exports", "Alphabetically sorted .xlsx workbooks with attendance & remarks"],
+                  ["Study Engine", "PDF handout extraction into pointers, 3D flashcards & practice quizzes"],
+                  ["Data Privacy", "Strictly institutional — zero third-party ads or public student data"],
+                ].map(([spec, value]) => (
+                  <div key={spec} className="grid grid-cols-1 sm:grid-cols-12 gap-2 py-4.5">
+                    <span className="sm:col-span-4 font-bold uppercase tracking-[0.14em] text-[#F2F2F2]">
+                      {spec}
+                    </span>
+                    <span className="sm:col-span-8 text-[#B5B5B5] font-mono text-xs sm:text-sm">
+                      {value}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── 09. CLOSING TRANSITION BLOCK ──────────────────────── */}
-        <section className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10">
+        {/* ── 10. CLOSING REASSEMBLY BLOCK ──────────────────────── */}
+        <section id="enter" className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10">
           <div className="mx-auto w-full max-w-6xl space-y-10">
             <div className="flex items-end gap-6">
               <div>
