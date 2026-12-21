@@ -10,9 +10,12 @@ import {
   ArrowRight,
   ArrowUp,
   CheckCircle2,
+  Cpu,
   FileSpreadsheet,
+  HardDrive,
   Layers,
   Lock,
+  MemoryStick,
   MonitorCheck,
   RotateCcw,
   ScanLine,
@@ -23,8 +26,47 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { MicrosoftLogo } from "@/components/PublicShell";
-import { VensaWireframeCanvas } from "@/components/home/VensaWireframeCanvas";
+import { VensaComputerScene } from "@/components/home/VensaComputerScene";
 import { VensaCornerHud } from "@/components/home/VensaCornerHud";
+
+const HARDWARE_BREAKDOWN = [
+  {
+    code: "01",
+    part: "CPU Core",
+    module: "Automated Assessment Engine",
+    icon: Cpu,
+    specs: "Instant key comparison · Anti-tamper scores · Randomized order",
+    detail:
+      "Like a processor executing deterministic instructions, Evalo evaluates every submitted answer sheet and online exam attempt server-side, enforcing strictly read-only verified scores that students cannot alter.",
+  },
+  {
+    code: "02",
+    part: "GPU Vision",
+    module: "OMR Bubble-Sheet Scanner",
+    icon: ScanLine,
+    specs: "Camera & file upload · Contour alignment · Manual override",
+    detail:
+      "Parallel visual detection aligns paper bubble sheets, reads shaded marks in seconds, and lets instructors verify or override any ambiguous bubble directly inside the section gradebook.",
+  },
+  {
+    code: "03",
+    part: "DDR5 Memory",
+    module: "Live Proctored Exam Lobbies",
+    icon: MemoryStick,
+    specs: "Lobby locking · Fullscreen guard · Alt-tab strike log",
+    detail:
+      "Real-time session state keeps live class attendance, latecomer locks, and focus-loss alerts synchronized between student browsers and the faculty monitor modal without page refreshes.",
+  },
+  {
+    code: "04",
+    part: "NVMe Storage",
+    module: "Gradebooks & 3D Study Reviewers",
+    icon: HardDrive,
+    specs: "Alphabetical .xlsx · Missed-item keys · PDF flashcards",
+    detail:
+      "Every exam record, unanswered item key, and PDF-generated 3D flashcard deck is stored cleanly for instant Excel exports, long-term student review, and Study Circle sharing.",
+  },
+];
 
 const CAPABILITY_TILES = [
   { icon: ScanLine, label: "OMR Bubble Scanner" },
@@ -62,9 +104,9 @@ const LETTERS = ["A", "B", "C", "D"];
 export default function HomePage() {
   const { user, loading } = useAuth();
   const [msError, setMsError] = useState<string | null>(null);
+  const [activeHardware, setActiveHardware] = useState(0);
   const horizontalRef = useRef<HTMLDivElement>(null);
 
-  // Horizontal scroll-scrubbed track (Vensa One vertical -> horizontal glide)
   const { scrollYProgress: hProgress } = useScroll({
     target: horizontalRef,
     offset: ["start start", "end end"],
@@ -95,7 +137,7 @@ export default function HomePage() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.08,
+      lerp: 0.075,
       smoothWheel: true,
     });
 
@@ -136,9 +178,7 @@ export default function HomePage() {
   const handlePickChoice = (idx: number) => {
     if (picked !== null || quizDone) return;
     setPicked(idx);
-    if (idx === currentQ.answerIndex) {
-      setQuizScore((s) => s + 1);
-    }
+    if (idx === currentQ.answerIndex) setQuizScore((s) => s + 1);
   };
 
   const handleNextQ = () => {
@@ -159,10 +199,10 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[#0D0C0E] text-[#F2F2F2] vensa-iso-grid overflow-x-clip selection:bg-[#E52521] selection:text-white">
-      {/* Persistent 3D Perspective Wireframe Canvas */}
-      <VensaWireframeCanvas />
+      {/* Persistent Three.js 3D Exploding Computer Workstation */}
+      <VensaComputerScene />
 
-      {/* Persistent Vensa One Corner HUD */}
+      {/* Persistent Vensa One Corner HUD + Sound Toggle */}
       <VensaCornerHud />
 
       <main className="relative z-10">
@@ -172,60 +212,57 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* ── 01. HERO: Crimson Spotlight + Optical Display Title ── */}
+        {/* ── 01. HERO: Spotlight + 3D Workstation + Title ──────── */}
         <section
           id="intro"
-          className="relative min-h-screen flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-28 pb-16 sm:pb-20"
+          className="relative min-h-screen flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-28 pb-20"
         >
-          {/* Warm Crimson-Black Architectural Spotlight */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10"
             style={{
               background:
-                "radial-gradient(circle at 50% 44%, rgba(229, 37, 33, 0.24) 0%, rgba(26, 11, 11, 0.45) 36%, rgba(13, 12, 14, 0) 68%)",
+                "radial-gradient(circle at 50% 44%, rgba(229, 37, 33, 0.24) 0%, rgba(26, 11, 11, 0.42) 38%, rgba(13, 12, 14, 0) 70%)",
             }}
           />
 
           <div className="h-4" />
 
-          {/* Monumental Centered Title with mix-blend-difference */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto w-full max-w-5xl text-center my-auto py-10"
+            className="mx-auto w-full max-w-5xl text-center my-auto py-8"
           >
-            <p className="font-condensed text-xs sm:text-sm uppercase tracking-[0.28em] text-[#9A9A9A] md:text-right md:pr-[16%] mb-2">
+            <p className="font-condensed text-xs sm:text-sm uppercase tracking-[0.28em] text-[#A8A8A8] md:text-right md:pr-[16%] mb-2">
               Assessment is
             </p>
-            <h1 className="font-sans text-[clamp(4.2rem,14vw,11rem)] font-medium tracking-[-0.045em] leading-[0.94] text-[#F2F2F2] mix-blend-difference select-none">
+            <h1 className="font-sans text-[clamp(4.4rem,14vw,11.5rem)] font-medium tracking-[-0.045em] leading-[0.92] text-[#F2F2F2] mix-blend-difference select-none">
               Evalo
             </h1>
-            <p className="mt-4 font-condensed text-xs sm:text-sm uppercase tracking-[0.24em] text-[#E52521]">
+            <p className="mt-5 font-condensed text-xs sm:text-sm uppercase tracking-[0.24em] text-[#E52521]">
               Developed by an STI Teacher · For STI Faculty &amp; Students
             </p>
           </motion.div>
 
-          {/* Split Lower Row */}
           <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-8 md:grid-cols-12 items-end">
             <div className="md:col-span-6 flex items-stretch gap-4">
               <span className="w-[2px] bg-[#E52521] shrink-0" aria-hidden="true" />
               <a
-                href="#architecture"
+                href="#inside"
                 className="group flex flex-col justify-center gap-0.5 font-condensed text-xs uppercase tracking-[0.2em]"
               >
                 <span className="text-[#F2F2F2] font-bold flex items-center gap-1.5">
                   Scroll Down
                   <ArrowDown className="h-3.5 w-3.5 text-[#E52521] transition-transform group-hover:translate-y-0.5" />
                 </span>
-                <span className="text-[#9A9A9A]">To Explore Evalo</span>
+                <span className="text-[#9A9A9A]">To Open The Machine</span>
               </a>
             </div>
 
             <div className="md:col-span-6 md:text-right space-y-4">
               <p className="font-condensed text-base sm:text-lg leading-snug text-[#D4D4D4] max-w-md md:ml-auto">
-                Automated OMR bubble-sheet scanning, proctored online exam lobbies, and verified answer-key review — integrated with Microsoft 365.
+                Scroll through an exploded 3D computer architecture — every component represents a real module powering STI classrooms.
               </p>
               <div className="flex flex-wrap items-center md:justify-end gap-3">
                 <Link
@@ -236,10 +273,10 @@ export default function HomePage() {
                   <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
                 </Link>
                 <a
-                  href="#showcase"
+                  href="#hardware"
                   className="inline-flex items-center gap-1.5 border border-white/25 hover:border-[#F2F2F2] text-[#F2F2F2] px-5 py-2.5 font-condensed text-xs font-bold uppercase tracking-[0.18em] transition-colors"
                 >
-                  <span>Live Showcase</span>
+                  <span>Inspect Parts</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -247,73 +284,171 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 02. SPATIAL OVERVIEW: Asymmetric Negative Space ───── */}
+        {/* ── 02. INSIDE: Glass Side Panel Slides Away ──────────── */}
         <section
-          id="architecture"
-          className="relative min-h-[82vh] flex items-center px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10"
+          id="inside"
+          className="relative min-h-[85vh] flex items-center px-6 sm:px-12 lg:px-20 py-24"
         >
           <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-end">
             <motion.div
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-5"
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 space-y-4"
             >
               <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                02 — The Architecture
+                02 — Inside The Chassis
               </span>
-              <h2 className="font-sans text-[clamp(2.25rem,5vw,4.5rem)] font-medium tracking-[-0.03em] leading-[1.04] text-[#F2F2F2]">
-                Assessment, Just The Way It Should Be.
+              <h2 className="font-sans text-[clamp(2.2rem,4.8vw,4.25rem)] font-medium tracking-[-0.03em] leading-[1.04] text-[#F2F2F2]">
+                Engineered Like A Workstation.
               </h2>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="lg:col-span-5 space-y-4 font-condensed text-base leading-relaxed text-[#A8A8A8]"
-            >
-              <p>
-                Built to eliminate manual paper-checking bottlenecks and scattered spreadsheets. Instructors scan bubble sheets or launch locked online lobbies directly from section rosters.
-              </p>
-              <p>
-                Students receive verified, read-only scores alongside every missed and unanswered item — turning every exam into an actionable study reviewer.
+              <p className="font-condensed text-base sm:text-lg leading-relaxed text-[#B5B5B5] max-w-lg">
+                As you scroll, the chassis opens to expose the motherboard, CPU die, dual-fan GPU, DDR5 memory sticks, and NVMe storage — showing how Evalo replaces disconnected paper checklists and spreadsheets with one integrated system.
               </p>
             </motion.div>
+            <div className="hidden lg:block lg:col-span-6" />
           </div>
         </section>
 
-        {/* ── 03. EDITORIAL ORIGIN QUOTE ────────────────────────── */}
-        <section className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10">
-          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-4 font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 space-y-2">
-              <p className="text-[#E52521]">X / AUTOMATED OMR</p>
-              <p>Y / PROCTORED LOBBIES</p>
-              <p>Z / GUIDED REVIEW</p>
-              <div className="pt-4 w-16 h-px bg-white/20" />
-              <p className="text-white/60">@fairview.sti.edu.ph</p>
+        {/* ── 03. HARDWARE MAP: Exploded Parts -> Evalo Modules ─── */}
+        <section
+          id="hardware"
+          className="relative px-6 sm:px-12 lg:px-20 py-28"
+        >
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-5 space-y-3 lg:sticky lg:top-28">
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                03 — Hardware Architecture
+              </span>
+              <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
+                Every Component Has A Purpose.
+              </h2>
+              <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#9A9A9A]">
+                Click any internal part below to inspect how it maps directly to Evalo&apos;s grading, proctoring, and study engine.
+              </p>
             </div>
 
+            <div className="lg:col-span-7 space-y-4">
+              {HARDWARE_BREAKDOWN.map((item, idx) => {
+                const Icon = item.icon;
+                const isOpen = activeHardware === idx;
+                return (
+                  <motion.button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setActiveHardware(idx)}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: idx * 0.06 }}
+                    className={`w-full text-left border p-6 sm:p-7 transition-colors cursor-pointer ${
+                      isOpen
+                        ? "bg-[#1A0B0B]/92 border-[#E52521]"
+                        : "bg-[#0D0C0E]/75 border-white/15 hover:border-white/35"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4">
+                        <span className="font-mono text-xs text-[#E52521] pt-1">
+                          {item.code}
+                        </span>
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-condensed text-xs uppercase tracking-[0.2em] text-[#9A9A9A]">
+                              {item.part}
+                            </span>
+                            <span className="text-white/25">/</span>
+                            <span className="font-sans text-lg sm:text-xl font-medium text-[#F2F2F2]">
+                              {item.module}
+                            </span>
+                          </div>
+                          <p className="font-mono text-[11px] text-[#E52521]/90">
+                            {item.specs}
+                          </p>
+                        </div>
+                      </div>
+                      <Icon className={`h-5 w-5 shrink-0 ${isOpen ? "text-[#E52521]" : "text-white/40"}`} />
+                    </div>
+                    <p className="mt-4 pl-8 font-condensed text-sm sm:text-base leading-relaxed text-[#C2C2C2]">
+                      {item.detail}
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ── 04. VISION, MISSION & ORIGIN (Exact Screenshot Rhythm) ─ */}
+        <section
+          id="vision"
+          className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10"
+        >
+          <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-14 lg:grid-cols-12 items-start">
+            {/* Left monumental stacked headline over glowing 3D motherboard & vertical drop-lines */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6 }}
-              className="lg:col-span-8 bg-[#1A0B0B]/90 border border-white/12 p-8 sm:p-12 space-y-6"
+              className="lg:col-span-6 space-y-4"
             >
-              <p className="font-condensed text-2xl sm:text-4xl font-semibold leading-[1.18] text-[#F2F2F2]">
-                &ldquo;Educator rigor in the classroom, instant clarity for every student.&rdquo;
-              </p>
-              <p className="font-condensed text-xs uppercase tracking-[0.22em] text-[#9A9A9A]">
-                _ Developed by an STI Teacher / Built for STI Faculty &amp; Students
-              </p>
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                04 — Purpose
+              </span>
+              <h2 className="font-sans text-[clamp(2.5rem,5.4vw,4.75rem)] font-medium tracking-[-0.03em] leading-[1.02] text-[#F2F2F2]">
+                Design That
+                <br />
+                Stimulates,
+                <br />
+                Inspires And
+                <br />
+                Elevates
+              </h2>
+            </motion.div>
+
+            {/* Right crisp architectural Vision / Mission / Quote stack */}
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="lg:col-span-6 space-y-8 lg:pt-20"
+            >
+              <div className="bg-[#0D0C0E]/75 backdrop-blur-sm border-l-2 border-[#E52521] pl-5 py-2 space-y-2">
+                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
+                  Vision
+                </p>
+                <p className="font-condensed text-lg sm:text-xl leading-snug text-[#F2F2F2]">
+                  A transparent, paperless-ready STI classroom where every student understands every missed question and every teacher spends more time mentoring than encoding scores.
+                </p>
+              </div>
+
+              <div className="bg-[#0D0C0E]/75 backdrop-blur-sm border-l-2 border-white/35 pl-5 py-2 space-y-2">
+                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/75">
+                  Mission
+                </p>
+                <p className="font-condensed text-lg sm:text-xl leading-snug text-[#D4D4D4]">
+                  Equip STI faculty and students with automated OMR bubble-sheet scanning, fair proctored online exam lobbies, and engaging 3D study reviewers under one Microsoft 365 sign-in.
+                </p>
+              </div>
+
+              <div className="pt-2 space-y-3">
+                <p className="font-condensed text-xl sm:text-2xl font-semibold leading-snug text-[#F2F2F2]">
+                  &ldquo;We Built Evalo From Inside The Classroom — Combining Educator Rigor With Instant Technical Clarity.&rdquo;
+                </p>
+                <p className="font-condensed text-xs uppercase tracking-[0.2em] text-[#9A9A9A]">
+                  _ Developed by an STI Teacher
+                  <br />
+                  For STI Faculty &amp; Students · @fairview.sti.edu.ph
+                </p>
+              </div>
             </motion.div>
           </div>
         </section>
 
-        {/* ── 04. DARK SLAB + SQUARE BORDERED ICON GRID ─────────── */}
+        {/* ── 05. MATTE CRIMSON SLAB + SQUARE BORDERED ICON GRID ── */}
         <section
           id="capabilities"
           className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10"
@@ -328,13 +463,10 @@ export default function HomePage() {
             >
               <div className="space-y-3">
                 <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                  03 — Core Modules
+                  05 — Core Modules
                 </span>
                 <p className="font-condensed text-2xl sm:text-3xl font-semibold leading-tight text-[#F2F2F2]">
                   Built for every STI classroom — from printed bubble sheets to live online lobbies.
-                </p>
-                <p className="font-condensed text-sm text-[#9A9A9A]">
-                  Every workflow connects to your institutional Microsoft 365 account.
                 </p>
               </div>
 
@@ -342,7 +474,7 @@ export default function HomePage() {
                 {CAPABILITY_TILES.map(({ icon: Icon, label }) => (
                   <div
                     key={label}
-                    className="group border border-white/18 bg-[#0D0C0E]/50 hover:border-[#E52521] p-4 flex flex-col justify-between aspect-square transition-colors"
+                    className="group border border-white/18 bg-[#0D0C0E]/55 hover:border-[#E52521] p-4 flex flex-col justify-between aspect-square transition-colors"
                   >
                     <Icon className="h-6 w-6 text-[#E52521] transition-transform group-hover:scale-110" />
                     <span className="font-condensed text-xs font-semibold uppercase tracking-[0.08em] text-[#E6E6E6] leading-tight">
@@ -358,9 +490,9 @@ export default function HomePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: 0.1 }}
-              className="lg:col-span-6 lg:pl-8 lg:pt-16 space-y-6"
+              className="lg:col-span-6 lg:pl-8 lg:pt-12 space-y-6"
             >
-              <h2 className="font-sans text-[clamp(2rem,4vw,3.5rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
+              <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
                 Optimising Assessment.{" "}
                 <span className="text-[#9A9A9A]">Minimising Friction.</span>
               </h2>
@@ -383,7 +515,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 05. HORIZONTAL SCROLL-SCRUBBED INTERACTIVE SHOWCASE ─ */}
+        {/* ── 06. HORIZONTAL SCROLL-SCRUBBED INTERACTIVE SHOWCASE ─ */}
         <section
           id="showcase"
           ref={horizontalRef}
@@ -393,7 +525,7 @@ export default function HomePage() {
             <div className="mx-auto w-full max-w-6xl mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                  04 — Interactive Showcase
+                  06 — Interactive Showcase
                 </span>
                 <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                   Test Every Workflow
@@ -490,7 +622,6 @@ export default function HomePage() {
                   <p className="font-condensed text-sm text-[#9A9A9A]">
                     Click any bubble below to override the sample student&apos;s shaded answer.
                   </p>
-
                   <div className="space-y-3 pt-1">
                     {OMR_KEY.map((keyIdx, rIdx) => {
                       const pick = omrShaded[rIdx];
@@ -628,7 +759,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 06. CLOSING TRANSITION BLOCK ──────────────────────── */}
+        {/* ── 07. CLOSING TRANSITION BLOCK ──────────────────────── */}
         <section className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10">
           <div className="mx-auto w-full max-w-6xl space-y-10">
             <div className="flex items-end gap-6">
