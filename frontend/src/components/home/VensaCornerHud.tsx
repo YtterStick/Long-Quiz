@@ -7,7 +7,7 @@ import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 const LEFT_LINKS = [
-  { num: "01", label: "Workstation", target: "#intro", isRoute: false },
+  { num: "01", label: "Overview", target: "#intro", isRoute: false },
   { num: "02", label: "Vision & Mission", target: "#vision", isRoute: false },
   { num: "03", label: "Capabilities", target: "#capabilities", isRoute: false },
 ];

@@ -11,7 +11,7 @@ import {
 } from "./scrollConfig";
 
 interface ScrollOverlayProps {
-  /** Normalized scroll progress [0..1] through the pinned workstation stage */
+  /** Normalized scroll progress [0..1] through the pinned 3D stage */
   progress: number;
   /** Jumps smoothly (or immediately under reduced-motion) to a chapter's progress */
   onJumpToStage: (stageProgress: number) => void;
@@ -23,7 +23,7 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 
 /**
  * Computes clean cross-fade opacity + vertical offset for a chapter range
- * so text glides in and out strictly in sync with its camera chapter.
+ * so Evalo copy glides in and out strictly in sync with each 3D camera angle.
  */
 function getChapterMotion(
   progress: number,
@@ -32,14 +32,13 @@ function getChapterMotion(
   isFirst: boolean,
   isLast: boolean
 ) {
-  const fadeInSpan = 0.045;
-  const fadeOutSpan = 0.045;
+  const fadeInSpan = 0.028;
+  const fadeOutSpan = 0.028;
 
-  const enter = isFirst ? 1 : clamp((progress - (start - 0.01)) / fadeInSpan, 0, 1);
-  const exit = isLast ? 1 : clamp((end + 0.01 - progress) / fadeOutSpan, 0, 1);
+  const enter = isFirst ? 1 : clamp((progress - (start - 0.008)) / fadeInSpan, 0, 1);
+  const exit = isLast ? 1 : clamp((end + 0.008 - progress) / fadeOutSpan, 0, 1);
   const opacity = Math.min(enter, exit);
 
-  // Subtle upward entry and exit translation
   let translateY = 0;
   if (!isFirst && progress < start + fadeInSpan) {
     translateY = (1 - enter) * 24;
@@ -51,8 +50,8 @@ function getChapterMotion(
 }
 
 /**
- * Minimal high-contrast floating edge overlays synchronized with the 5 camera stages,
- * paired with a hardware-aesthetic hairline progress rail & clickable stage counter.
+ * Minimal high-contrast floating edge overlays explaining Evalo across 8 scrollable
+ * 3D camera chapters, paired with a hairline progress rail & clickable stage counter.
  */
 export function ScrollOverlay({
   progress,
@@ -60,6 +59,8 @@ export function ScrollOverlay({
   isLoggedIn,
   dashboardHref,
 }: ScrollOverlayProps) {
+  const totalChapters = SCROLL_CHAPTERS.length;
+  const totalCode = String(totalChapters).padStart(2, "0");
   const activeIdx = getActiveStageIndex(progress);
   const activeChapter = SCROLL_CHAPTERS[activeIdx];
   const stage01 = SCROLL_CHAPTERS[0];
@@ -114,7 +115,7 @@ export function ScrollOverlay({
                 Scroll Down
                 <ArrowDown className="h-3.5 w-3.5 text-[#E52521] transition-transform group-hover:translate-y-0.5" />
               </span>
-              <span className="text-[#9A9A9A]">To Strip The Chassis</span>
+              <span className="text-[#9A9A9A]">To Explore Evalo</span>
             </button>
           </div>
 
@@ -142,7 +143,7 @@ export function ScrollOverlay({
         </div>
       </div>
 
-      {/* ── STAGES 02–05: Minimal Floating Edge Overlays ── */}
+      {/* ── STAGES 02–08: Minimal Floating Edge Overlays Explaining Evalo ── */}
       {SCROLL_CHAPTERS.slice(1).map((chapter, idx) => {
         const isLast = idx === SCROLL_CHAPTERS.length - 2;
         const { opacity, translateY } = getChapterMotion(
@@ -157,7 +158,7 @@ export function ScrollOverlay({
         return (
           <div
             key={chapter.id}
-            className="absolute inset-0 flex items-end md:items-center px-6 sm:px-12 lg:px-20 pb-24 md:pb-0"
+            className="absolute inset-0 flex items-end md:items-center px-6 sm:px-12 lg:px-24 pb-24 md:pb-0"
             style={{
               opacity,
               transform: `translate3d(0, ${translateY.toFixed(1)}px, 0)`,
@@ -167,20 +168,28 @@ export function ScrollOverlay({
           >
             <div className="mx-auto w-full max-w-6xl grid grid-cols-1 md:grid-cols-12">
               {isRight && <div className="hidden md:block md:col-span-7" />}
-              <div
-                className={`md:col-span-5 ${
-                  isRight ? "md:text-left" : ""
-                } border-l-2 border-[#E52521] bg-[#0B0B0D]/68 backdrop-blur-sm px-6 py-5 space-y-3.5`}
-              >
+              <div className="md:col-span-5 border-l-2 border-[#E52521] bg-[#0B0B0D]/72 backdrop-blur-sm px-6 py-5 space-y-3.5">
                 <p className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em] text-[#E52521]">
                   {chapter.eyebrow}
                 </p>
-                <h2 className="font-sans text-[clamp(1.75rem,3.4vw,2.85rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
+                <h2 className="font-sans text-[clamp(1.65rem,3.1vw,2.65rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2]">
                   {chapter.title}
                 </h2>
-                <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#C4C4C4]">
+                <p className="font-condensed text-sm sm:text-base leading-relaxed text-[#C8C8C8]">
                   {chapter.body}
                 </p>
+
+                {chapter.highlights.length > 0 && (
+                  <ul className="space-y-1.5 pt-0.5 font-condensed text-xs sm:text-sm text-[#A8A8A8]">
+                    {chapter.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="text-[#E52521] shrink-0">_</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-3.5 font-mono text-[11px]">
                   {chapter.specs.map(([label, val]) => (
                     <div key={label}>
@@ -195,15 +204,14 @@ export function ScrollOverlay({
         );
       })}
 
-      {/* ── Hardware-Aesthetic Left Hairline Progress Rail & Stage Counter (Desktop) ── */}
-      <div className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-3 pointer-events-auto">
+      {/* ── Hairline Scroll Progress Rail & Stage Counter (Desktop) ── */}
+      <div className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-2.5 pointer-events-auto">
         <div className="font-mono text-[10px] tracking-[0.22em] text-white/75">
           <span className="text-[#E52521] font-semibold">{activeChapter.code}</span>
-          <span className="text-white/35"> / 05</span>
+          <span className="text-white/35"> / {totalCode}</span>
         </div>
 
-        <div className="relative flex flex-col gap-3 py-1 pl-2">
-          {/* Hairline vertical rail */}
+        <div className="relative flex flex-col gap-2.5 py-1 pl-2">
           <div
             aria-hidden="true"
             className="absolute left-[11px] top-1 bottom-1 w-px bg-white/15"
@@ -222,7 +230,7 @@ export function ScrollOverlay({
                 type="button"
                 onClick={() => onJumpToStage(REDUCED_MOTION_KEYFRAMES[chapter.id].progress)}
                 className="group relative flex items-center gap-2.5 text-left cursor-pointer"
-                aria-label={`Jump to Stage ${chapter.code}: ${chapter.stageLabel}`}
+                aria-label={`Jump to chapter ${chapter.code}: ${chapter.stageLabel}`}
               >
                 <span
                   className={`relative z-10 h-2 w-2 border transition-colors ${
@@ -245,7 +253,7 @@ export function ScrollOverlay({
       </div>
 
       {/* ── Compact Mobile/Tablet Stage Selector (Reduced-Motion & Touch Friendly) ── */}
-      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 border border-white/15 bg-[#0B0B0D]/80 backdrop-blur-md px-2.5 py-1.5 pointer-events-auto">
+      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 border border-white/15 bg-[#0B0B0D]/80 backdrop-blur-md px-2 py-1.5 pointer-events-auto">
         {SCROLL_CHAPTERS.map((chapter, idx) => {
           const isActive = idx === activeIdx;
           return (
@@ -253,7 +261,7 @@ export function ScrollOverlay({
               key={chapter.id}
               type="button"
               onClick={() => onJumpToStage(REDUCED_MOTION_KEYFRAMES[chapter.id].progress)}
-              className={`px-2 py-0.5 font-mono text-[10px] tracking-[0.14em] transition-colors cursor-pointer ${
+              className={`px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] transition-colors cursor-pointer ${
                 isActive ? "bg-[#E52521] text-white" : "text-white/55 hover:text-white"
               }`}
             >

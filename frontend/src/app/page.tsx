@@ -226,11 +226,11 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* ── PHASES 01–05: 560vh Scroll-Scrubbed 3D Workstation Stage ── */}
+        {/* ── CHAPTERS 01–08: 920vh Scroll-Scrubbed 3D Evalo Showcase ── */}
         <section
           id="intro"
           ref={stageContainerRef}
-          className="relative h-[560vh]"
+          className="relative h-[920vh]"
         >
           <div className="sticky top-0 h-screen w-full">
             <ScrollOverlay
@@ -258,7 +258,7 @@ export default function HomePage() {
                 className="lg:col-span-6 space-y-4"
               >
                 <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                  06 — Purpose
+                  09 — Purpose
                 </span>
                 <h2 className="font-sans text-[clamp(2.4rem,5.2vw,4.5rem)] font-medium tracking-[-0.03em] leading-[1.02] text-[#F2F2F2]">
                   Design That
@@ -318,7 +318,7 @@ export default function HomePage() {
               >
                 <div className="space-y-2.5">
                   <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                    07 — Core Modules
+                    10 — Core Modules
                   </span>
                   <p className="font-condensed text-2xl sm:text-3xl font-semibold leading-tight text-[#F2F2F2]">
                     Built for every STI classroom — paper sheets or live online lobbies.
@@ -380,7 +380,7 @@ export default function HomePage() {
               <div className="mx-auto w-full max-w-6xl mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
-                    08 — Interactive Showcase
+                    11 — Interactive Showcase
                   </span>
                   <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-1">
                     Test Every Workflow

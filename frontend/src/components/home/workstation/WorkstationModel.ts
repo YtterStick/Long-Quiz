@@ -516,37 +516,51 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
       const p = clamp(progress, 0, 1);
       pulseTime += reducedMotion ? 0 : dt;
 
-      // Stage 02 (0.18–0.35): Tempered glass side panel slides outward and fades smoothly
-      const glassStrip = smoothstep(STAGE_WINDOWS.stage02[0], STAGE_WINDOWS.stage02[1], p);
+      // Smooth reassembly across Stage 08 (0.87 -> 0.98) so the model closes cleanly at the end
+      const reassemble = 1 - smoothstep(0.87, 0.98, p);
+
+      // Stage 02 (0.12–0.24): Tempered glass side panel slides outward & fades, returns in Stage 08
+      const glassStrip = smoothstep(STAGE_WINDOWS.stage02[0], STAGE_WINDOWS.stage02[1], p) * reassemble;
       glassGroup.position.x = 0.95 + glassStrip * 2.4;
       glassGroup.position.z = glassStrip * 0.45;
       glassGroup.rotation.y = glassStrip * 0.16;
-      const glassAlpha = clamp(1 - smoothstep(0.24, 0.36, p), 0, 1);
+      const openFade = 1 - smoothstep(0.17, 0.25, p);
+      const closeReturn = smoothstep(0.9, 0.98, p);
+      const glassAlpha = clamp(Math.max(openFade, closeReturn), 0, 1);
       glassMat.opacity = glassAlpha;
       glassTrimMat.opacity = glassAlpha;
       glassGroup.visible = glassAlpha > 0.02;
 
-      // Stage 03 (0.35–0.55): AIO Pump & IHS lift off exposed emissive CPU silicon die
-      const cpuLift = smoothstep(0.32, 0.48, p);
+      // Stage 03 (0.24–0.37): Upper pump & IHS lift off exposed core
+      const cpuLift = smoothstep(0.22, 0.34, p) * reassemble;
       cpuIhs.position.x = -0.54 + cpuLift * 0.56;
       aioPump.position.x = -0.42 + cpuLift * 1.18;
       aioPump.position.y = 0.48 + cpuLift * 0.22;
 
-      // Stage 04 (0.55–0.75): Triple-Fan GPU slides outward cleanly
-      const gpuSlide = smoothstep(0.48, 0.64, p);
-      gpuGroup.position.x = -0.14 + gpuSlide * 1.28;
+      // Stage 04 (0.37–0.50): Triple-rotor lower assembly slides outward cleanly
+      const gpuSlide = smoothstep(0.35, 0.47, p) * reassemble;
+      gpuGroup.position.x = -0.14 + gpuSlide * 1.32;
       gpuGroup.position.y = -0.26 - gpuSlide * 0.18;
       gpuGroup.position.z = -0.02 + gpuSlide * 0.28;
 
-      // Stage 05 (0.75–1.00): 4x DDR5 RAM & Armored NVMe heatsink fan out cleanly
-      const memSpread = smoothstep(0.68, 0.86, p);
+      // Stage 05 (0.50–0.63): Front intake rotors breathe slightly forward during the front-angle showcase
+      const frontExpand = smoothstep(0.49, 0.6, p) * reassemble;
+      frontFans.forEach((f, i) => {
+        f.group.position.z = 1.54 + frontExpand * (0.45 + i * 0.06);
+      });
+
+      // Stage 06–07 (0.63–0.88): 4x illuminated memory modules & armored storage fan out cleanly
+      const memSpread = smoothstep(0.6, 0.72, p) * reassemble;
       ramSticks.forEach((stick, i) => {
-        stick.position.x = -0.52 + memSpread * (0.78 + i * 0.18);
+        stick.position.x = -0.52 + memSpread * (0.82 + i * 0.18);
         stick.position.y = 0.56 + memSpread * (0.14 + i * 0.04);
         stick.position.z = 0.42 + i * 0.13 + memSpread * (i * 0.1);
       });
-      nvmeGroup.position.x = -0.62 + memSpread * 1.12;
+      nvmeGroup.position.x = -0.62 + memSpread * 1.15;
       nvmeGroup.position.z = 0.16 + memSpread * 0.58;
+
+      // Gentle sculptural yaw oscillation across the long 8-chapter scroll for richer 3D silhouettes
+      root.rotation.y = Math.sin(p * Math.PI * 1.5) * 0.16;
 
       // Spin all 9 fans smoothly at 60fps
       if (!reducedMotion) {
@@ -562,7 +576,7 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
         });
       }
 
-      // Advance glowing red data pulses along motherboard bus traces
+      // Advance glowing red data pulses along circuit traces
       dataPulses.forEach((pulse) => {
         const t = (pulseTime * pulse.speed + pulse.phase) % 1;
         pulse.curve.getPointAt(t, pulse.mesh.position);
