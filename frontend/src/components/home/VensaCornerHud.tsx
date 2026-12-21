@@ -7,16 +7,15 @@ import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 const LEFT_LINKS = [
-  { num: "01", label: "Intro", target: "#intro", isRoute: false },
-  { num: "02", label: "Inside", target: "#inside", isRoute: false },
-  { num: "03", label: "Hardware", target: "#hardware", isRoute: false },
+  { num: "01", label: "Workstation", target: "#intro", isRoute: false },
+  { num: "02", label: "Vision & Mission", target: "#vision", isRoute: false },
+  { num: "03", label: "Capabilities", target: "#capabilities", isRoute: false },
 ];
 
 const RIGHT_LINKS = [
-  { num: "04", label: "Vision & Mission", target: "#vision", isRoute: false },
-  { num: "05", label: "Showcase", target: "#showcase", isRoute: false },
-  { num: "06", label: "About", target: "/about", isRoute: true },
-  { num: "07", label: "Sign In", target: "/login", isRoute: true },
+  { num: "04", label: "Interactive Showcase", target: "#showcase", isRoute: false },
+  { num: "05", label: "About", target: "/about", isRoute: true },
+  { num: "06", label: "Sign In", target: "/login", isRoute: true },
 ];
 
 export function VensaCornerHud() {
