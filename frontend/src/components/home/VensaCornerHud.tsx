@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { soundEngine } from "@/components/home/workstation/soundEngine";
 
 const LEFT_LINKS = [
   { num: "01", label: "Overview", target: "#intro", isRoute: false },
@@ -23,65 +24,13 @@ export function VensaCornerHud() {
   const { scrollYProgress } = useScroll();
   const [navOpen, setNavOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainRef = useRef<GainNode | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-        audioCtxRef.current = null;
-      }
-    };
+    return soundEngine.subscribe(setSoundOn);
   }, []);
 
   const toggleSound = () => {
-    if (soundOn) {
-      if (gainRef.current && audioCtxRef.current) {
-        gainRef.current.gain.setTargetAtTime(0, audioCtxRef.current.currentTime, 0.25);
-      }
-      setSoundOn(false);
-      return;
-    }
-
-    try {
-      if (!audioCtxRef.current) {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const ctx = new AudioCtx();
-        const master = ctx.createGain();
-        master.gain.value = 0;
-
-        // Calm warm architectural drone (subtle harmonic fifth)
-        const osc1 = ctx.createOscillator();
-        osc1.type = "sine";
-        osc1.frequency.value = 73.42; // D2
-
-        const osc2 = ctx.createOscillator();
-        osc2.type = "triangle";
-        osc2.frequency.value = 110.0; // A2
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.value = 260;
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(master);
-        master.connect(ctx.destination);
-
-        osc1.start();
-        osc2.start();
-        audioCtxRef.current = ctx;
-        gainRef.current = master;
-      }
-      if (audioCtxRef.current.state === "suspended") {
-        audioCtxRef.current.resume().catch(() => {});
-      }
-      gainRef.current?.gain.setTargetAtTime(0.035, audioCtxRef.current.currentTime, 0.35);
-      setSoundOn(true);
-    } catch {
-      setSoundOn(false);
-    }
+    soundEngine.toggle();
   };
 
   const dashboardHref =
@@ -93,6 +42,14 @@ export function VensaCornerHud() {
 
   const handleAnchor = (selector: string) => {
     setNavOpen(false);
+    if (typeof window !== "undefined" && window.__evaloScroll) {
+      if (selector === "#intro") {
+        window.__evaloScroll.gotoStep0();
+      } else {
+        window.__evaloScroll.scrollToElement(selector);
+      }
+      return;
+    }
     const el = document.querySelector(selector);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };

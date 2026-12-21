@@ -2,10 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
@@ -25,10 +22,17 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 import { VensaCornerHud } from "@/components/home/VensaCornerHud";
-import { WorkstationCanvas } from "@/components/home/workstation/WorkstationCanvas";
+import {
+  WorkstationCanvas,
+  type DebugTelemetry,
+} from "@/components/home/workstation/WorkstationCanvas";
 import { ScrollOverlay } from "@/components/home/workstation/ScrollOverlay";
-
-gsap.registerPlugin(ScrollTrigger);
+import { DebugOverlay } from "@/components/home/workstation/DebugOverlay";
+import {
+  createScrollController,
+  type ScrollControllerHandle,
+} from "@/components/home/workstation/ScrollController";
+import { CAMERA_LOOKAT_POINTS, CAMERA_PATH_POINTS } from "@/components/home/workstation/scrollConfig";
 
 const CAPABILITY_TILES = [
   { icon: ScanLine, label: "OMR Bubble Scanner" },
@@ -64,19 +68,29 @@ export default function HomePage() {
   const { user, loading } = useAuth();
   const [msError, setMsError] = useState<string | null>(null);
 
-  // Single normalized progress [0..1] shared between GSAP ScrollTrigger, WebGL canvas, and edge overlays
+  // Single scroll owner refs shared across vertical 3D stage + horizontal workflow strip
   const stageContainerRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<number>(0);
-  const lenisRef = useRef<Lenis | null>(null);
-  const [uiProgress, setUiProgress] = useState<number>(0);
-
-  // Horizontal scroll-scrubbed interactive showcase
   const horizontalRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: hProgress } = useScroll({
-    target: horizontalRef,
-    offset: ["start start", "end end"],
+  const horizontalTrackRef = useRef<HTMLDivElement>(null);
+  const scrollCtrlRef = useRef<ScrollControllerHandle | null>(null);
+  const progressRef = useRef<number>(0);
+
+  const telemetryRef = useRef<DebugTelemetry>({
+    progress: 0,
+    fps: 60,
+    drawCalls: 0,
+    triangles: 0,
+    geometries: 0,
+    textures: 0,
+    quality: "high",
+    reducedMotion: false,
+    tabHidden: false,
+    cameraPos: [...CAMERA_PATH_POINTS[0]],
+    lookAt: [...CAMERA_LOOKAT_POINTS[0]],
   });
-  const trackX = useTransform(hProgress, [0, 1], ["0%", "-64%"]);
+
+  const [uiProgress, setUiProgress] = useState<number>(0);
+  const [loadProgress, setLoadProgress] = useState<number>(10);
 
   // Panel 1: Mini Quiz
   const [qIdx, setQIdx] = useState(0);
@@ -94,78 +108,38 @@ export default function HomePage() {
   // Panel 4: 3D Flashcard
   const [cardFlipped, setCardFlipped] = useState(false);
 
-  // Sync Lenis smooth scroll with GSAP ScrollTrigger (scrub: 1.2) over the 560vh pinned 3D stage
+  // Mount single Lenis + GSAP ScrollTrigger controller owning both vertical 3D + horizontal strip
   useEffect(() => {
     const stageEl = stageContainerRef.current;
     if (!stageEl) return;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let lenis: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
-
-    if (!prefersReduced) {
-      lenis = new Lenis({
-        lerp: 0.08,
-        smoothWheel: true,
-      });
-      lenisRef.current = lenis;
-      lenis.on("scroll", ScrollTrigger.update);
-
-      tick = (time: number) => {
-        lenis?.raf(time * 1000);
-      };
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-    }
-
-    const proxy = { p: 0 };
     let lastUi = -1;
-
-    const tween = gsap.to(proxy, {
-      p: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: stageEl,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: prefersReduced ? true : 1.2,
-      },
-      onUpdate: () => {
-        const val = proxy.p;
+    const ctrl = createScrollController({
+      stageElement: stageEl,
+      horizontalSection: horizontalRef.current,
+      horizontalTrack: horizontalTrackRef.current,
+      onProgress: (val) => {
         progressRef.current = val;
-        if (Math.abs(val - lastUi) > 0.004 || val === 0 || val === 1) {
+        if (Math.abs(val - lastUi) > 0.003 || val === 0 || val === 1) {
           lastUi = val;
           setUiProgress(val);
         }
       },
     });
-
-    ScrollTrigger.refresh();
+    scrollCtrlRef.current = ctrl;
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-      if (tick) gsap.ticker.remove(tick);
-      if (lenis) {
-        lenis.destroy();
-        lenisRef.current = null;
-      }
+      ctrl.dispose();
+      scrollCtrlRef.current = null;
     };
   }, []);
 
-  const handleJumpToStage = useCallback((stageProgress: number) => {
-    const stageEl = stageContainerRef.current;
-    if (!stageEl) return;
-    const scrollable = Math.max(1, stageEl.offsetHeight - window.innerHeight);
-    const targetY = stageEl.offsetTop + scrollable * stageProgress;
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration: 1.05 });
-    } else {
-      window.scrollTo({ top: targetY, behavior: "auto" });
-    }
+  const handleJumpToStep = useCallback((stepIndex: number) => {
+    scrollCtrlRef.current?.gotoStep(stepIndex);
+  }, []);
+
+  const handleScrollToSection = useCallback((selector: string) => {
+    scrollCtrlRef.current?.scrollToElement(selector);
   }, []);
 
   useEffect(() => {
@@ -213,11 +187,21 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[#0B0B0D] text-[#F2F2F2] overflow-x-clip selection:bg-[#E52521] selection:text-white">
-      {/* Single Pinned 100vh WebGL Workstation Canvas */}
-      <WorkstationCanvas progressRef={progressRef} />
+      {/* Single Pinned 100vh WebGL Workstation Canvas (LOD-aware + Selective Bloom) */}
+      <WorkstationCanvas
+        progressRef={progressRef}
+        telemetryRef={telemetryRef}
+        onLoadProgress={setLoadProgress}
+      />
 
       {/* Minimal Corner HUD + Sound Toggle + Full-Screen NAV */}
       <VensaCornerHud />
+
+      {/* Gated Dev-Only Debug Telemetry HUD (?debug=1 or Shift+D) */}
+      <DebugOverlay
+        telemetryRef={telemetryRef}
+        onJumpToStep={handleJumpToStep}
+      />
 
       <main className="relative z-10">
         {msError && (
@@ -235,7 +219,9 @@ export default function HomePage() {
           <div className="sticky top-0 h-screen w-full">
             <ScrollOverlay
               progress={uiProgress}
-              onJumpToStage={handleJumpToStage}
+              onJumpToStep={handleJumpToStep}
+              onScrollToSection={handleScrollToSection}
+              loadProgress={loadProgress}
               isLoggedIn={!loading && Boolean(user)}
               dashboardHref={dashboardHref}
             />
@@ -244,7 +230,7 @@ export default function HomePage() {
 
         {/* ── POST-STAGE ARCHITECTURAL CHAPTERS ─────────────────────── */}
         <div className="relative bg-[#0B0B0D]/84 backdrop-blur-xs border-t border-white/10">
-          {/* 06. VISION, MISSION & STI TEACHER ATTRIBUTION */}
+          {/* 09. VISION, MISSION & STI TEACHER ATTRIBUTION */}
           <section
             id="vision"
             className="px-6 sm:px-12 lg:px-20 py-28 sm:py-36"
@@ -303,7 +289,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* 07. CORE MODULES — MATTE CRIMSON SLAB & ICON GRID */}
+          {/* 10. CORE MODULES — MATTE CRIMSON SLAB & ICON GRID */}
           <section
             id="capabilities"
             className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10"
@@ -370,7 +356,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* 08. HORIZONTAL SCROLL-SCRUBBED INTERACTIVE SHOWCASE */}
+          {/* 11. HORIZONTAL WORKFLOW STRIP (Owned by single Lenis + GSAP ScrollTrigger controller) */}
           <section
             id="showcase"
             ref={horizontalRef}
@@ -391,9 +377,9 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <motion.div
-                style={{ x: trackX }}
-                className="flex flex-col lg:flex-row gap-6 lg:w-max lg:pr-[20vw]"
+              <div
+                ref={horizontalTrackRef}
+                className="flex flex-col lg:flex-row gap-6 lg:w-max lg:pr-[16vw] will-change-transform"
               >
                 {/* PANEL 1: MINI QUIZ */}
                 <div className="w-full lg:w-[430px] shrink-0 bg-[#1A0B0B]/95 border border-white/15 p-6 sm:p-7 flex flex-col justify-between min-h-[330px]">
@@ -608,11 +594,11 @@ export default function HomePage() {
                     Shareable across your Study Circle
                   </p>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
 
-          {/* 09. CLOSING TRANSITION BLOCK */}
+          {/* 12. CLOSING TRANSITION BLOCK */}
           <section id="enter" className="px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10">
             <div className="mx-auto w-full max-w-6xl space-y-10">
               <div className="flex items-end gap-6">
@@ -646,7 +632,7 @@ export default function HomePage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => handleJumpToStage(0)}
+                  onClick={() => handleJumpToStep(0)}
                   className="inline-flex items-center gap-1.5 text-[#9A9A9A] hover:text-[#F2F2F2] px-4 py-3.5 font-condensed text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
                 >
                   Back to Top

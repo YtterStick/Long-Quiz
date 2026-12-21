@@ -1,7 +1,15 @@
 /**
  * Central scroll-choreography & camera keyframe configuration for Evalo's 3D showcase.
- * All user-facing copy explains Evalo's classroom platform while the 3D scene provides
- * continuous architectural motion across 8 scrollable chapters (0 -> 1).
+ *
+ * Choreography Bands (3D camera & hardware separation):
+ *  - 0.00–0.18: Heroic establishing shot of the closed workstation
+ *  - 0.18–0.35: Glass side panel slides & fades outward as the camera dollies in
+ *  - 0.35–0.55: Push into the core assembly & liquid-cooled block
+ *  - 0.55–0.75: Smooth orbital sweep to the primary subsystem & spinning fans
+ *  - 0.75–1.00: Pull-back macro pan across memory & storage modules
+ *
+ * All visible copy explains Evalo cleanly (zero PC hardware names in UI text),
+ * with strictly ONE active callout visible at any normalized scroll progress.
  */
 
 export type StageId =
@@ -14,13 +22,17 @@ export type StageId =
   | "stage07"
   | "stage08";
 
+export type QualityTier = "high" | "low";
+
 export interface ScrollChapter {
   id: StageId;
+  index: number;
+  anchor: string;
   code: string;
   stageLabel: string;
-  /** Normalized scroll range [start, end] within the 0..1 pinned stage container */
+  /** Strict non-overlapping normalized scroll range [start, end] within 0..1 */
   range: [number, number];
-  /** Screen side alignment for the floating minimal edge overlay */
+  /** Screen edge alignment so the 3D focal point stays unobstructed */
   align: "center" | "left" | "right";
   eyebrow: string;
   title: string;
@@ -30,75 +42,93 @@ export interface ScrollChapter {
 }
 
 /**
- * Normalized scroll windows for the 8 Evalo chapters across the 920vh stage.
+ * 5 Hardware Choreography Bands (editable constants controlling 3D motion).
  */
-export const STAGE_WINDOWS: Record<StageId, [number, number]> = {
-  stage01: [0.0, 0.12], // Overview: heroic 3/4 establishing shot
-  stage02: [0.12, 0.24], // Microsoft SSO: dolly in as side glass opens & fades
-  stage03: [0.24, 0.37], // Automated Grading: push inside toward glowing upper core
-  stage04: [0.37, 0.5], // OMR Scanner: low orbital sweep around lower extended assembly
-  stage05: [0.5, 0.63], // Live Proctoring: dramatic front-side 3/4 view across spinning intake rotors
-  stage06: [0.63, 0.75], // Answer-Key Review: close macro pan across illuminated memory & storage bus
-  stage07: [0.75, 0.88], // 3D Study Studio: elevated overhead sweep of full exploded interior
-  stage08: [0.88, 1.0], // Sorted Gradebooks: graceful reassembly & wide architectural pullback
+export const CHOREOGRAPHY_BANDS = {
+  establishing: [0.0, 0.18] as [number, number],
+  glassStrip: [0.18, 0.35] as [number, number],
+  corePush: [0.35, 0.55] as [number, number],
+  fanOrbit: [0.55, 0.75] as [number, number],
+  memoryMacro: [0.75, 1.0] as [number, number],
 };
 
 /**
- * Control points for the CatmullRomCurve3 camera position path (normalized progress 0 -> 1).
- * Tweak any [x, y, z] tuple to adjust the 3D trajectory smoothly.
+ * 8 Non-Overlapping Evalo Story Chapters mapped cleanly across [0..1].
+ */
+export const STAGE_WINDOWS: Record<StageId, [number, number]> = {
+  stage01: [0.0, 0.125],
+  stage02: [0.125, 0.25],
+  stage03: [0.25, 0.375],
+  stage04: [0.375, 0.5],
+  stage05: [0.5, 0.625],
+  stage06: [0.625, 0.75],
+  stage07: [0.75, 0.875],
+  stage08: [0.875, 1.0],
+};
+
+/**
+ * Editable CatmullRomCurve3 camera position path (normalized progress 0 -> 1).
+ * Aligned with the 5 choreography bands:
+ *  - 0.00–0.18: Heroic establishing shot
+ *  - 0.18–0.35: Dolly inward as glass opens & fades
+ *  - 0.35–0.55: Push deep into core assembly / liquid-cooled block
+ *  - 0.55–0.75: Orbital sweep across primary subsystem & spinning fans
+ *  - 0.75–1.00: Pull-back macro pan over illuminated memory/storage modules
  */
 export const CAMERA_PATH_POINTS: Array<[number, number, number]> = [
-  [5.4, 0.75, 5.6], // 0.00 — Stage 01: Heroic low-angle 3/4 establishing shot
-  [4.35, 1.05, 4.65], // 0.14 — Stage 02: Dolly in as side glass opens
-  [3.35, 0.95, 3.1], // 0.25 — Stage 02->03 transition beside open frame
-  [2.5, 0.82, 0.95], // 0.34 — Stage 03: Deep inside looking at glowing core
-  [3.05, -0.45, 2.35], // 0.45 — Stage 04: Low orbital sweep under extended lower unit
-  [2.65, 0.35, 4.85], // 0.57 — Stage 05: Front-3/4 angle showcasing illuminated front rotors
-  [3.55, 0.62, 2.95], // 0.69 — Stage 06: Macro pan across fanned-out illuminated rows
-  [4.15, 2.55, 3.35], // 0.82 — Stage 07: High elevated architectural sweep over full interior
-  [4.9, 1.3, 4.9], // 0.94 — Stage 08: Reassembling pullback
-  [5.25, 0.95, 5.45], // 1.00 — Stage 08 end: Balanced wide frame before Vision/Mission
+  [5.45, 0.72, 5.65], // 0.00 — Heroic low-angle 3/4 closed establishing shot
+  [4.95, 0.92, 5.15], // 0.14 — Subtle drift before glass strip
+  [4.15, 1.05, 4.3], // 0.24 — Dolly inward while tempered glass slides & fades
+  [3.15, 0.96, 2.75], // 0.35 — Past open frame edge entering interior
+  [2.42, 0.82, 0.95], // 0.45 — Deep push into illuminated core & liquid-cooled block
+  [2.75, 0.15, 1.75], // 0.55 — Transition down toward primary subsystem
+  [3.08, -0.42, 2.48], // 0.64 — Orbital sweep beneath primary triple-fan subsystem
+  [2.78, 0.28, 4.45], // 0.74 — Front-side orbital angle catching spinning intake fans
+  [3.65, 0.68, 3.05], // 0.86 — Pull-back macro pan over illuminated memory & storage bus
+  [4.85, 1.15, 4.85], // 1.00 — Architectural balanced wide rest frame
 ];
 
 /**
- * Independent CatmullRomCurve3 lookAt target path so the camera frames each angle smoothly.
+ * Independent CatmullRomCurve3 lookAt target spline paired with CAMERA_PATH_POINTS.
  */
 export const CAMERA_LOOKAT_POINTS: Array<[number, number, number]> = [
-  [0.0, -0.1, 0.0], // 0.00 — Center frame
-  [0.05, 0.05, 0.0], // 0.14 — Open interior center
-  [-0.15, 0.32, -0.1], // 0.25 — Upper interior
-  [-0.28, 0.5, -0.15], // 0.34 — Glowing core focus
-  [0.45, -0.38, 0.08], // 0.45 — Extended lower unit focus
-  [0.0, 0.05, 1.15], // 0.57 — Front intake face & light strips
-  [0.32, 0.34, 0.46], // 0.69 — Illuminated memory & storage rows
-  [0.1, 0.2, 0.15], // 0.82 — Full exploded layout from above
-  [0.0, 0.0, 0.0], // 0.94 — Center reassembly
-  [0.0, -0.05, 0.0], // 1.00 — Clean resting composition
+  [0.0, -0.1, 0.0], // 0.00 — Center of closed workstation
+  [0.0, -0.04, 0.0], // 0.14 — Center focus
+  [0.06, 0.08, 0.0], // 0.24 — Open interior center
+  [-0.18, 0.34, -0.1], // 0.35 — Upper interior entry
+  [-0.28, 0.5, -0.16], // 0.45 — Core assembly & cooling block
+  [0.12, -0.05, -0.02], // 0.55 — Mid-interior sweep
+  [0.45, -0.38, 0.08], // 0.64 — Primary subsystem & fans
+  [0.05, 0.02, 0.95], // 0.74 — Front spinning fans & light strips
+  [0.32, 0.34, 0.46], // 0.86 — Illuminated memory bus & storage module
+  [0.0, 0.0, 0.0], // 1.00 — Centered rest frame
 ];
 
 /**
- * Static angled keyframes used when prefers-reduced-motion is enabled or on jump-to-stage clicks.
+ * Static angled keyframes used for prefers-reduced-motion and discrete gotoStep0..gotoStep7 jumps.
  */
 export const REDUCED_MOTION_KEYFRAMES: Record<
   StageId,
   { pos: [number, number, number]; target: [number, number, number]; progress: number }
 > = {
-  stage01: { pos: [5.4, 0.75, 5.6], target: [0.0, -0.1, 0.0], progress: 0.0 },
-  stage02: { pos: [3.95, 1.0, 4.0], target: [0.0, 0.1, 0.0], progress: 0.18 },
-  stage03: { pos: [2.5, 0.82, 0.95], target: [-0.28, 0.5, -0.15], progress: 0.31 },
-  stage04: { pos: [3.05, -0.45, 2.35], target: [0.45, -0.38, 0.08], progress: 0.44 },
-  stage05: { pos: [2.65, 0.35, 4.85], target: [0.0, 0.05, 1.15], progress: 0.57 },
-  stage06: { pos: [3.55, 0.62, 2.95], target: [0.32, 0.34, 0.46], progress: 0.69 },
-  stage07: { pos: [4.15, 2.55, 3.35], target: [0.1, 0.2, 0.15], progress: 0.82 },
-  stage08: { pos: [5.1, 1.05, 5.2], target: [0.0, -0.05, 0.0], progress: 0.95 },
+  stage01: { pos: [5.45, 0.72, 5.65], target: [0.0, -0.1, 0.0], progress: 0.0 },
+  stage02: { pos: [4.65, 0.98, 4.85], target: [0.02, 0.02, 0.0], progress: 0.185 },
+  stage03: { pos: [3.65, 1.02, 3.55], target: [-0.05, 0.2, -0.05], progress: 0.31 },
+  stage04: { pos: [2.42, 0.82, 0.95], target: [-0.28, 0.5, -0.16], progress: 0.44 },
+  stage05: { pos: [2.95, -0.25, 2.2], target: [0.35, -0.28, 0.06], progress: 0.565 },
+  stage06: { pos: [2.85, 0.15, 3.95], target: [0.15, -0.08, 0.65], progress: 0.69 },
+  stage07: { pos: [3.65, 0.68, 3.05], target: [0.32, 0.34, 0.46], progress: 0.815 },
+  stage08: { pos: [4.85, 1.15, 4.85], target: [0.0, 0.0, 0.0], progress: 0.945 },
 };
 
 /**
- * 8 Scroll-Synchronized Evalo Chapters — pure platform explanation with zero PC hardware jargon.
+ * 8 Scroll-Synchronized Evalo Chapters (pure Evalo platform storytelling, zero PC names).
  */
 export const SCROLL_CHAPTERS: ScrollChapter[] = [
   {
     id: "stage01",
+    index: 0,
+    anchor: "step-01",
     code: "01",
     stageLabel: "OVERVIEW",
     range: STAGE_WINDOWS.stage01,
@@ -114,13 +144,15 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage02",
+    index: 1,
+    anchor: "step-02",
     code: "02",
     stageLabel: "MICROSOFT SSO",
     range: STAGE_WINDOWS.stage02,
     align: "left",
     eyebrow: "02 — Institutional Access",
     title: "One Sign-In. Automatic Role Routing.",
-    body: "Students and teachers sign in using their official STI Microsoft 365 accounts. Evalo recognizes account structure automatically and opens the exact workspace each person needs.",
+    body: "Faculty and students sign in with their official STI Microsoft 365 account. Evalo detects account structure automatically and opens the exact workspace each person needs.",
     highlights: [
       "Faculty accounts route straight to sections, exams, and OMR scanning",
       "Student accounts route directly to quizzes, grades, and study decks",
@@ -132,16 +164,18 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage03",
+    index: 2,
+    anchor: "step-03",
     code: "03",
     stageLabel: "AUTO GRADING",
     range: STAGE_WINDOWS.stage03,
     align: "right",
     eyebrow: "03 — Verified Evaluation",
     title: "Tamper-Proof Server-Side Scoring.",
-    body: "Every paper sheet and online attempt is evaluated strictly on the server against the teacher's official key. Student score views stay locked and read-only to protect academic integrity.",
+    body: "Every paper sheet and online attempt is scored strictly server-side against the teacher's official key. Student grade views stay locked and read-only to protect integrity.",
     highlights: [
       "Randomized question and choice ordering per student",
-      "Single-attempt protection with optional teacher retake grants",
+      "Single-attempt enforcement with optional faculty retake grants",
     ],
     specs: [
       ["INTEGRITY", "Read-Only Grades"],
@@ -150,16 +184,18 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage04",
+    index: 3,
+    anchor: "step-04",
     code: "04",
     stageLabel: "OMR SCANNER",
     range: STAGE_WINDOWS.stage04,
     align: "left",
     eyebrow: "04 — Paper-To-Digital Grading",
     title: "OMR Bubble-Sheet Scanner.",
-    body: "Grade printed long quizzes in seconds using a laptop webcam, phone camera, or uploaded photos. Automatic alignment reads shaded choices and matches Student IDs to your section roster.",
+    body: "Grade printed long quizzes in seconds via laptop webcam, mobile photo, or batch upload. Perspective alignment reads shaded marks and links Student IDs to your section roster.",
     highlights: [
-      "Instant manual bubble override when a student erases lightly",
-      "Scores sync straight into the official section gradebook",
+      "One-click manual bubble override for faint marks or erasures",
+      "Verified scores sync directly into the official class gradebook",
     ],
     specs: [
       ["SPEED", "< 2s Per Sheet"],
@@ -168,13 +204,15 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage05",
+    index: 4,
+    anchor: "step-05",
     code: "05",
     stageLabel: "LIVE LOBBIES",
     range: STAGE_WINDOWS.stage05,
     align: "right",
     eyebrow: "05 — Synchronized Testing",
     title: "Proctored Online Exam Lobbies.",
-    body: "Run timed quizzes across an entire section with real-time presence tracking. Lock the lobby against latecomers and monitor focus integrity from one live instructor console.",
+    body: "Run timed quizzes across a section with live attendance tracking. Lock the lobby against latecomers and monitor focus integrity from one real-time faculty console.",
     highlights: [
       "Live attendance split: Present, Active, Submitted, and Absent",
       "Automatic alt-tab switch and fullscreen exit violation logs",
@@ -186,16 +224,18 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage06",
+    index: 5,
+    anchor: "step-06",
     code: "06",
     stageLabel: "KEY REVIEW",
     range: STAGE_WINDOWS.stage06,
     align: "left",
     eyebrow: "06 — Transparent Feedback",
     title: "Every Missed & Unanswered Item Shown.",
-    body: "Once a teacher publishes results, students never have to guess what went wrong. Every question — including blank or unanswered items — displays alongside their choice and the official key.",
+    body: "Once results are published, students never have to guess what went wrong. Every question — including blank or unanswered items — displays alongside their choice and the official key.",
     highlights: [
-      "Clear visual breakdown of correct, incorrect, and missed items",
-      "Private per-student view with zero classmate score leaks",
+      "Clear breakdown of correct, incorrect, and unanswered items",
+      "Strictly private student view with zero classmate score leaks",
     ],
     specs: [
       ["COVERAGE", "Answered + Blank"],
@@ -204,16 +244,18 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage07",
+    index: 6,
+    anchor: "step-07",
     code: "07",
     stageLabel: "STUDY STUDIO",
     range: STAGE_WINDOWS.stage07,
     align: "right",
     eyebrow: "07 — Active Learning",
     title: "PDF Handouts Into 3D Flashcards.",
-    body: "Students upload lecture PDFs directly into Evalo's Reviewer Studio to build structured pointers, flip-ready 3D flashcards, and self-paced practice quizzes — then share decks across their Study Circle.",
+    body: "Upload lecture PDFs directly into Evalo's Reviewer Studio to build structured pointers, flip-ready 3D flashcards, and self-paced quizzes — then share decks across your Study Circle.",
     highlights: [
       "Multi-select classmate sharing sends one reviewer to everyone at once",
-      "Practice missed quiz concepts before midterms and finals",
+      "Practice missed quiz concepts ahead of midterms and finals",
     ],
     specs: [
       ["FORMATS", "Pointers, Cards, Quiz"],
@@ -222,15 +264,17 @@ export const SCROLL_CHAPTERS: ScrollChapter[] = [
   },
   {
     id: "stage08",
+    index: 7,
+    anchor: "step-08",
     code: "08",
     stageLabel: "GRADEBOOKS",
     range: STAGE_WINDOWS.stage08,
     align: "left",
     eyebrow: "08 — Faculty Productivity",
     title: "Alphabetical Excel Exports In One Click.",
-    body: "Manage multiple sections without wrestling spreadsheets. Export clean, alphabetically sorted Excel workbooks complete with Student IDs, attendance status, scores, percentages, and remarks.",
+    body: "Manage multiple sections without wrestling spreadsheets. Export clean, alphabetically sorted Excel workbooks with Student IDs, attendance, scores, percentages, and remarks.",
     highlights: [
-      "A–Z surname sorting across every exported class sheet",
+      "A–Z surname sorting across every exported class workbook",
       "Unified paper OMR and online quiz records per section",
     ],
     specs: [
@@ -246,4 +290,13 @@ export function getActiveStageIndex(progress: number): number {
     if (p >= SCROLL_CHAPTERS[i].range[0]) return i;
   }
   return 0;
+}
+
+export function getChoreographyBandLabel(progress: number): string {
+  const p = Math.max(0, Math.min(1, progress));
+  if (p < CHOREOGRAPHY_BANDS.establishing[1]) return "0.00-0.18 ESTABLISHING";
+  if (p < CHOREOGRAPHY_BANDS.glassStrip[1]) return "0.18-0.35 GLASS STRIP";
+  if (p < CHOREOGRAPHY_BANDS.corePush[1]) return "0.35-0.55 CORE PUSH";
+  if (p < CHOREOGRAPHY_BANDS.fanOrbit[1]) return "0.55-0.75 SUBSYSTEM ORBIT";
+  return "0.75-1.00 MEMORY MACRO";
 }

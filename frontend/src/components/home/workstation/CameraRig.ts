@@ -7,6 +7,11 @@ import {
   getActiveStageIndex,
 } from "./scrollConfig";
 
+export interface CameraRigState {
+  position: [number, number, number];
+  lookAt: [number, number, number];
+}
+
 export interface CameraRigController {
   update: (
     progress: number,
@@ -14,11 +19,13 @@ export interface CameraRigController {
     pointerY: number,
     reducedMotion: boolean
   ) => void;
+  getState: () => CameraRigState;
 }
 
 /**
- * Smooth CatmullRomCurve3 camera rig with independent lookAt target spline
- * and damped pointer parallax so the camera glides seamlessly between stages.
+ * Smooth CatmullRomCurve3 camera rig with independent lookAt target spline,
+ * damped pointer parallax, reduced-motion keyframe fallback, and live coordinate
+ * readout for the dev-only DebugOverlay.
  */
 export function createCameraRig(camera: THREE.PerspectiveCamera): CameraRigController {
   const positionCurve = new THREE.CatmullRomCurve3(
@@ -57,10 +64,10 @@ export function createCameraRig(camera: THREE.PerspectiveCamera): CameraRigContr
       if (reducedMotion) {
         const stage = SCROLL_CHAPTERS[getActiveStageIndex(clamped)];
         const kf = REDUCED_MOTION_KEYFRAMES[stage.id];
-        targetPos.set(...kf.pos);
-        targetLook.set(...kf.target);
-        camera.position.copy(targetPos);
-        camera.lookAt(targetLook);
+        currentPos.set(...kf.pos);
+        currentLook.set(...kf.target);
+        camera.position.copy(currentPos);
+        camera.lookAt(currentLook);
         return;
       }
 
@@ -83,7 +90,6 @@ export function createCameraRig(camera: THREE.PerspectiveCamera): CameraRigContr
         currentLook.copy(targetLook);
         initialized = true;
       } else {
-        // Additional micro-damping for silky inertia even during fast wheel jumps
         currentPos.lerp(targetPos, 0.11);
         currentLook.lerp(targetLook, 0.12);
       }
@@ -91,5 +97,9 @@ export function createCameraRig(camera: THREE.PerspectiveCamera): CameraRigContr
       camera.position.copy(currentPos);
       camera.lookAt(currentLook);
     },
+    getState: () => ({
+      position: [currentPos.x, currentPos.y, currentPos.z],
+      lookAt: [currentLook.x, currentLook.y, currentLook.z],
+    }),
   };
 }

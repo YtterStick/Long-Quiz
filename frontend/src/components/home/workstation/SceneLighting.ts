@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { QualityTier } from "./scrollConfig";
 
 export interface SceneLightingController {
   update: (progress: number) => void;
@@ -92,27 +93,34 @@ function createContactShadowTexture(): THREE.CanvasTexture | null {
 
 export function createSceneLighting(
   scene: THREE.Scene,
-  renderer: THREE.WebGLRenderer
+  renderer: THREE.WebGLRenderer,
+  quality: QualityTier = "high"
 ): SceneLightingController {
   // Subtle distance fog grounding the floor grid into obsidian charcoal
   scene.fog = new THREE.FogExp2(0x0b0b0d, 0.052);
 
-  // Studio HDRI environment
-  const envRT = createProceduralStudioEnvironment(renderer);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.85;
+  // High tier: Procedural PMREM studio HDRI lightformers; Low tier: lightweight baked-style hemisphere fill
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  if (quality === "high") {
+    envRT = createProceduralStudioEnvironment(renderer);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.85;
+  } else {
+    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1a0b0b, 0.85);
+    scene.add(hemi);
+  }
 
   // Low ambient fill so shadow crevices remain deep and high-contrast
-  const ambient = new THREE.AmbientLight(0xd4d4d8, 0.28);
+  const ambient = new THREE.AmbientLight(0xd4d4d8, quality === "high" ? 0.28 : 0.42);
   scene.add(ambient);
 
   // Clean overhead studio key light
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.35);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, quality === "high" ? 1.35 : 1.65);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  // Soft cool-white back rim light — separates matte dark chassis from dark backdrop
-  const backRim = new THREE.DirectionalLight(0xe2e8f0, 2.2);
+  // Soft cool-white back rim light — separates matte dark silhouette from dark backdrop
+  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 2.2 : 2.5);
   backRim.position.set(-5.5, 4.2, -6.5);
   scene.add(backRim);
 
@@ -122,7 +130,8 @@ export function createSceneLighting(
   scene.add(crimsonAccent);
 
   // Grounded blueprint floor grid + soft contact shadow
-  const floorGrid = new THREE.GridHelper(32, 32, 0x2d1b1b, 0x1a1a1e);
+  const gridDivisions = quality === "high" ? 32 : 20;
+  const floorGrid = new THREE.GridHelper(32, gridDivisions, 0x2d1b1b, 0x1a1a1e);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 
@@ -141,14 +150,13 @@ export function createSceneLighting(
 
   return {
     update: (progress: number) => {
-      // Gently warm the interior crimson point light as the camera pushes inside the chassis
-      const insideBoost = Math.sin(Math.max(0, Math.min(1, (progress - 0.15) / 0.7)) * Math.PI);
+      const insideBoost = Math.sin(Math.max(0, Math.min(1, (progress - 0.18) / 0.65)) * Math.PI);
       crimsonAccent.intensity = 7 + insideBoost * 6;
       crimsonAccent.position.x = -1.6 + progress * 2.2;
     },
     dispose: () => {
       scene.environment = null;
-      envRT.dispose();
+      envRT?.dispose();
       shadowTex?.dispose();
       shadowGeo.dispose();
       shadowMat.dispose();

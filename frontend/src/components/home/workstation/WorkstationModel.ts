@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { STAGE_WINDOWS } from "./scrollConfig";
+import { CHOREOGRAPHY_BANDS, type QualityTier } from "./scrollConfig";
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -19,7 +19,13 @@ export interface WorkstationModelController {
  * distinct PBR materials (brushed aluminum, matte powder-coat, physical tempered glass,
  * true emissive red accents), curved AIO coolant tubes, and animated bus pulses.
  */
-export function createWorkstationModel(scene: THREE.Scene): WorkstationModelController {
+export function createWorkstationModel(
+  scene: THREE.Scene,
+  quality: QualityTier = "high"
+): WorkstationModelController {
+  const isLow = quality === "low";
+  const bevelSegs = isLow ? 1 : 3;
+  const smallBevelSegs = isLow ? 1 : 2;
   const disposables: Array<{ dispose: () => void }> = [];
   const track = <T extends { dispose: () => void }>(item: T): T => {
     disposables.push(item);
@@ -72,19 +78,30 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
     })
   );
 
-  // 6. Physical Tempered Glass Side Panel (transmission + subtle edge tint)
-  const glassMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0x20232a,
-      transmission: 0.85,
-      roughness: 0.08,
-      metalness: 0.05,
-      thickness: 0.35,
-      ior: 1.52,
-      transparent: true,
-      opacity: 1,
-    })
-  );
+  // 6. Physical Tempered Glass Side Panel (High: physical transmission, Low LOD: lightweight tinted gloss)
+  const glassMat: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial = isLow
+    ? track(
+        new THREE.MeshStandardMaterial({
+          color: 0x242830,
+          roughness: 0.14,
+          metalness: 0.35,
+          transparent: true,
+          opacity: 0.36,
+        })
+      )
+    : track(
+        new THREE.MeshPhysicalMaterial({
+          color: 0x20232a,
+          transmission: 0.85,
+          roughness: 0.08,
+          metalness: 0.05,
+          thickness: 0.35,
+          ior: 1.52,
+          transparent: true,
+          opacity: 1,
+        })
+      );
+  const baseGlassOpacity = isLow ? 0.36 : 1;
   const glassTrimMat = track(
     new THREE.MeshStandardMaterial({
       color: 0x24272d,
@@ -131,7 +148,7 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
     })
   );
 
-  // Helper: chamfered RoundedBox mesh
+  // Helper: chamfered RoundedBox mesh with LOD-aware bevel segments
   const makeRounded = (
     w: number,
     h: number,
@@ -140,7 +157,7 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
     mat: THREE.Material,
     addWire = false
   ) => {
-    const geo = track(new RoundedBoxGeometry(w, h, d, 3, radius));
+    const geo = track(new RoundedBoxGeometry(w, h, d, bevelSegs, radius));
     const mesh = new THREE.Mesh(geo, mat);
     if (addWire) {
       const edges = track(new THREE.EdgesGeometry(geo, 32));
@@ -154,18 +171,23 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
     const group = new THREE.Group();
     const rotor = new THREE.Group();
 
-    const shroudGeo = track(new THREE.TorusGeometry(radius, 0.028, 10, 28));
+    const shroudGeo = track(new THREE.TorusGeometry(radius, 0.028, isLow ? 6 : 10, isLow ? 16 : 28));
     group.add(new THREE.Mesh(shroudGeo, frameMat));
 
-    const hubGeo = track(new THREE.CylinderGeometry(radius * 0.24, radius * 0.24, 0.065, 18));
+    const hubGeo = track(
+      new THREE.CylinderGeometry(radius * 0.24, radius * 0.24, 0.065, isLow ? 10 : 18)
+    );
     hubGeo.rotateX(Math.PI / 2);
     rotor.add(new THREE.Mesh(hubGeo, frameMat));
 
-    const bladeGeo = track(new RoundedBoxGeometry(radius * 0.62, radius * 0.14, 0.018, 2, 0.005));
+    const bladeGeo = track(
+      new RoundedBoxGeometry(radius * 0.62, radius * 0.14, 0.018, smallBevelSegs, 0.005)
+    );
     const bladeMat = redBlades ? copperMat : panelMat;
-    for (let i = 0; i < 7; i++) {
+    const bladeCount = isLow ? 5 : 7;
+    for (let i = 0; i < bladeCount; i++) {
       const holder = new THREE.Group();
-      holder.rotation.z = (i / 7) * Math.PI * 2;
+      holder.rotation.z = (i / bladeCount) * Math.PI * 2;
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
       blade.position.x = radius * 0.54;
       blade.rotation.x = 0.42;
@@ -516,41 +538,42 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
       const p = clamp(progress, 0, 1);
       pulseTime += reducedMotion ? 0 : dt;
 
-      // Smooth reassembly across Stage 08 (0.87 -> 0.98) so the model closes cleanly at the end
-      const reassemble = 1 - smoothstep(0.87, 0.98, p);
+      // Subtle settle/reassembly right at the end (0.93 -> 1.00)
+      const reassemble = 1 - smoothstep(0.93, 1.0, p);
 
-      // Stage 02 (0.12–0.24): Tempered glass side panel slides outward & fades, returns in Stage 08
-      const glassStrip = smoothstep(STAGE_WINDOWS.stage02[0], STAGE_WINDOWS.stage02[1], p) * reassemble;
+      // Band 0.18–0.35: Tempered glass side panel slides outward and fades smoothly
+      const glassStrip =
+        smoothstep(CHOREOGRAPHY_BANDS.glassStrip[0], CHOREOGRAPHY_BANDS.glassStrip[1], p) *
+        reassemble;
       glassGroup.position.x = 0.95 + glassStrip * 2.4;
       glassGroup.position.z = glassStrip * 0.45;
       glassGroup.rotation.y = glassStrip * 0.16;
-      const openFade = 1 - smoothstep(0.17, 0.25, p);
-      const closeReturn = smoothstep(0.9, 0.98, p);
+      const openFade = 1 - smoothstep(0.22, 0.34, p);
+      const closeReturn = smoothstep(0.94, 1.0, p);
       const glassAlpha = clamp(Math.max(openFade, closeReturn), 0, 1);
-      glassMat.opacity = glassAlpha;
+      glassMat.opacity = glassAlpha * baseGlassOpacity;
       glassTrimMat.opacity = glassAlpha;
       glassGroup.visible = glassAlpha > 0.02;
 
-      // Stage 03 (0.24–0.37): Upper pump & IHS lift off exposed core
-      const cpuLift = smoothstep(0.22, 0.34, p) * reassemble;
+      // Band 0.35–0.55: Core assembly / liquid-cooled block lifts off exposed core
+      const cpuLift = smoothstep(0.32, 0.48, p) * reassemble;
       cpuIhs.position.x = -0.54 + cpuLift * 0.56;
       aioPump.position.x = -0.42 + cpuLift * 1.18;
       aioPump.position.y = 0.48 + cpuLift * 0.22;
 
-      // Stage 04 (0.37–0.50): Triple-rotor lower assembly slides outward cleanly
-      const gpuSlide = smoothstep(0.35, 0.47, p) * reassemble;
+      // Band 0.55–0.75: Primary triple-fan subsystem slides outward + front rotors breathe forward
+      const gpuSlide = smoothstep(0.5, 0.65, p) * reassemble;
       gpuGroup.position.x = -0.14 + gpuSlide * 1.32;
       gpuGroup.position.y = -0.26 - gpuSlide * 0.18;
       gpuGroup.position.z = -0.02 + gpuSlide * 0.28;
 
-      // Stage 05 (0.50–0.63): Front intake rotors breathe slightly forward during the front-angle showcase
-      const frontExpand = smoothstep(0.49, 0.6, p) * reassemble;
+      const frontExpand = smoothstep(0.62, 0.74, p) * reassemble;
       frontFans.forEach((f, i) => {
-        f.group.position.z = 1.54 + frontExpand * (0.45 + i * 0.06);
+        f.group.position.z = 1.54 + frontExpand * (0.42 + i * 0.05);
       });
 
-      // Stage 06–07 (0.63–0.88): 4x illuminated memory modules & armored storage fan out cleanly
-      const memSpread = smoothstep(0.6, 0.72, p) * reassemble;
+      // Band 0.75–1.00: Pull-back macro pan across illuminated memory & storage modules
+      const memSpread = smoothstep(0.72, 0.84, p) * reassemble;
       ramSticks.forEach((stick, i) => {
         stick.position.x = -0.52 + memSpread * (0.82 + i * 0.18);
         stick.position.y = 0.56 + memSpread * (0.14 + i * 0.04);
@@ -559,8 +582,8 @@ export function createWorkstationModel(scene: THREE.Scene): WorkstationModelCont
       nvmeGroup.position.x = -0.62 + memSpread * 1.15;
       nvmeGroup.position.z = 0.16 + memSpread * 0.58;
 
-      // Gentle sculptural yaw oscillation across the long 8-chapter scroll for richer 3D silhouettes
-      root.rotation.y = Math.sin(p * Math.PI * 1.5) * 0.16;
+      // Gentle sculptural yaw across the scroll for richer 3D silhouettes
+      root.rotation.y = Math.sin(p * Math.PI * 1.35) * 0.14;
 
       // Spin all 9 fans smoothly at 60fps
       if (!reducedMotion) {
