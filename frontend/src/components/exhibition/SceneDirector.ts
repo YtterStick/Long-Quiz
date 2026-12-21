@@ -143,7 +143,7 @@ export function createSceneDirector(options: {
   renderer.setPixelRatio(dpr);
   renderer.setSize(getW(), getH());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.94;
+  renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x0c111a, 1);
   renderer.domElement.style.display = "block";
@@ -280,7 +280,7 @@ export function createSceneDirector(options: {
     });
     composer = new EffectComposer(renderer, renderTarget);
     composer.addPass(new RenderPass(scene, camera));
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.22, 0.26, 1.15);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.32, 0.3, 1.06);
     outputPass = new OutputPass();
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
@@ -313,6 +313,7 @@ export function createSceneDirector(options: {
   const tgtGizmoPos = new THREE.Vector3(0.95, 1.4, 1.75);
   const currentPos = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].cameraPos).multiplyScalar(1.14);
   const currentLook = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].lookAt);
+  const targetAccent = new THREE.Color(VIEW_CHAPTERS[initialView][0].accentColor);
   const targetPos = new THREE.Vector3();
   const targetLook = new THREE.Vector3();
   const guideTarget = new THREE.Vector3();
@@ -435,7 +436,18 @@ export function createSceneDirector(options: {
     pulseTime += reducedMotion ? 0 : dt;
     dollyProgress = reducedMotion ? 1 : Math.min(1, dollyProgress + dt / 0.85);
 
-    const activeReveal = currentArtifact.update(p, dt, reducedMotion);
+    const activeReveal = currentArtifact.update(p, dt, reducedMotion, activeChapter);
+
+    // Smoothly tint shared corner brackets, gizmo & hairlines to active chapter semantic color
+    targetAccent.setHex(activeChapter.accentColor);
+    const colorLerp = reducedMotion ? 1 : 0.12;
+    bracketMat.color.lerp(targetAccent, colorLerp);
+    bracketMat.emissive.lerp(targetAccent, colorLerp);
+    gizmoMat.color.lerp(targetAccent, colorLerp);
+    gizmoMat.emissive.lerp(targetAccent, colorLerp);
+    cageHairlineMat.color.lerp(targetAccent, colorLerp);
+    guideLineMat.color.lerp(targetAccent, colorLerp);
+    pipSpriteMat.color.lerp(targetAccent, colorLerp);
 
     // Damped mouse parallax
     smoothPX += ((isCoarsePointer || reducedMotion ? 0 : pointerX) - smoothPX) * 0.08;
@@ -518,7 +530,7 @@ export function createSceneDirector(options: {
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
 
-    lighting.update(p);
+    lighting.update(p, activeChapter.focusCenter, activeChapter.accentColor, reducedMotion);
     if (composer) composer.render();
     else renderer.render(scene, camera);
 

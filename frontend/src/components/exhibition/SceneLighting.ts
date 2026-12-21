@@ -2,7 +2,12 @@ import * as THREE from "three";
 import type { QualityTier } from "./exhibitionManifest";
 
 export interface SceneLightingController {
-  update: (progress: number) => void;
+  update: (
+    progress: number,
+    focusCenter: [number, number, number],
+    accentColorHex: number,
+    reducedMotion: boolean
+  ) => void;
   dispose: () => void;
 }
 
@@ -11,7 +16,7 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b1019);
+  envScene.background = new THREE.Color(0x0f1623);
 
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
@@ -38,11 +43,11 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Balanced cool-neutral studio lightformers so chassis edges separate cleanly without voids
-  addLightformer(13, 5, 0xe2e8f0, 1.35, [0, 8, 1.5], [0, 0, 0]);
-  addLightformer(11, 6, 0xf1f5f9, 1.65, [-5.5, 3.5, -7], [0, 0, 0]);
-  addLightformer(8, 5, 0xcbd5e1, 0.95, [8, 2.2, 3.5], [0, 0, 0]);
-  addLightformer(6, 3, 0x3b82f6, 0.5, [-3, -3.4, 4], [0, 0, 0]);
+  // Bright studio softboxes sculpting gunmetal, titanium fins, copper & glass cleanly
+  addLightformer(14, 5.5, 0xf8fafc, 1.9, [0, 8, 2.0], [0, 0, 0]);
+  addLightformer(12, 6, 0xe2e8f0, 2.1, [-5.5, 3.8, -7], [0, 0, 0]);
+  addLightformer(10, 5.5, 0xe2e8f0, 1.45, [8.5, 2.5, 4.5], [0, 0, 0]);
+  addLightformer(8, 4, 0x3b82f6, 0.75, [-3, -3.2, 4], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -70,8 +75,8 @@ function createContactShadowTexture(): THREE.CanvasTexture | null {
     size / 2,
     size * 0.5
   );
-  grad.addColorStop(0, "rgba(2, 4, 8, 0.9)");
-  grad.addColorStop(0.5, "rgba(2, 4, 8, 0.45)");
+  grad.addColorStop(0, "rgba(2, 4, 8, 0.85)");
+  grad.addColorStop(0.5, "rgba(2, 4, 8, 0.4)");
   grad.addColorStop(1, "rgba(2, 4, 8, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -86,56 +91,67 @@ export function createSceneLighting(
   renderer: THREE.WebGLRenderer,
   quality: QualityTier = "high"
 ): SceneLightingController {
-  scene.fog = new THREE.FogExp2(0x0c111a, 0.044);
+  scene.fog = new THREE.FogExp2(0x0c111a, 0.04);
 
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.56;
+    scene.environmentIntensity = 0.78;
   } else {
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x111827, 0.72);
+    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
     scene.add(hemi);
   }
 
-  const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.24 : 0.36);
+  const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.34 : 0.48);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.0 : 1.2);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, quality === "high" ? 1.25 : 1.45);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.55 : 1.75);
+  // Dedicated front-interior fill light so motherboard, AIO, GPU fins, and RAM are clearly sculpted
+  const interiorFill = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.15 : 1.25);
+  interiorFill.position.set(3.8, 1.8, 5.2);
+  scene.add(interiorFill);
+
+  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.85 : 2.0);
   backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
-  const cobaltAccent = new THREE.PointLight(0x3b82f6, 2.8, 12, 1.8);
-  cobaltAccent.position.set(-1.4, 0.6, 2.4);
-  scene.add(cobaltAccent);
+  // Dynamic color-tracking spotlight that follows and illuminates the active subsystem
+  const focusLight = new THREE.PointLight(0x3b82f6, 7.5, 6.2, 1.6);
+  focusLight.position.set(0.6, 0.6, 1.2);
+  scene.add(focusLight);
+
+  const targetFocusPos = new THREE.Vector3();
+  const targetAccentColor = new THREE.Color(0x3b82f6);
 
   const gridDivisions = quality === "high" ? 36 : 20;
-  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x243247, 0x141d2b);
+  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x2a3b54, 0x162032);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 
   const shadowTex = createContactShadowTexture();
-  const shadowGeo = new THREE.PlaneGeometry(6.4, 6.4);
+  const shadowGeo = new THREE.PlaneGeometry(6.6, 6.6);
   shadowGeo.rotateX(-Math.PI / 2);
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.86,
+    opacity: 0.82,
   });
   const contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
   contactShadow.position.set(0, -2.01, 0);
   scene.add(contactShadow);
 
   return {
-    update: (progress: number) => {
-      const insideBoost = Math.sin(Math.max(0, Math.min(1, (progress - 0.14) / 0.72)) * Math.PI);
-      cobaltAccent.intensity = 2.2 + insideBoost * 2.0;
-      cobaltAccent.position.x = -1.4 + progress * 2.2;
+    update: (_progress, focusCenter, accentColorHex, reducedMotion) => {
+      targetFocusPos.set(focusCenter[0] + 0.55, focusCenter[1] + 0.35, focusCenter[2] + 0.72);
+      targetAccentColor.setHex(accentColorHex);
+      const t = reducedMotion ? 1 : 0.1;
+      focusLight.position.lerp(targetFocusPos, t);
+      focusLight.color.lerp(targetAccentColor, t);
     },
     dispose: () => {
       scene.environment = null;

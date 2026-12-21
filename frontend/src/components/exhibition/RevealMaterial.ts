@@ -29,7 +29,7 @@ export interface RevealMaterialHandle {
 export function createRevealMaterial(options: RevealMaterialOptions): RevealMaterialHandle {
   const {
     yBounds = [-2.0, 2.0],
-    draftColor = 0x161d2b,
+    draftColor = 0x243044,
     scanColor = 0x3b82f6,
     ...matParams
   } = options;
@@ -94,9 +94,16 @@ gl_FragColor.rgb = mix(rDraftRgb, gl_FragColor.rgb, rRevealed) + uScanColor * (r
   return { material, uniforms };
 }
 
-export function setRevealGroup(handles: RevealMaterialHandle[], value: number) {
+export function setRevealGroup(
+  handles: RevealMaterialHandle[],
+  value: number,
+  scanColorHex?: number
+) {
   const clamped = Math.max(0, Math.min(1, value));
   for (let i = 0; i < handles.length; i++) {
     handles[i].uniforms.uReveal.value = clamped;
+    if (scanColorHex !== undefined) {
+      handles[i].uniforms.uScanColor.value.setHex(scanColorHex);
+    }
   }
 }

@@ -54,7 +54,7 @@ export function ScrollController({
     let lastUi = -1;
 
     if (!reducedMotion) {
-      lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+      lenis = new Lenis({ lerp: 0.065, smoothWheel: true });
       lenis.on("scroll", (e: { velocity?: number }) => {
         ScrollTrigger.update();
         if (typeof e.velocity === "number") {
@@ -74,7 +74,7 @@ export function ScrollController({
         trigger: stageElement,
         start: "top top",
         end: "bottom bottom",
-        scrub: reducedMotion ? true : 1.2,
+        scrub: reducedMotion ? true : 1.5,
       },
       onUpdate: () => {
         const val = Math.max(0, Math.min(1, proxy.p));
@@ -160,10 +160,10 @@ export function ScrollController({
     const syncFromHash = () => {
       const raw = window.location.hash.replace(/^#/, "").toLowerCase();
       if (!raw) return;
-      const match = raw.match(/^step-?0?([1-8])$/);
+      const match = raw.match(/^step-?0?(\d{1,2})$/);
       if (match) {
         const idx = parseInt(match[1], 10) - 1;
-        if (idx < chapters.length) gotoStep(idx, false);
+        if (idx >= 0 && idx < chapters.length) gotoStep(idx, false);
       }
     };
 
@@ -172,7 +172,7 @@ export function ScrollController({
       if (target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (/^[1-8]$/.test(e.key)) {
+      if (/^[1-9]$/.test(e.key)) {
         const idx = parseInt(e.key, 10) - 1;
         if (idx < chapters.length) {
           e.preventDefault();

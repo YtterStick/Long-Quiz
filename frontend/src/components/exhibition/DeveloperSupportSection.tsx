@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, Copy, ShieldCheck, Terminal } from "lucide-react";
 import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 import { useAuth } from "@/lib/auth-context";
@@ -16,10 +17,30 @@ const STACK_TAGS = [
 ];
 
 const GUARDRAIL_ROWS = [
-  ["Authentication", "Microsoft Entra ID OAuth 2.0 (@fairview.sti.edu.ph auto role routing)"],
-  ["Score Integrity", "Server-side grading keys with strictly read-only student score views"],
-  ["Session Security", "Single-session conflict guard & role-scoped backend API verification"],
-  ["Campus Compatibility", "Desktop labs, laptops, mobile cameras, and adaptive low-GPU LOD fallback"],
+  {
+    label: "Authentication",
+    value: "Microsoft Entra ID OAuth 2.0 (@fairview.sti.edu.ph auto role routing)",
+    accent: "#3B82F6",
+    tag: "SSO",
+  },
+  {
+    label: "Score Integrity",
+    value: "Server-side grading keys with strictly read-only student score views",
+    accent: "#10B981",
+    tag: "VERIFIED",
+  },
+  {
+    label: "Session Security",
+    value: "Single-session conflict guard & role-scoped backend API verification",
+    accent: "#EF4444",
+    tag: "GUARD",
+  },
+  {
+    label: "Campus Compatibility",
+    value: "Desktop labs, laptops, mobile cameras, and adaptive low-GPU LOD fallback",
+    accent: "#F59E0B",
+    tag: "ADAPTIVE",
+  },
 ];
 
 /**
@@ -64,7 +85,13 @@ export function DeveloperSupportSection() {
       <div className="mx-auto w-full max-w-6xl space-y-16">
         {/* Developer & Creator Feature Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 border border-[#1E293B] border-l-2 border-l-[#3B82F6] bg-[#161B24]/92 p-7 sm:p-10 flex flex-col justify-between gap-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-7 border border-white/[0.1] border-l-2 border-l-[#3B82F6] bg-[#161B24]/82 backdrop-blur-md p-7 sm:p-10 flex flex-col justify-between gap-8"
+          >
             <div className="space-y-4">
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#3B82F6]">
                 <Terminal className="h-4 w-4" />
@@ -80,7 +107,7 @@ export function DeveloperSupportSection() {
                 {STACK_TAGS.map((tag) => (
                   <span
                     key={tag}
-                    className="border border-[#1E293B] bg-[#0C111A]/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]"
+                    className="border border-white/[0.1] bg-[#0C111A]/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]"
                   >
                     {tag}
                   </span>
@@ -88,7 +115,7 @@ export function DeveloperSupportSection() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#1E293B]">
+            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
               <a
                 href="https://portfolio-tnu.pages.dev/"
                 target="_blank"
@@ -105,16 +132,22 @@ export function DeveloperSupportSection() {
                 onClick={() =>
                   navigateWithCurtain(!loading && user ? dashboardHref : "/login", "Microsoft 365 SSO")
                 }
-                className="inline-flex items-center gap-2 border border-[#1E293B] hover:border-[#3B82F6] bg-[#0C111A]/80 px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#F1F5F9] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 border border-white/[0.12] hover:border-[#3B82F6] bg-[#0C111A]/80 px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.14em] text-[#F1F5F9] transition-colors cursor-pointer"
               >
                 <MicrosoftLogo className="h-3.5 w-3.5" />
                 <span>{!loading && user ? "Open Dashboard" : "Institutional Sign In"}</span>
               </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Support Intake Form */}
-          <div className="lg:col-span-5 border border-[#1E293B] bg-[#161B24]/92 p-7 sm:p-8 flex flex-col justify-between gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="lg:col-span-5 border border-white/[0.1] border-t-2 border-t-[#10B981] bg-[#161B24]/82 backdrop-blur-md p-7 sm:p-8 flex flex-col justify-between gap-6"
+          >
             <div className="space-y-1.5">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-[#3B82F6]">
                 Support Intake
@@ -198,7 +231,7 @@ export function DeveloperSupportSection() {
                 </button>
               </form>
             )}
-          </div>
+          </motion.div>
         </div>
 
         {/* Security Guardrails & Campus Compatibility Matrix */}
@@ -208,14 +241,37 @@ export function DeveloperSupportSection() {
             <span>Security Guardrails &amp; Campus Compatibility</span>
           </div>
 
-          <div className="divide-y divide-[#1E293B] border-t border-b border-[#1E293B]">
-            {GUARDRAIL_ROWS.map(([label, value]) => (
-              <div key={label} className="grid grid-cols-1 sm:grid-cols-12 gap-2 py-4.5">
-                <span className="sm:col-span-4 font-display text-sm font-semibold text-[#F1F5F9]">
-                  {label}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {GUARDRAIL_ROWS.map((row, idx) => (
+              <motion.div
+                key={row.label}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                whileHover={{ y: -3 }}
+                className="border border-white/[0.1] bg-[#161B24]/82 backdrop-blur-md p-6 flex flex-col gap-2"
+                style={{ borderLeftWidth: 3, borderLeftColor: row.accent }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-display text-base font-semibold text-[#F1F5F9]">
+                    {row.label}
+                  </span>
+                  <span
+                    className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] px-2 py-0.5 border"
+                    style={{
+                      color: row.accent,
+                      borderColor: `${row.accent}44`,
+                      backgroundColor: `${row.accent}14`,
+                    }}
+                  >
+                    {row.tag}
+                  </span>
+                </div>
+                <span className="font-mono text-xs leading-relaxed text-[#CBD5E1]">
+                  {row.value}
                 </span>
-                <span className="sm:col-span-8 font-mono text-xs text-[#94A3B8]">{value}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

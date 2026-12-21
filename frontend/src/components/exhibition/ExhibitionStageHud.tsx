@@ -190,11 +190,12 @@ export function ExhibitionStageHud({
           );
         }
 
-        // Floating Unboxed Architectural Chapter Typography
+        // Floating Unboxed Architectural Chapter Typography synced to active 3D accent color
         const reveal = computeChapterLocalReveal(uiProgress, chapter);
         const isRight = chapter.align === "right";
         const contentOpacity = env.opacity * (0.28 + reveal * 0.72);
         const contentShift = (1 - reveal) * 10;
+        const accent = chapter.accentHex;
 
         return (
           <div
@@ -217,29 +218,66 @@ export function ExhibitionStageHud({
             />
             <div className="relative z-10 mx-auto w-full max-w-6xl flex flex-col">
               <div
-                className={`max-w-md space-y-3 ${
+                className={`max-w-lg space-y-3 ${
                   isRight ? "ml-auto text-right items-end" : "mr-auto text-left items-start"
                 } flex flex-col`}
               >
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.26em] text-[#3B82F6]">
-                  {chapter.eyebrow}
-                </p>
+                {/* Live Color-Coded Status Pill + Eyebrow */}
+                <div className={`flex flex-wrap items-center gap-2.5 ${isRight ? "justify-end" : "justify-start"}`}>
+                  <span
+                    className="inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.18em] bg-[#0C111A]/80"
+                    style={{ borderColor: `${accent}66`, color: accent }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full animate-pulse"
+                      style={{ backgroundColor: accent }}
+                    />
+                    {chapter.statusMetric}
+                  </span>
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#94A3B8]">
+                    {chapter.eyebrow}
+                  </p>
+                </div>
 
                 {isFirst ? (
-                  <h1 className="font-display text-[clamp(2.3rem,4.8vw,4.1rem)] font-bold tracking-[-0.036em] leading-[1.02] text-[#F1F5F9]">
+                  <h1 className="font-display text-[clamp(2.1rem,4.4vw,3.7rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#F1F5F9] hyphens-none text-balance">
                     {chapter.title}
                   </h1>
                 ) : (
-                  <h2 className="font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-[-0.036em] leading-[1.02] text-[#F1F5F9]">
+                  <h2 className="font-display text-[clamp(2rem,4.2vw,3.55rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#F1F5F9] hyphens-none text-balance">
                     {chapter.title}
                   </h2>
                 )}
 
-                <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] max-w-sm">
+                <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] max-w-md">
                   {chapter.tagline}
                 </p>
 
-                <div className="h-px w-full bg-white/[0.12] my-0.5" aria-hidden="true" />
+                {/* Staggered Feature Telemetry Chips */}
+                <div className={`flex flex-wrap gap-2 ${isRight ? "justify-end" : "justify-start"}`}>
+                  {chapter.chips.map((chip, chipIdx) => (
+                    <span
+                      key={chip}
+                      className="border border-white/[0.14] bg-[#161B24]/78 backdrop-blur-xs px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-[#E2E8F0] transition-transform duration-300"
+                      style={{
+                        transform: `translateY(${((1 - reveal) * (6 + chipIdx * 5)).toFixed(1)}px)`,
+                      }}
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Reveal-Synced Semantic Accent Progress Rule */}
+                <div className="h-px w-full bg-white/[0.12] overflow-hidden my-0.5" aria-hidden="true">
+                  <div
+                    className="h-full transition-[width] duration-150"
+                    style={{
+                      width: `${Math.round(reveal * 100)}%`,
+                      backgroundColor: accent,
+                    }}
+                  />
+                </div>
 
                 <div
                   className={`flex flex-wrap items-center gap-3.5 ${
@@ -250,14 +288,15 @@ export function ExhibitionStageHud({
                     type="button"
                     onMouseEnter={() => AudioEngine.playHoverDetent()}
                     onClick={() => openInspectModal(chapter)}
-                    className={`inline-flex items-center gap-2 border border-white/25 hover:border-[#3B82F6] bg-[#0C111A]/75 backdrop-blur-sm px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F1F5F9] hover:text-[#3B82F6] transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-2 border bg-[#0C111A]/80 backdrop-blur-sm px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F1F5F9] transition-colors cursor-pointer ${
                       env.opacity > 0.35 ? "pointer-events-auto" : "pointer-events-none"
                     }`}
+                    style={{ borderColor: `${accent}88` }}
                   >
                     <span>Inspect Module</span>
-                    <Plus className="h-3 w-3 text-[#3B82F6]" />
+                    <Plus className="h-3 w-3" style={{ color: accent }} />
                   </button>
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#64748B]">
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#64748B]">
                     {chapter.specLine}
                   </span>
                 </div>
@@ -270,19 +309,24 @@ export function ExhibitionStageHud({
       {/* Left Hairline Index Rail (Desktop) */}
       <nav
         aria-label="Exhibition chapters"
-        className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-2.5 pointer-events-auto"
+        className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-2 pointer-events-auto"
       >
         <div className="font-mono text-[10px] tracking-[0.22em] text-[#94A3B8]">
-          <span className="text-[#3B82F6] font-semibold">{activeChapter.code}</span>
+          <span className="font-semibold" style={{ color: activeChapter.accentHex }}>
+            {activeChapter.code}
+          </span>
           <span className="text-[#475569]"> / {totalCode}</span>
         </div>
 
-        <div className="relative flex flex-col gap-2.5 py-1 pl-2">
+        <div className="relative flex flex-col gap-2 py-1 pl-2">
           <div aria-hidden="true" className="absolute left-[11px] top-1 bottom-1 w-px bg-[#1E293B]" />
           <div
             aria-hidden="true"
-            className="absolute left-[11px] top-1 w-px bg-[#3B82F6] transition-[height] duration-150"
-            style={{ height: `${clamp(uiProgress, 0, 1) * 100}%` }}
+            className="absolute left-[11px] top-1 w-px transition-[height,background-color] duration-200"
+            style={{
+              height: `${clamp(uiProgress, 0, 1) * 100}%`,
+              backgroundColor: activeChapter.accentHex,
+            }}
           />
           {chapters.map((chapter, idx) => {
             const isActive = idx === activeIdx;
@@ -297,14 +341,15 @@ export function ExhibitionStageHud({
                 aria-label={`Jump to step ${chapter.code}: ${chapter.railLabel}`}
               >
                 <span
-                  className={`relative z-10 h-2 w-2 border transition-colors ${
+                  className="relative z-10 h-2 w-2 border transition-colors"
+                  style={
                     isActive
-                      ? "border-[#3B82F6] bg-[#3B82F6]"
-                      : "border-[#1E293B] bg-[#0C111A] group-hover:border-[#94A3B8]"
-                  }`}
+                      ? { borderColor: chapter.accentHex, backgroundColor: chapter.accentHex }
+                      : { borderColor: "#1E293B", backgroundColor: "#0C111A" }
+                  }
                 />
                 <span
-                  className={`font-mono text-[9px] tracking-[0.18em] transition-colors ${
+                  className={`font-mono text-[8.5px] tracking-[0.18em] transition-colors ${
                     isActive
                       ? "text-[#F1F5F9] font-medium"
                       : "text-[#475569]/75 group-hover:text-[#CBD5E1]"
@@ -319,7 +364,7 @@ export function ExhibitionStageHud({
       </nav>
 
       {/* Mobile Compact Step Selector */}
-      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 border border-[#1E293B] bg-[#0C111A]/85 backdrop-blur-md px-2 py-1.5 pointer-events-auto">
+      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex flex-wrap justify-center max-w-[92vw] items-center gap-1 border border-[#1E293B] bg-[#0C111A]/85 backdrop-blur-md px-2 py-1.5 pointer-events-auto">
         {chapters.map((chapter, idx) => {
           const isActive = idx === activeIdx;
           return (
@@ -328,9 +373,12 @@ export function ExhibitionStageHud({
               type="button"
               onClick={() => jumpToStep(chapter.index)}
               aria-current={isActive ? "step" : undefined}
-              className={`px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] transition-colors cursor-pointer ${
-                isActive ? "bg-[#3B82F6] text-white" : "text-[#64748B] hover:text-[#F1F5F9]"
-              }`}
+              className="px-1.5 py-0.5 font-mono text-[9.5px] tracking-[0.1em] transition-colors cursor-pointer"
+              style={
+                isActive
+                  ? { backgroundColor: chapter.accentHex, color: "#FFFFFF" }
+                  : { color: "#64748B" }
+              }
             >
               {chapter.code}
             </button>

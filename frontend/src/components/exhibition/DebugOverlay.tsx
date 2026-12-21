@@ -144,7 +144,7 @@ export function DebugOverlay({ telemetryRef, onJumpToStep, onSwitchView }: Debug
 
         <div className="border-t border-[#1E293B] pt-2 mt-2">
           <span className="text-[#64748B] block mb-1.5">GOTO STEP</span>
-          <div className="grid grid-cols-8 gap-1">
+          <div className="grid grid-cols-6 gap-1">
             {chapters.map((ch) => (
               <button
                 key={ch.anchor}
@@ -156,7 +156,7 @@ export function DebugOverlay({ telemetryRef, onJumpToStep, onSwitchView }: Debug
                     : "border-[#1E293B] text-[#94A3B8] hover:border-[#F1F5F9]"
                 }`}
               >
-                {ch.index}
+                {ch.code}
               </button>
             ))}
           </div>
