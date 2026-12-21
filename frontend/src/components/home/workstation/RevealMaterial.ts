@@ -9,11 +9,11 @@ export interface RevealUniforms {
 }
 
 export interface RevealMaterialOptions extends THREE.MeshStandardMaterialParameters {
-  /** World-space Y bounds [minY, maxY] across which the white-to-color scanline sweeps */
+  /** World-space Y bounds [minY, maxY] across which the stealth-to-PBR scanline sweeps */
   yBounds?: [number, number];
-  /** Draft white color at uReveal = 0 (defaults to crisp architectural off-white) */
+  /** Stealth draft color at uReveal = 0 (deep graphite-obsidian — zero white blowout) */
   draftColor?: number;
-  /** Scanline highlight accent color (defaults to Evalo Cobalt #3B82F6) */
+  /** Scanline highlight accent color (Evalo Cobalt #3B82F6) */
   scanColor?: number;
 }
 
@@ -23,17 +23,17 @@ export interface RevealMaterialHandle {
 }
 
 /**
- * Patches Three.js MeshStandardMaterial via onBeforeCompile to support a scroll-driven
- * white-to-color reveal (uReveal: 0 -> 1) with an Evalo Cobalt scanline edge highlight.
+ * Patches Three.js MeshStandardMaterial via onBeforeCompile for a scroll-driven
+ * stealth-graphite-to-PBR reveal (uReveal: 0 -> 1) with a restrained Cobalt laser line.
  *
- * - uReveal = 0: Crisp white/draft architectural silhouette with soft 3D form shading.
- * - 0 < uReveal < 1: Luminous cobalt scanline sweeps upward, painting full PBR + emissive color.
- * - uReveal = 1: Full dark anodized aluminum / matte slate / copper / emissive PBR locked in.
+ * - uReveal = 0: Deep stealth graphite silhouette with subtle 3D form shading (no glare).
+ * - 0 < uReveal < 1: Thin Cobalt scanline sweeps upward, locking full PBR + emissive detail.
+ * - uReveal = 1: Full dark anodized aluminum / matte slate / copper / subtle emissive PBR.
  */
 export function createRevealMaterial(options: RevealMaterialOptions): RevealMaterialHandle {
   const {
     yBounds = [-2.0, 2.0],
-    draftColor = 0xe8edf5,
+    draftColor = 0x0c111b,
     scanColor = 0x3b82f6,
     ...matParams
   } = options;
@@ -55,7 +55,6 @@ export function createRevealMaterial(options: RevealMaterialOptions): RevealMate
     shader.uniforms.uYMin = uniforms.uYMin;
     shader.uniforms.uYMax = uniforms.uYMax;
 
-    // Vertex: pass world-space Y cleanly without relying on optional USE_ENVMAP chunks
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
@@ -68,7 +67,6 @@ varying float vRevealWorldY;`
 vRevealWorldY = (modelMatrix * vec4(transformed, 1.0)).y;`
       );
 
-    // Fragment: blend architectural white draft -> full PBR color across a crisp cobalt scanline
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
@@ -84,18 +82,18 @@ varying float vRevealWorldY;`
         "#include <dithering_fragment>",
         `float rNormY = clamp((vRevealWorldY - uYMin) / max(0.001, uYMax - uYMin), 0.0, 1.0);
 float rSweep = mix(-0.16, 1.16, clamp(uReveal, 0.0, 1.0));
-float rRevealed = 1.0 - smoothstep(rSweep - 0.065, rSweep + 0.065, rNormY);
-float rActive = smoothstep(0.01, 0.08, uReveal) * (1.0 - smoothstep(0.92, 0.99, uReveal));
-float rScanBand = exp(-pow((rNormY - rSweep) / 0.048, 2.0)) * rActive;
+float rRevealed = 1.0 - smoothstep(rSweep - 0.055, rSweep + 0.055, rNormY);
+float rActive = smoothstep(0.02, 0.09, uReveal) * (1.0 - smoothstep(0.91, 0.99, uReveal));
+float rScanBand = exp(-pow((rNormY - rSweep) / 0.032, 2.0)) * rActive;
 float rLuma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-float rFormShade = clamp(rLuma * 1.45 + 0.56, 0.52, 0.96);
+float rFormShade = clamp(rLuma * 0.55 + 0.35, 0.25, 0.75);
 vec3 rDraftRgb = uDraftColor * rFormShade;
-gl_FragColor.rgb = mix(rDraftRgb, gl_FragColor.rgb, rRevealed) + uScanColor * (rScanBand * 1.45);
+gl_FragColor.rgb = mix(rDraftRgb, gl_FragColor.rgb, rRevealed) + uScanColor * (rScanBand * 0.48);
 #include <dithering_fragment>`
       );
   };
 
-  material.customProgramCacheKey = () => "evalo-white-to-color-reveal-v1";
+  material.customProgramCacheKey = () => "evalo-stealth-reveal-v2";
 
   return { material, uniforms };
 }

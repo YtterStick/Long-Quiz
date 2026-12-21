@@ -117,8 +117,8 @@ export function StageHud({
       if (el) {
         currentCursorRef.current.x += (targetCursorRef.current.x - currentCursorRef.current.x) * 0.16;
         currentCursorRef.current.y += (targetCursorRef.current.y - currentCursorRef.current.y) * 0.16;
-        const x = currentCursorRef.current.x - 54;
-        const y = currentCursorRef.current.y - 54;
+        const x = currentCursorRef.current.x - 48;
+        const y = currentCursorRef.current.y - 48;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         el.style.opacity = reticleVisibleRef.current ? "1" : "0";
       }
@@ -187,19 +187,19 @@ export function StageHud({
         />
       )}
 
-      {/* Smooth Cursor-Following 108px Circular Architectural Reticle */}
+      {/* Smooth Cursor-Following Circular Architectural Reticle */}
       <div
         ref={reticleRef}
         aria-hidden="true"
-        className="hidden lg:flex fixed top-0 left-0 z-20 h-[108px] w-[108px] flex-col items-center justify-center gap-1 rounded-full border border-white/25 bg-[#080B11]/20 backdrop-blur-[2px] pointer-events-none transition-opacity duration-200"
+        className="hidden lg:flex fixed top-0 left-0 z-20 h-24 w-24 flex-col items-center justify-center gap-1 rounded-full border border-white/30 bg-[#080B11]/55 backdrop-blur-xs pointer-events-none transition-opacity duration-200"
         style={{ opacity: 0, willChange: "transform, opacity" }}
       >
-        <svg width="10" height="28" viewBox="0 0 10 28" fill="none" aria-hidden="true">
-          <path d="M5 1V27" stroke="#F3F4F6" strokeWidth="1" />
+        <svg width="10" height="24" viewBox="0 0 10 24" fill="none" aria-hidden="true">
+          <path d="M5 1V23" stroke="#F3F4F6" strokeWidth="1" />
           <path d="M2 4L5 1L8 4" stroke="#60A5FA" strokeWidth="1" />
-          <path d="M2 24L5 27L8 24" stroke="#60A5FA" strokeWidth="1" />
+          <path d="M2 20L5 23L8 20" stroke="#60A5FA" strokeWidth="1" />
         </svg>
-        <span className="font-mono text-[7.5px] tracking-[0.2em] text-[#E2E8F0] uppercase">
+        <span className="font-mono text-[7px] tracking-[0.18em] text-[#F3F4F6] uppercase">
           Click &amp; Inspect
         </span>
       </div>
@@ -308,7 +308,17 @@ export function StageHud({
               visibility: opacity < 0.01 ? "hidden" : "visible",
             }}
           >
-            <div className="mx-auto w-full max-w-6xl flex flex-col">
+            {/* Soft borderless edge scrim guaranteeing crisp legibility regardless of 3D tilt */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: isRight
+                  ? "radial-gradient(ellipse 60% 55% at 88% 92%, rgba(8,11,17,0.86) 0%, rgba(8,11,17,0) 74%)"
+                  : "radial-gradient(ellipse 60% 55% at 12% 92%, rgba(8,11,17,0.86) 0%, rgba(8,11,17,0) 74%)",
+              }}
+            />
+            <div className="relative z-10 mx-auto w-full max-w-6xl flex flex-col">
               <div
                 className={`max-w-md space-y-2.5 ${
                   isRight ? "ml-auto text-right items-end" : "mr-auto text-left items-start"
