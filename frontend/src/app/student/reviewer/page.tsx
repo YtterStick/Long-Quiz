@@ -158,7 +158,7 @@ export default function StudentReviewerPage() {
 
       <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4 sm:space-y-6">
         {/* Streamlined Reviewer Header (NO WelcomeHero, NO Wardrobe clutter) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-surface-raised border border-border-default shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl sm:rounded-2xl bg-surface-raised border border-border-default shadow-xs">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Link
               href="/student/dashboard"
@@ -177,12 +177,12 @@ export default function StudentReviewerPage() {
                   Dashboard
                 </Link>
                 <span>/</span>
-                <span className="inline-flex items-center gap-1 font-bold text-steel uppercase tracking-wider font-mono">
-                  <Sparkles className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 font-semibold text-steel uppercase tracking-wider font-mono">
+                  <BookOpen className="h-3 w-3" />
                   Study Reviewers
                 </span>
               </div>
-              <h1 className="text-base sm:text-xl font-black text-text-primary truncate leading-tight mt-0.5">
+              <h1 className="text-base sm:text-xl font-bold text-text-primary truncate leading-tight mt-0.5">
                 Flashcards &amp; Practice Reviewer
               </h1>
             </div>
@@ -236,7 +236,7 @@ export default function StudentReviewerPage() {
 
         {/* ── Mode 2: Teacher Public Questionnaires & Official Answer Keys ── */}
         {mode === "public_exams" && (
-          <div className="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-border-default space-y-4 rv-fade">
+          <div className="glass-card rounded-2xl sm:rounded-2xl p-4 sm:p-6 border border-border-default space-y-4 rv-fade">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
@@ -309,7 +309,7 @@ export default function StudentReviewerPage() {
                         <button
                           type="button"
                           onClick={() => setExpandedReviewerIndex(isExpanded ? null : globalIdx)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-text-primary shadow-md shadow-steel/20 w-full sm:w-auto cursor-pointer"
+                          className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-steel/20 w-full sm:w-auto cursor-pointer"
                         >
                           <BookOpen className="h-4 w-4" />
                           <span>{isExpanded ? "Hide Reviewer" : "Open Study Reviewer"}</span>

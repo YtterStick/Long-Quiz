@@ -218,8 +218,8 @@ export function PasswordChangeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg rounded-3xl border border-border-emphasis bg-surface-overlay p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      <div className="w-full max-w-lg rounded-2xl border border-border-emphasis bg-surface-overlay p-6 shadow-md relative max-h-[92vh] overflow-y-auto">
         {!forced && onClose && (
           <button
             type="button"
@@ -237,7 +237,7 @@ export function PasswordChangeModal({
             {activeTab === "profile" && !forced ? <User className="h-5 w-5" /> : <KeyRound className="h-5 w-5" />}
           </div>
           <div>
-            <h2 className="text-base font-black text-text-primary">
+            <h2 className="text-base font-bold text-text-primary">
               {forced ? "First-Time Password Change Required" : "Account Settings & Profile"}
             </h2>
             <p className="text-xs text-text-muted">
@@ -250,8 +250,8 @@ export function PasswordChangeModal({
           </div>
         </div>
 
-        {/* Tab switch bar when not forced */}
-        {!forced && (
+        {/* Tab switch bar only for ADMIN accounts (Teacher/Student use Microsoft SSO) */}
+        {!forced && user?.role === "ADMIN" && (
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface-base border border-border-default mb-5">
             <button
               type="button"
@@ -263,7 +263,7 @@ export function PasswordChangeModal({
               }`}
             >
               <User className="h-3.5 w-3.5" />
-              Profile & Character
+              Profile
             </button>
             <button
               type="button"
@@ -298,7 +298,7 @@ export function PasswordChangeModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                   <label className="block text-[11px] font-medium text-text-muted">Assigned Full Name</label>
-                  <p className="text-sm font-black text-text-primary">
+                  <p className="text-sm font-bold text-text-primary">
                     {user?.first_name} {user?.last_name}
                   </p>
                 </div>
@@ -309,9 +309,16 @@ export function PasswordChangeModal({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-border-default/60 flex items-center gap-1.5 text-[11px] text-text-muted">
-                <Lock className="h-3 w-3 shrink-0 text-text-muted" />
-                <span>Names and usernames are institutional records and cannot be altered.</span>
+              <div className="pt-2 border-t border-border-default/60 flex items-center justify-between gap-2 text-[11px] text-text-muted">
+                <span className="flex items-center gap-1.5">
+                  <Lock className="h-3 w-3 shrink-0 text-text-muted" />
+                  <span>Names and usernames are managed by your institution.</span>
+                </span>
+                {user?.role !== "ADMIN" && (
+                  <span className="inline-flex items-center rounded-md border border-sage-border bg-sage-ghost px-2 py-0.5 text-[10px] font-semibold text-sage shrink-0">
+                    Microsoft SSO
+                  </span>
+                )}
               </div>
             </div>
 
@@ -324,7 +331,7 @@ export function PasswordChangeModal({
                       <Shirt className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-black text-text-primary">
+                      <h4 className="text-xs font-bold text-text-primary">
                         {user.role === "TEACHER" ? "Faculty Character & Wardrobe" : "Student Character & Wardrobe"}
                       </h4>
                       <p className="text-[11px] text-text-muted">Personalize outfits, hair, accessories & style</p>
@@ -351,7 +358,7 @@ export function PasswordChangeModal({
                       {user.first_name}&apos;s Character
                     </p>
                     <p className="text-[11px] text-text-muted italic truncate">
-                      &ldquo;{studyMotto || (user.role === "TEACHER" ? "Inspiring excellence in every lesson 🎓" : "Ready to ace every quiz! 🚀")}&rdquo;
+                      &ldquo;{studyMotto || (user.role === "TEACHER" ? "Inspiring excellence in every lesson" : "Ready to ace every quiz")}&rdquo;
                     </p>
 
                     {onOpenCloset && (
@@ -361,7 +368,7 @@ export function PasswordChangeModal({
                           if (onClose) onClose();
                           onOpenCloset();
                         }}
-                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage hover:bg-sage-light text-white text-[11px] font-black transition-all shadow-sm active:scale-95 cursor-pointer"
+                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage hover:bg-sage-light text-white text-[11px] font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
                       >
                         <Shirt className="h-3 w-3" />
                         {user.role === "TEACHER" ? "Open Faculty Wardrobe Studio" : "Open Character Studio & Closet"}
@@ -385,7 +392,7 @@ export function PasswordChangeModal({
                         setStudyMotto(e.target.value);
                         setMottoError(null);
                       }}
-                      placeholder="e.g. Aiming for 100% on every quiz! 🚀"
+                      placeholder="e.g. Aiming for 100% on every quiz"
                       className={`flex-1 rounded-xl border bg-surface-base px-3 py-2 text-xs font-medium text-text-primary placeholder-text-faint focus:outline-none transition-all ${
                         mottoError
                           ? "border-burgundy-border focus:border-burgundy-light ring-2 ring-burgundy-light/10"

@@ -277,9 +277,9 @@ export const AntiTamperScore: React.FC<AntiTamperScoreProps> = ({
 
       {/* Tamper Alert Warning Overlay */}
       {isTampered && (
-        <div className="mt-1 flex items-center gap-1 rounded-md bg-red-500/15 border border-red-500/30 px-2 py-0.5 text-[9px] font-black text-red-500 uppercase tracking-wider animate-pulse">
+        <div className="mt-1 flex items-center gap-1 rounded-md bg-red-500/15 border border-red-500/30 px-2 py-0.5 text-[9px] font-bold text-red-500 uppercase tracking-wider animate-pulse">
           <ShieldAlert className="h-3 w-3 shrink-0" />
-          <span>⚠️ Tampering Detected: Invalid Score</span>
+          <span>Tampering Detected: Invalid Score</span>
         </div>
       )}
     </div>

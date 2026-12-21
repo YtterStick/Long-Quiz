@@ -275,7 +275,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "burgundy",
       outfitAccent: "gold",
       backdrop: "geometric",
-      bio: "Aiming for 100% on every bubble sheet! 🎯",
+      bio: "Aiming for 100% on every bubble sheet! ",
     },
   },
   {
@@ -296,7 +296,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "lavender",
       outfitAccent: "white",
       backdrop: "study_glow",
-      bio: "Thinking outside the bubble! ✨",
+      bio: "Thinking outside the bubble! ",
     },
   },
   {
@@ -317,7 +317,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "tan",
       outfitAccent: "cream",
       backdrop: "chalkboard",
-      bio: "Practice makes progress! ✨",
+      bio: "Practice makes progress! ",
     },
   },
   {
@@ -338,7 +338,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "sage",
       outfitAccent: "cream",
       backdrop: "sage_leaf",
-      bio: "In my future valedictorian era 🎓",
+      bio: "In my future valedictorian era ",
     },
   },
 
@@ -361,7 +361,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "steel",
       outfitAccent: "tan",
       backdrop: "study_glow",
-      bio: "Curious mind at work, one question at a time 💡",
+      bio: "Curious mind at work, one question at a time ",
     },
   },
   {
@@ -382,7 +382,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "steel",
       outfitAccent: "cream",
       backdrop: "geometric",
-      bio: "Focused on consistency and high grades 📚",
+      bio: "Focused on consistency and high grades ",
     },
   },
   {
@@ -403,7 +403,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "slate",
       outfitAccent: "steel",
       backdrop: "chalkboard",
-      bio: "Never stop learning, never stop growing 🚀",
+      bio: "Never stop learning, never stop growing ",
     },
   },
   {
@@ -424,7 +424,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "slate",
       outfitAccent: "steel",
       backdrop: "sage_leaf",
-      bio: "Every mistake is just another learning data point 🔬",
+      bio: "Every mistake is just another learning data point ",
     },
   },
 
@@ -447,7 +447,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "steel",
       outfitAccent: "gold",
       backdrop: "chalkboard",
-      bio: "Teaching is unlocking human potential 💡",
+      bio: "Teaching is unlocking human potential ",
     },
   },
   {
@@ -468,7 +468,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "slate",
       outfitAccent: "burgundy",
       backdrop: "chalkboard",
-      bio: "Cultivating academic excellence and integrity 🎓",
+      bio: "Cultivating academic excellence and integrity ",
     },
   },
   {
@@ -489,7 +489,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "sage",
       outfitAccent: "cream",
       backdrop: "sage_leaf",
-      bio: "Every student can excel with the right encouragement 🌱",
+      bio: "Every student can excel with the right encouragement ",
     },
   },
   {
@@ -510,7 +510,7 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
       outfitColor: "burgundy",
       outfitAccent: "gold",
       backdrop: "geometric",
-      bio: "Empowering scholars for tomorrow's challenges 🏆",
+      bio: "Empowering scholars for tomorrow's challenges ",
     },
   },
 ];
@@ -575,21 +575,21 @@ const ACCENT_KEYS: OutfitAccentId[] = ["cream", "tan", "steel", "sage", "burgund
 const BACKDROP_KEYS: BackdropThemeId[] = ["study_glow", "chalkboard", "geometric", "sage_leaf", "minimal"];
 
 const STUDENT_MOTTOS = [
-  "Ready to ace every quiz! 🚀",
-  "Coffee, study notes & good vibes ☕",
-  "Aiming for 100% on every bubble sheet! 🎯",
-  "Curious mind at work 💡",
-  "In my student era 📚",
-  "Practice makes progress! ✨",
-  "Future graduate in training 🎓",
+  "Ready to ace every quiz! ",
+  "Coffee, study notes & good vibes ",
+  "Aiming for 100% on every bubble sheet! ",
+  "Curious mind at work ",
+  "In my student era ",
+  "Practice makes progress! ",
+  "Future graduate in training ",
 ];
 
 const TEACHER_MOTTOS = [
-  "Inspiring curiosity and academic excellence 💡",
-  "Every student has a story to tell and a mind to grow 🌱",
-  "Excellence is not an act, but a habit 🏆",
-  "Guiding tomorrow's leaders, one lesson at a time 📚",
-  "Dedicated to fair grading and supportive mentorship ✨",
+  "Inspiring curiosity and academic excellence ",
+  "Every student has a story to tell and a mind to grow ",
+  "Excellence is not an act, but a habit ",
+  "Guiding tomorrow's leaders, one lesson at a time ",
+  "Dedicated to fair grading and supportive mentorship ",
 ];
 
 function pickRandom<T>(arr: T[]): T {

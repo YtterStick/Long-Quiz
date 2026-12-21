@@ -10,7 +10,6 @@ import {
   Check,
   X,
   Trash2,
-  Sparkles,
   BookOpen,
   GraduationCap,
   Clock,
@@ -21,6 +20,7 @@ import {
   ArrowRight,
   Eye,
 } from "lucide-react";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import {
   student as studentApi,
   StudentFriendCard,
@@ -49,6 +49,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
   const [searchResults, setSearchResults] = useState<StudentFriendCard[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [friendToRemove, setFriendToRemove] = useState<{ id: string; name: string } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [previewStudent, setPreviewStudent] = useState<StudentFriendCard | null>(null);
 
@@ -139,12 +140,18 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
     }
   };
 
-  const handleRemoveFriend = async (friendStudentId: string, name: string) => {
-    if (!confirm(`Are you sure you want to remove ${name} from your study circle?`)) return;
+  const handleRemoveFriend = (friendStudentId: string, name: string) => {
+    setFriendToRemove({ id: friendStudentId, name });
+  };
+
+  const confirmRemoveFriend = async () => {
+    if (!friendToRemove) return;
+    const { id: friendStudentId, name } = friendToRemove;
     try {
       setActionLoadingId(friendStudentId);
       await studentApi.removeFriend(friendStudentId);
       showToast(`${name} removed from your study circle.`);
+      setFriendToRemove(null);
       await loadFriendsData();
       window.dispatchEvent(new Event("evalo_notifications_refresh"));
     } catch (err: any) {
@@ -162,28 +169,24 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
     <div className="space-y-8 animate-fadeIn">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-overlay/95 border border-border-emphasis text-text-primary text-sm font-semibold rounded-2xl shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-overlay/95 border border-border-emphasis text-text-primary text-sm font-semibold rounded-2xl shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border-emphasis/60 bg-surface-raised p-6 md:p-8 shadow-sm">
-        <div className="h-1.5 w-full bg-linear-to-r from-steel via-steel-light to-cream absolute top-0 left-0" />
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-steel-ghost text-steel border border-steel-border/50 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Users className="w-3.5 h-3.5" /> Study Circle &amp; Classmates
+      <div className="rounded-2xl border border-border-default bg-surface-raised p-5 md:p-6 shadow-xs">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+            <Users className="w-3.5 h-3.5 text-steel" /> Study Circle
           </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-text-primary">
-            Connect, Share &amp; Master Together
+          <h2 className="text-xl md:text-2xl font-bold tracking-tight text-text-primary">
+            Classmates &amp; Shared Reviewers
           </h2>
-          <p className="mt-2 text-sm md:text-base text-text-secondary leading-relaxed">
-            Form your study circle with classmates. Share your AI-distilled review pointers, 3D flashcards, and custom revision decks with friends so they can save and study them anywhere.
+          <p className="mt-1.5 text-sm text-text-secondary leading-relaxed">
+            Connect with classmates to share study pointers, flashcards, and review decks across your courses.
           </p>
-        </div>
-        <div className="absolute -right-8 -bottom-10 opacity-10 pointer-events-none text-steel">
-          <Users className="w-64 h-64" />
         </div>
       </div>
 
@@ -515,7 +518,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
             onClick={() => setPreviewStudent(null)}
           >
             <div
-              className="relative w-full max-w-sm rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-sm rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-5 animate-in zoom-in-95 duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close button */}
@@ -529,7 +532,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
 
               {/* Avatar Spotlight Stage */}
               <div className="flex flex-col items-center text-center pt-2">
-                <div className="relative p-2 rounded-full bg-surface-raised border border-border-emphasis/70 shadow-xl mb-3.5">
+                <div className="relative p-2 rounded-full bg-surface-raised border border-border-emphasis/70 shadow-md mb-3.5">
                   <StudentAvatar
                     config={parseAvatarConfig(previewStudent.avatar_config)}
                     size={104}
@@ -663,6 +666,17 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
           </div>,
           document.body
         )}
+      <ConfirmModal
+        isOpen={Boolean(friendToRemove)}
+        title="Remove Classmate"
+        message={`Are you sure you want to remove "${friendToRemove?.name ?? ""}" from your study circle?`}
+        confirmText="Remove"
+        cancelText="Cancel"
+        variant="danger"
+        loading={Boolean(friendToRemove && actionLoadingId === friendToRemove.id)}
+        onConfirm={confirmRemoveFriend}
+        onCancel={() => setFriendToRemove(null)}
+      />
     </div>
   );
 }

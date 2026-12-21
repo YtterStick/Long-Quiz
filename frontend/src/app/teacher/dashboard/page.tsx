@@ -15,7 +15,6 @@ import {
   ArrowRight,
   FileCheck,
   Plus,
-  Sparkles,
   Monitor,
   Users,
   Shirt,
@@ -215,46 +214,12 @@ export default function TeacherDashboard() {
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 href="/teacher/exams"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-steel px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-steel-light transition-all active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-lg gradient-bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" />
                 <span>Create Exam</span>
               </Link>
-
-              <button
-                type="button"
-                onClick={() => setClosetModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-surface-subtle/60 border border-border-default hover:border-border-emphasis px-3 py-1.5 text-xs font-bold text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition-all active:scale-95 cursor-pointer"
-                title="Customize Faculty Character & Wardrobe"
-              >
-                <Shirt className="h-3.5 w-3.5 shrink-0 text-sage" />
-                <span>Wardrobe</span>
-              </button>
             </div>
-          }
-          customIllustration={
-            <button
-              type="button"
-              onClick={() => setClosetModalOpen(true)}
-              className="group relative cursor-pointer flex flex-col items-center focus:outline-none"
-              title="Click to customize your faculty character avatar!"
-            >
-              <div className="relative p-1 rounded-full bg-surface-raised border border-border-emphasis/70 shadow-lg group-hover:shadow-xl group-hover:border-steel transition-all duration-300 group-hover:scale-105">
-                <div className="hidden sm:block">
-                  <StudentAvatar config={teacherAvatar} size={86} animate={true} />
-                </div>
-                <div className="sm:hidden">
-                  <StudentAvatar config={teacherAvatar} size={56} animate={true} />
-                </div>
-                <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-steel text-white shadow-md border-2 border-surface-raised group-hover:scale-110 transition-transform">
-                  <Shirt className="h-3 w-3" />
-                </div>
-              </div>
-              <span className="hidden sm:flex mt-1 text-[10px] font-bold text-text-muted group-hover:text-steel transition-colors items-center gap-1">
-                <Shirt className="h-2.5 w-2.5" />
-                Edit Look
-              </span>
-            </button>
           }
         />
 
@@ -316,7 +281,7 @@ export default function TeacherDashboard() {
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border shadow-inner">
                   <ScanLine className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="text-sm sm:text-base font-black text-text-primary leading-tight">
+                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
                   OMR Bubble Sheet Scanner
                 </h3>
               </div>
@@ -329,7 +294,7 @@ export default function TeacherDashboard() {
               <span className="text-[11px] text-text-faint font-medium truncate">Auto score calculation</span>
               <Link
                 href="/teacher/scan"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-steel hover:bg-steel-light text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg gradient-bg-primary text-white text-xs font-semibold transition-colors shrink-0"
               >
                 <span>Launch Scanner</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -344,7 +309,7 @@ export default function TeacherDashboard() {
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border shadow-inner">
                   <Monitor className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="text-sm sm:text-base font-black text-text-primary leading-tight">
+                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
                   Live Online Exam Lobbies
                 </h3>
               </div>
@@ -357,7 +322,7 @@ export default function TeacherDashboard() {
               <span className="text-[11px] text-text-faint font-medium truncate">Auto-submit on violation</span>
               <Link
                 href="/teacher/exams"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sage-light text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors shrink-0"
               >
                 <span>Manage Exams</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -369,15 +334,15 @@ export default function TeacherDashboard() {
           <div className="glass-card rounded-2xl p-4 border border-border-default flex flex-col justify-between gap-3 hover:border-tan/40 transition-all shadow-xs">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border shadow-inner">
-                  <Sparkles className="h-4.5 w-4.5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border">
+                  <BookOpen className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="text-sm sm:text-base font-black text-text-primary leading-tight">
-                  AI Exam Generator from Handout
+                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
+                  Handout Exam Generator
                 </h3>
               </div>
               <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                Upload PDF handouts or lecture notes to generate questions, A–D choices, and answer keys with AI.
+                Upload PDF handouts or lecture notes to draft questions, A–D choices, and answer keys.
               </p>
             </div>
 
@@ -385,9 +350,9 @@ export default function TeacherDashboard() {
               <span className="text-[11px] text-text-faint font-medium truncate">5 generations / 3 weeks</span>
               <Link
                 href="/teacher/exams?ai=true"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-tan hover:bg-tan-light text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors shrink-0"
               >
-                <span>Generate Exam (AI)</span>
+                <span>Generate Exam</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </div>
@@ -398,7 +363,7 @@ export default function TeacherDashboard() {
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <div>
-              <h2 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
                 <School className="h-4 w-4 text-tan shrink-0" />
                 My Class Sections
               </h2>
@@ -501,7 +466,7 @@ export default function TeacherDashboard() {
         <section className="space-y-3">
           <div className="flex items-center justify-between px-1">
             <div>
-              <h2 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
                 <FileSpreadsheet className="h-4 w-4 text-steel shrink-0" />
                 Recent Questionnaires &amp; Exams
               </h2>
@@ -550,7 +515,7 @@ export default function TeacherDashboard() {
                   href="/teacher/exams?ai=true"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border-default bg-surface-subtle/60 hover:bg-surface-subtle text-text-secondary hover:text-text-primary text-xs font-bold transition-all"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-tan" />
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-tan" />
                   <span>Generate with AI</span>
                 </Link>
               </div>

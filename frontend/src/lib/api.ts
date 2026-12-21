@@ -693,7 +693,7 @@ export const teacher = {
   addStudentsCSV: (sectionId: string, file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return request<{ created: number; students: any[] }>(`/api/teacher/sections/${sectionId}/students/upload`, {
+    return request<{ created: number; students: unknown[] }>(`/api/teacher/sections/${sectionId}/students/upload`, {
       method: "POST",
       body: formData,
       isFormData: true,
@@ -703,7 +703,7 @@ export const teacher = {
   importStudentsExcel: (sectionId: string, file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return request<{ created: number; students: any[] }>(`/api/teacher/sections/${sectionId}/students/upload`, {
+    return request<{ created: number; students: unknown[] }>(`/api/teacher/sections/${sectionId}/students/upload`, {
       method: "POST",
       body: formData,
       isFormData: true,
@@ -1029,7 +1029,7 @@ export const teacher = {
     const url = sectionId
       ? `/api/teacher/exams/${examId}/scan?section_id=${encodeURIComponent(sectionId)}`
       : `/api/teacher/exams/${examId}/scan`;
-    return request<any>(url, {
+    return request<Record<string, unknown>>(url, {
       method: "POST",
       body: formData,
       isFormData: true,

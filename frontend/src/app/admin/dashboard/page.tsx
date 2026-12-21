@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/ToastProvider";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
@@ -25,11 +26,11 @@ import {
   Key,
   KeyRound,
   Download,
-  Sparkles,
   FileText,
   IdCard,
   UserCheck,
   Filter,
+  X,
 } from "lucide-react";
 import { PasswordChangeModal } from "@/components/PasswordChangeModal";
 import { SkeletonStatCards, SkeletonTable, SkeletonDashboardPage } from "@/components/ui/Skeleton";
@@ -382,7 +383,7 @@ export default function AdminDashboard() {
       setTeacherToDelete(null);
       await fetchData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete teacher");
+      toast.error(err instanceof Error ? err.message : "Failed to delete teacher");
     } finally {
       setDeletingTeacher(false);
     }
@@ -449,7 +450,7 @@ export default function AdminDashboard() {
       setStudentToDelete(null);
       await fetchData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete student");
+      toast.error(err instanceof Error ? err.message : "Failed to delete student");
     } finally {
       setDeletingStudent(false);
     }
@@ -467,7 +468,7 @@ export default function AdminDashboard() {
       });
       await fetchData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to reset password");
+      toast.error(err instanceof Error ? err.message : "Failed to reset password");
     } finally {
       setResettingStudentId(null);
     }
@@ -484,7 +485,7 @@ export default function AdminDashboard() {
       });
       await fetchData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to reset teacher password");
+      toast.error(err instanceof Error ? err.message : "Failed to reset teacher password");
     } finally {
       setResettingTeacherId(null);
     }
@@ -616,47 +617,6 @@ export default function AdminDashboard() {
             name={user?.first_name}
             loading={authLoading}
             description="Institutional administration for student enrollment, teacher accounts, and section directories."
-            actions={
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  id="hero-batch-upload"
-                  onClick={() => {
-                    setBatchUploadResult(null);
-                    setUploadFile(null);
-                    setError(null);
-                    setIsBatchUploadModalOpen(true);
-                  }}
-                  className="flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 text-xs font-bold shadow-lg shadow-emerald-900/30 transition-all active:scale-95 border border-emerald-400/30"
-                >
-                  <FileSpreadsheet className="h-4 w-4" />
-                  Batch Create (Excel / CSV)
-                </button>
-                <button
-                  id="hero-add-student"
-                  onClick={() => {
-                    setCreatedStudentCredentials(null);
-                    setError(null);
-                    setIsAddStudentModalOpen(true);
-                  }}
-                  className="flex items-center gap-2 rounded-2xl border border-border-emphasis bg-surface-overlay px-4 py-2.5 text-xs font-bold text-text-primary hover:bg-surface-subtle transition-all active:scale-95"
-                >
-                  <GraduationCap className="h-4 w-4 text-steel" />
-                  Add Student
-                </button>
-                <button
-                  id="hero-add-teacher"
-                  onClick={() => {
-                    setCreatedTeacherCredentials(null);
-                    setError(null);
-                    setIsAddTeacherModalOpen(true);
-                  }}
-                  className="flex items-center gap-2 rounded-2xl gradient-bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all active:scale-95"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Teacher
-                </button>
-              </div>
-            }
           />
         </div>
 
@@ -755,9 +715,9 @@ export default function AdminDashboard() {
                     setError(null);
                     setIsBatchUploadModalOpen(true);
                   }}
-                  className="flex items-center gap-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-950/20 transition-all border border-emerald-400/30"
+                  className="flex items-center gap-2 rounded-lg border border-border-emphasis bg-surface-raised hover:bg-surface-subtle px-3.5 py-2 text-xs font-semibold text-text-primary transition-colors"
                 >
-                  <FileSpreadsheet className="h-4 w-4" />
+                  <FileSpreadsheet className="h-4 w-4 text-sage" />
                   Batch Import Excel
                 </button>
                 <button
@@ -1085,14 +1045,14 @@ export default function AdminDashboard() {
       {/* ─── MODAL: BATCH CREATE STUDENTS FROM EXCEL / CSV ─── */}
       {isBatchUploadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-border-default bg-surface-overlay p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-2xl rounded-2xl border border-border-default bg-surface-overlay p-6 sm:p-8 shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400 border border-emerald-500/20 mb-2">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Smart Roster Parser Active
+                <div className="inline-flex items-center gap-1.5 rounded-md bg-sage-ghost px-2.5 py-1 text-[11px] font-semibold text-sage border border-sage-border mb-2">
+                  <FileSpreadsheet className="h-3.5 w-3.5" />
+                  Roster Parser
                 </div>
-                <h2 className="text-xl font-black text-text-primary">
+                <h2 className="text-xl font-bold text-text-primary">
                   Batch Create Student Accounts
                 </h2>
                 <p className="text-xs text-text-muted mt-1 leading-relaxed">
@@ -1104,9 +1064,10 @@ export default function AdminDashboard() {
               </div>
               <button
                 onClick={() => setIsBatchUploadModalOpen(false)}
+                aria-label="Close modal"
                 className="rounded-xl p-2 text-text-muted hover:bg-surface-subtle hover:text-text-primary transition-colors"
               >
-                ✕
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -1154,9 +1115,9 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="rounded-2xl bg-surface-base p-4 border border-border-default space-y-2">
-                  <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-                    How the Auto-Detection Works:
+                  <p className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-sage" />
+                    How Auto-Detection Works:
                   </p>
                   <ul className="text-[11px] text-text-secondary space-y-1 list-disc list-inside">
                     <li>
@@ -1182,7 +1143,7 @@ export default function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={!uploadFile || uploading}
-                    className="w-1/2 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-950/30 disabled:opacity-50"
+                    className="w-1/2 flex items-center justify-center gap-2 rounded-lg gradient-bg-primary py-2.5 text-xs font-semibold text-white disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
@@ -1285,7 +1246,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: ADD SINGLE STUDENT ─── */}
       {isAddStudentModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Register Student Account</h2>
             <p className="text-xs text-text-muted mb-5">
               Create an individual student account. Student number will be formatted with 02000 prefix.
@@ -1442,7 +1403,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: EDIT STUDENT ─── */}
       {isEditStudentModalOpen && editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Edit Student Profile</h2>
             <p className="text-xs text-text-muted mb-5">
               Update details or section enrollment for {editingStudent.user.username}.
@@ -1545,7 +1506,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: RESET PASSWORD RESULT ─── */}
       {resetPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <div className="flex items-center gap-2 text-amber-400 text-sm font-bold mb-3">
               <Key className="h-5 w-5" />
               Password Reset Generated
@@ -1595,7 +1556,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: RESET TEACHER PASSWORD RESULT ─── */}
       {resetTeacherPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <div className="flex items-center gap-2 text-amber-400 text-sm font-bold mb-3">
               <KeyRound className="h-5 w-5" />
               Teacher Password Reset
@@ -1649,7 +1610,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: ADD TEACHER ─── */}
       {isAddTeacherModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Create Teacher Account</h2>
             <p className="text-xs text-text-muted mb-5">
               Teacher will receive a temporary password and will be prompted to change it upon first login.
@@ -1785,7 +1746,7 @@ export default function AdminDashboard() {
       {/* ─── MODAL: EDIT TEACHER ─── */}
       {isEditTeacherModalOpen && editingTeacher && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Edit Teacher Profile</h2>
             <p className="text-xs text-text-muted mb-5">
               Update details or deactivate account access for {editingTeacher.user.username}.

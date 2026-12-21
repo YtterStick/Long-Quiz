@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/ToastProvider";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
@@ -285,11 +286,11 @@ export default function TeacherExamsPage() {
       fetchAiQuota();
       if (result.is_ai_generated === false) {
         setAiSuccessMessage(
-          `⚠️ Notice: Generated ${result.total_questions} questions via offline parser. Gemini AI was not reachable (please verify GEMINI_API_KEY in Render environment variables).`
+          `Notice: Generated ${result.total_questions} questions via offline parser. Gemini AI was not reachable (please verify GEMINI_API_KEY in Render environment variables).`
         );
       } else {
         setAiSuccessMessage(
-          `✨ Gemini AI successfully generated ${result.total_questions} STI-style questions with answer keys! Review and save below.`
+          `Gemini AI successfully generated ${result.total_questions} course-aligned questions with answer keys! Review and save below.`
         );
       }
       setTimeout(() => setAiSuccessMessage(null), 8000);
@@ -366,7 +367,7 @@ export default function TeacherExamsPage() {
     setQuestionsData(updatedQuestions);
     setBuilderTab("questions");
     setIsBuilderOpen(true);
-    setAiSuccessMessage(`✨ Successfully imported ${data.questions.length} questions and answer keys into builder!`);
+    setAiSuccessMessage(`Successfully imported ${data.questions.length} questions and answer keys into builder!`);
     setTimeout(() => setAiSuccessMessage(null), 7000);
   };
 
@@ -426,7 +427,7 @@ export default function TeacherExamsPage() {
     }
     setQuestionnaireList(updatedList);
     setQuestionnaireSuccess(
-      `✨ Successfully imported ${data.questions.length} questions! Click 'Save Questionnaire' when ready.`
+      `Successfully imported ${data.questions.length} questions! Click 'Save Questionnaire' when ready.`
     );
     setTimeout(() => setQuestionnaireSuccess(null), 6000);
   };
@@ -444,7 +445,7 @@ export default function TeacherExamsPage() {
       const url = URL.createObjectURL(blob);
       setPreviewUrl(url);
     } catch {
-      alert("Could not load bubble sheet. Is the backend running?");
+      toast.error("Could not load bubble sheet. Is the backend running?");
     } finally {
       setPreviewLoading(false);
     }
@@ -791,7 +792,7 @@ export default function TeacherExamsPage() {
       setExamToDelete(null);
       await loadExams();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete exam");
+      toast.error(err instanceof Error ? err.message : "Failed to delete exam");
     } finally {
       setDeletingExam(false);
     }
@@ -802,7 +803,7 @@ export default function TeacherExamsPage() {
       await teacherApi.cloneExam(id);
       await loadExams();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to clone exam");
+      toast.error(err instanceof Error ? err.message : "Failed to clone exam");
     }
   };
 
@@ -820,7 +821,7 @@ export default function TeacherExamsPage() {
         )
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to update visibility");
+      toast.error(err instanceof Error ? err.message : "Failed to update visibility");
     } finally {
       setTogglingVisibilityId(null);
     }
@@ -838,7 +839,7 @@ export default function TeacherExamsPage() {
         )
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to toggle online quiz mode");
+      toast.error(err instanceof Error ? err.message : "Failed to toggle online quiz mode");
     } finally {
       setTogglingOnlineId(null);
     }
@@ -862,7 +863,7 @@ export default function TeacherExamsPage() {
         )
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to toggle grade release");
+      toast.error(err instanceof Error ? err.message : "Failed to toggle grade release");
     } finally {
       setTogglingGradesId(null);
     }
@@ -996,7 +997,7 @@ export default function TeacherExamsPage() {
       await loadExams();
       setTimeout(() => setQuestionnaireSuccess(null), 3000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to save questionnaire");
+      toast.error(err instanceof Error ? err.message : "Failed to save questionnaire");
     } finally {
       setSavingQuestionnaire(false);
     }
@@ -1049,7 +1050,7 @@ export default function TeacherExamsPage() {
                   onClick={() => setBuilderTab("keys")}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     builderTab === "keys"
-                      ? "gradient-bg-primary text-text-primary shadow-sm"
+                      ? "gradient-bg-primary text-white shadow-sm"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -1061,7 +1062,7 @@ export default function TeacherExamsPage() {
                   onClick={() => setBuilderTab("questions")}
                   className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                     builderTab === "questions"
-                      ? "gradient-bg-primary text-text-primary shadow-sm"
+                      ? "gradient-bg-primary text-white shadow-sm"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -1097,18 +1098,18 @@ export default function TeacherExamsPage() {
                   }`}
                   title={
                     aiQuota && aiQuota.remaining <= 0
-                      ? `AI Assistant currently resting (unlocks in ${aiQuota.resets_in_days}d)`
+                      ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
                       : "Auto-generate or replenish questions and answer keys from handout PDF or notes using AI"
                   }
                 >
                   {aiQuota && aiQuota.remaining <= 0 ? (
                     <>
                       <Timer className="h-3.5 w-3.5 text-tan" />
-                      Fill from Handout (Resting)
+                      Fill from Handout (Limit Reached)
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-3.5 w-3.5 text-sage" />
+                      <BookOpen className="h-3.5 w-3.5 text-sage" />
                       Fill from Handout (AI)
                     </>
                   )}
@@ -1227,7 +1228,7 @@ export default function TeacherExamsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${shuffleOptions ? "bg-sage text-white" : "bg-surface-overlay text-text-muted"}`}>
-                          <Sparkles className="h-4 w-4" />
+                          <BookOpen className="h-4 w-4" />
                         </div>
                         <div>
                           <label htmlFor="shuffleOptionsToggle" className="text-xs font-bold text-text-primary cursor-pointer block">
@@ -1363,7 +1364,7 @@ export default function TeacherExamsPage() {
                                 onClick={() => setKeys({ ...keys, [qNum]: opt })}
                                 className={`h-6 w-6 rounded-lg text-xs font-bold transition-all ${
                                   isSelected
-                                    ? "gradient-bg-primary text-text-primary shadow-md shadow-steel/25 scale-105"
+                                    ? "gradient-bg-primary text-white shadow-md shadow-steel/25 scale-105"
                                     : "bg-surface-overlay text-text-muted hover:bg-surface-subtle hover:text-text-primary"
                                 }`}
                               >
@@ -1603,7 +1604,7 @@ export default function TeacherExamsPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-6 py-2.5 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all"
+                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-6 py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1641,18 +1642,18 @@ export default function TeacherExamsPage() {
                   }`}
                   title={
                     aiQuota && aiQuota.remaining <= 0
-                      ? `AI Assistant currently resting (unlocks in ${aiQuota.resets_in_days}d)`
+                      ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
                       : "Upload a PDF or paste lecture notes to auto-generate exam questions and answer keys"
                   }
                 >
                   {aiQuota && aiQuota.remaining <= 0 ? (
                     <>
                       <Timer className="h-4 w-4 text-tan" />
-                      Generate from Handout (Resting)
+                      Generate from Handout (Limit Reached)
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4 text-sage" />
+                      <BookOpen className="h-4 w-4 text-sage" />
                       Generate from Handout (AI)
                     </>
                   )}
@@ -1674,7 +1675,7 @@ export default function TeacherExamsPage() {
 
                 <button
                   onClick={openNewBuilder}
-                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="h-4 w-4" />
                   Create Exam
@@ -1749,7 +1750,7 @@ export default function TeacherExamsPage() {
                     setError(null);
                     loadExams();
                   }}
-                  className="rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-text-primary"
+                  className="rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-white"
                 >
                   Retry
                 </button>
@@ -1764,7 +1765,7 @@ export default function TeacherExamsPage() {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     onClick={openNewBuilder}
-                    className="rounded-xl gradient-bg-primary px-5 py-2.5 text-xs font-semibold text-text-primary shadow-sm hover:opacity-95 transition-all cursor-pointer"
+                    className="rounded-xl gradient-bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-95 transition-all cursor-pointer"
                   >
                     <Plus className="h-4 w-4 inline mr-1" />
                     Create First Exam
@@ -1796,11 +1797,11 @@ export default function TeacherExamsPage() {
                     {aiQuota && aiQuota.remaining <= 0 ? (
                       <>
                         <Timer className="h-4 w-4 text-tan" />
-                        Generate from Handout (Resting)
+                        Generate from Handout (Limit Reached)
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 text-sage" />
+                        <BookOpen className="h-4 w-4 text-sage" />
                         Generate from Handout (AI)
                       </>
                     )}
@@ -1866,7 +1867,7 @@ export default function TeacherExamsPage() {
                             )}
                             {exam.shuffle_options && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sage-ghost text-sage border border-sage-border">
-                                <Sparkles className="h-3 w-3" />
+                                <BookOpen className="h-3 w-3" />
                                 Scrambled Keys
                               </span>
                             )}
@@ -1959,7 +1960,7 @@ export default function TeacherExamsPage() {
           onClick={handleRequestCloseQuestionnaire}
         >
           <div
-            className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh]"
+            className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-lg w-full max-w-4xl max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -2284,7 +2285,7 @@ export default function TeacherExamsPage() {
                   type="button"
                   disabled={savingQuestionnaire}
                   onClick={handleSaveQuestionnaire}
-                  className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-text-primary shadow-md shadow-steel/20 hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
+                  className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-white shadow-md shadow-steel/20 hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
                 >
                   {savingQuestionnaire ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -2357,7 +2358,7 @@ export default function TeacherExamsPage() {
           onClick={closePreview}
         >
           <div
-            className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-2xl w-full max-w-4xl"
+            className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-lg w-full max-w-4xl"
             style={{ height: "90vh" }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -2401,12 +2402,12 @@ export default function TeacherExamsPage() {
       {/* ── AI Handout Exam Generator Modal ─────────────────── */}
       {isAiModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className="glass-card rounded-2xl border border-border-default shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="glass-card rounded-2xl border border-border-default shadow-lg w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-border-default shrink-0 bg-surface-overlay/40">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-ghost border border-sage-border text-sage">
-                  <Sparkles className="h-5 w-5" />
+                  <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -2421,7 +2422,7 @@ export default function TeacherExamsPage() {
                       }`}>
                         {aiQuota.remaining > 0 ? (
                           <>
-                            <Sparkles className="h-3 w-3 text-sage" />
+                            <BookOpen className="h-3 w-3 text-sage" />
                             {aiQuota.remaining} of {aiQuota.limit} available
                           </>
                         ) : (
@@ -2435,7 +2436,7 @@ export default function TeacherExamsPage() {
                   </div>
                   <p className="text-xs text-text-muted">
                     {aiQuota && aiQuota.remaining <= 0
-                      ? `This feature is currently resting and will unlock again in ${aiQuota.resets_in_days} day${aiQuota.resets_in_days === 1 ? "" : "s"}.`
+                      ? `Monthly quota reached. Resets in ${aiQuota.resets_in_days} day${aiQuota.resets_in_days === 1 ? "" : "s"}.`
                       : "Upload lesson PDF or paste notes to automatically formulate questions, options, and answer keys"}
                   </p>
                 </div>
@@ -2461,7 +2462,7 @@ export default function TeacherExamsPage() {
                   </div>
                   <div className="space-y-1">
                     <strong className="block font-bold text-text-primary text-xs">
-                      AI Exam Generator is Currently Resting
+                      Exam Generator Limit Reached
                     </strong>
                     <p className="text-[11px] text-text-secondary leading-relaxed">
                       This automated feature is currently unavailable and taking a rest to keep shared AI resources balanced. It will be ready for you again in{" "}
@@ -2471,7 +2472,7 @@ export default function TeacherExamsPage() {
                       .
                     </p>
                     <p className="text-[11px] text-text-muted leading-relaxed pt-0.5">
-                      💡 <strong>Friendly reminder:</strong> You can continue creating exams manually, customizing answer keys, and printing bubble sheets anytime with zero limits!
+                      <strong>Note:</strong> You can continue creating exams manually, customizing answer keys, and printing bubble sheets anytime with zero limits!
                     </p>
                   </div>
                 </div>
@@ -2491,7 +2492,7 @@ export default function TeacherExamsPage() {
                   onClick={() => setAiInputMode("file")}
                   className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                     aiInputMode === "file"
-                      ? "gradient-bg-primary text-text-primary shadow-sm"
+                      ? "gradient-bg-primary text-white shadow-sm"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2503,7 +2504,7 @@ export default function TeacherExamsPage() {
                   onClick={() => setAiInputMode("text")}
                   className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                     aiInputMode === "text"
-                      ? "gradient-bg-primary text-text-primary shadow-sm"
+                      ? "gradient-bg-primary text-white shadow-sm"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2761,7 +2762,7 @@ Constructor: Special method called when an object is instantiated to initialize 
             {/* Footer */}
             <div className="p-4 sm:p-5 border-t border-border-default shrink-0 flex items-center justify-between gap-3 bg-surface-overlay/40">
               <span className="text-[11px] text-text-muted flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-sage" />
+                <BookOpen className="h-3.5 w-3.5 text-sage" />
                 Powered by Google Gemini AI (Free Tier)
               </span>
 
@@ -2805,7 +2806,7 @@ Constructor: Special method called when an object is instantiated to initialize 
                   type="button"
                   onClick={handleGenerateExamAi}
                   disabled={aiGenerating || (aiQuota !== null && aiQuota.remaining <= 0)}
-                  className="flex items-center gap-2 px-5 py-2 rounded-xl gradient-bg-primary text-xs font-bold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-5 py-2 rounded-xl gradient-bg-primary text-xs font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {aiGenerating ? (
                     <>
@@ -2819,7 +2820,7 @@ Constructor: Special method called when an object is instantiated to initialize 
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
+                      <BookOpen className="h-4 w-4" />
                       Generate {aiQuestionCount} Questions
                     </>
                   )}

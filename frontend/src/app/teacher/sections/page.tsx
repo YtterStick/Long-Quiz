@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/ToastProvider";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
@@ -551,7 +552,7 @@ export default function TeacherSectionsPage() {
       const data = await teacherApi.listStudents(sectionId);
       setStudents(data as StudentItem[]);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to load students");
+      toast.error(err instanceof Error ? err.message : "Failed to load students");
     } finally {
       setStudentsLoading(false);
     }
@@ -592,7 +593,7 @@ export default function TeacherSectionsPage() {
       await loadSectionExams(selectedSection.id);
       setIsAssignExamOpen(false);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to assign exam to class");
+      toast.error(err instanceof Error ? err.message : "Failed to assign exam to class");
     } finally {
       setAssigningExamId(null);
     }
@@ -605,7 +606,7 @@ export default function TeacherSectionsPage() {
       setExamToUnassign(null);
       await loadSectionExams(selectedSection.id);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to unassign exam from class");
+      toast.error(err instanceof Error ? err.message : "Failed to unassign exam from class");
     }
   };
 
@@ -619,7 +620,7 @@ export default function TeacherSectionsPage() {
         prev.map((item) => (item.id === se.id ? { ...item, is_online_active: res.is_online_active } : item))
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to toggle online web quiz");
+      toast.error(err instanceof Error ? err.message : "Failed to toggle online web quiz");
     } finally {
       setTogglingSectionOnlineId(null);
     }
@@ -644,7 +645,7 @@ export default function TeacherSectionsPage() {
         )
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to toggle grade release");
+      toast.error(err instanceof Error ? err.message : "Failed to toggle grade release");
     } finally {
       setTogglingSectionGradesId(null);
     }
@@ -663,7 +664,7 @@ export default function TeacherSectionsPage() {
         )
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to change release mode");
+      toast.error(err instanceof Error ? err.message : "Failed to change release mode");
     } finally {
       setTogglingSectionGradesId(null);
     }
@@ -699,7 +700,7 @@ export default function TeacherSectionsPage() {
         setSelectedStudentDetail(refreshed as StudentItem);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to reset student password");
+      toast.error(err instanceof Error ? err.message : "Failed to reset student password");
     } finally {
       setResettingPassword(false);
     }
@@ -740,7 +741,7 @@ export default function TeacherSectionsPage() {
       await loadSections();
       await loadAllStudents();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete section");
+      toast.error(err instanceof Error ? err.message : "Failed to delete section");
     } finally {
       setDeletingSection(false);
     }
@@ -793,7 +794,7 @@ export default function TeacherSectionsPage() {
       await loadSections();
       await loadAllStudents();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to enroll student");
+      toast.error(err instanceof Error ? err.message : "Failed to enroll student");
     } finally {
       setEnrollingId(null);
     }
@@ -812,7 +813,7 @@ export default function TeacherSectionsPage() {
         ...(selectedSection ? [loadStudents(selectedSection.id)] : []),
       ]);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to enroll student into course");
+      toast.error(err instanceof Error ? err.message : "Failed to enroll student into course");
     } finally {
       setUpdatingSection(false);
     }
@@ -838,7 +839,7 @@ export default function TeacherSectionsPage() {
         ...(selectedSection ? [loadStudents(selectedSection.id)] : []),
       ]);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to remove student from course");
+      toast.error(err instanceof Error ? err.message : "Failed to remove student from course");
     } finally {
       setRemovingCourseId(null);
     }
@@ -877,7 +878,7 @@ export default function TeacherSectionsPage() {
         setSelectedStudentDetail(null);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to unenroll student");
+      toast.error(err instanceof Error ? err.message : "Failed to unenroll student");
     } finally {
       setUnrollingStudent(false);
     }
@@ -899,7 +900,7 @@ export default function TeacherSectionsPage() {
       await loadSections();
       await loadAllStudents();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete student account");
+      toast.error(err instanceof Error ? err.message : "Failed to delete student account");
     } finally {
       setPermanentlyDeletingStudent(false);
     }
@@ -1107,7 +1108,7 @@ export default function TeacherSectionsPage() {
       await Promise.all([loadAllStudents(), loadSections()]);
       setSectionPopoverStudentId(null);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to update section assignment");
+      toast.error(err instanceof Error ? err.message : "Failed to update section assignment");
     } finally {
       setPopoverUpdatingKey(null);
     }
@@ -1379,7 +1380,7 @@ export default function TeacherSectionsPage() {
                         setStudentTargetSection(selectedSection.id);
                         setIsAddStudentOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-3.5 py-2 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
                     >
                       <UserPlus className="h-4 w-4" />
                       Register & Add
@@ -1388,7 +1389,7 @@ export default function TeacherSectionsPage() {
                 ) : (
                   <button
                     onClick={handleOpenAssignModal}
-                    className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     Assign Exam to Class
@@ -1558,7 +1559,7 @@ export default function TeacherSectionsPage() {
                           setStudentTargetSection(selectedSection.id);
                           setIsAddStudentOpen(true);
                         }}
-                        className="rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-text-primary cursor-pointer"
+                        className="rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                       >
                         Register New Student
                       </button>
@@ -1899,7 +1900,7 @@ export default function TeacherSectionsPage() {
                     <div className="flex justify-center gap-2 pt-2">
                       <button
                         onClick={handleOpenAssignModal}
-                        className="flex items-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                        className="flex items-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
                       >
                         <Plus className="h-4 w-4" />
                         Assign Exam from Bank
@@ -2276,7 +2277,7 @@ export default function TeacherSectionsPage() {
                   </p>
                   <button
                     onClick={() => setIsCreateSectionOpen(true)}
-                    className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     Create Section
@@ -2294,7 +2295,7 @@ export default function TeacherSectionsPage() {
                     </p>
                     <button
                       onClick={() => setIsCreateSectionOpen(true)}
-                      className="rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-text-primary cursor-pointer"
+                      className="rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
                     >
                       Create First Section
                     </button>
@@ -2632,7 +2633,7 @@ export default function TeacherSectionsPage() {
                                       </button>
 
                                       {isPopoverOpen && (
-                                        <div className="absolute right-0 mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-2xl z-40 space-y-0.5">
+                                        <div className="absolute right-0 mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-lg z-40 space-y-0.5">
                                           <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                             Assign Section
                                           </p>
@@ -2891,7 +2892,7 @@ export default function TeacherSectionsPage() {
                                           )}
 
                                           {isPopoverOpen && (
-                                            <div className="absolute left-0 top-full mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-2xl z-40 space-y-0.5">
+                                            <div className="absolute left-0 top-full mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-lg z-40 space-y-0.5">
                                               <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                                 Reassign Section
                                               </p>
@@ -3067,7 +3068,7 @@ export default function TeacherSectionsPage() {
                                   )}
 
                                   {isPopoverOpen && (
-                                    <div className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-2xl z-40 space-y-0.5">
+                                    <div className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-border-emphasis bg-surface-overlay p-1.5 shadow-lg z-40 space-y-0.5">
                                       <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">
                                         Reassign Section
                                       </p>
@@ -3152,7 +3153,7 @@ export default function TeacherSectionsPage() {
 
                 {/* Floating Bulk-Action Bar */}
                 {selectedDirIds.size > 0 && (
-                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl border border-border-emphasis bg-surface-overlay/95 backdrop-blur-xl px-4 py-2.5 shadow-2xl flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
+                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl border border-border-emphasis bg-surface-overlay/95 backdrop-blur-xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-steel text-white px-2.5 py-0.5 text-xs font-bold">
                         {selectedDirIds.size} selected
@@ -3222,7 +3223,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Student Info & Management (Clicking any student) */}
       {selectedStudentDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-3xl border border-border-default bg-surface-overlay/95 p-6 shadow-2xl backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay/95 p-6 shadow-lg backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border-default pb-4">
               <div className="flex items-center gap-3.5">
@@ -3300,7 +3301,7 @@ export default function TeacherSectionsPage() {
                   type="button"
                   onClick={handleDirectPasswordReset}
                   disabled={resettingPassword}
-                  className="shrink-0 flex items-center gap-1.5 rounded-xl gradient-bg-primary px-3 py-1.5 text-xs font-semibold text-text-primary shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
+                  className="shrink-0 flex items-center gap-1.5 rounded-xl gradient-bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
                 >
                   {resettingPassword ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
                   <span>Reset Now</span>
@@ -3431,7 +3432,7 @@ export default function TeacherSectionsPage() {
                       type="button"
                       onClick={handleModalUpdateSection}
                       disabled={updatingSection || removingCourseId !== null}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2 px-3 text-xs font-semibold text-text-primary shadow-sm hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2 px-3 text-xs font-semibold text-white shadow-sm hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
                     >
                       {updatingSection ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                       <span>{updatingSection ? "Adding to Course..." : "Add to Course"}</span>
@@ -3535,7 +3536,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Enroll Registered Student into Current Section */}
       {isEnrollExistingOpen && selectedSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">
@@ -3608,7 +3609,7 @@ export default function TeacherSectionsPage() {
                     <button
                       onClick={() => handleEnrollExisting(s.id)}
                       disabled={enrollingId === s.id}
-                      className="flex items-center gap-1.5 rounded-lg gradient-bg-primary px-3 py-1.5 text-xs font-semibold text-text-primary hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
+                      className="flex items-center gap-1.5 rounded-lg gradient-bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
                     >
                       {enrollingId === s.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -3637,7 +3638,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Register Student (New Account) */}
       {isAddStudentOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Register Student</h2>
             <p className="text-xs text-text-muted mb-5">
               Create a student account or enroll an existing global account. Assign their student ID with static prefix <strong className="text-tan">02000</strong> and 6-digit OMR bubble digit.
@@ -3684,7 +3685,7 @@ export default function TeacherSectionsPage() {
                       setNewStudentCredentials(null);
                       setIsAddStudentOpen(false);
                     }}
-                    className="flex-1 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-text-primary cursor-pointer"
+                    className="flex-1 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-white cursor-pointer"
                   >
                     Done
                   </button>
@@ -3795,7 +3796,7 @@ export default function TeacherSectionsPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 cursor-pointer disabled:opacity-50"
+                    className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20 cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Student"}
                   </button>
@@ -3809,7 +3810,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Create Section */}
       {isCreateSectionOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Create Section</h2>
             <p className="text-xs text-text-muted mb-5">
               Specify the section name and course subject.
@@ -3856,7 +3857,7 @@ export default function TeacherSectionsPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20 cursor-pointer disabled:opacity-50"
+                  className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20 cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Section"}
                 </button>
@@ -3869,7 +3870,7 @@ export default function TeacherSectionsPage() {
       {/* Excel / CSV Bulk Upload Modal */}
       {isCsvUploadOpen && selectedSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 my-8">
+          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 my-8">
             <div className="flex items-start justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
@@ -3964,7 +3965,7 @@ export default function TeacherSectionsPage() {
                     setCsvResult(null);
                     setIsCsvUploadOpen(false);
                   }}
-                  className="w-full rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-text-primary cursor-pointer hover:opacity-95"
+                  className="w-full rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-white cursor-pointer hover:opacity-95"
                 >
                   Done
                 </button>
@@ -4013,7 +4014,7 @@ export default function TeacherSectionsPage() {
                     type="submit"
                     id="submit-excel-import"
                     disabled={submitting || !csvFile}
-                    className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-text-primary shadow-lg shadow-steel/20 disabled:opacity-50 cursor-pointer hover:opacity-95"
+                    className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-white shadow-lg shadow-steel/20 disabled:opacity-50 cursor-pointer hover:opacity-95"
                   >
                     {submitting ? (
                       <>
@@ -4078,7 +4079,7 @@ export default function TeacherSectionsPage() {
       {/* Assign Exam to Section Modal */}
       {isAssignExamOpen && selectedSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in">
-          <div className="w-full max-w-xl rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl space-y-5">
+          <div className="w-full max-w-xl rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">Assign Exam to {selectedSection.name}</h2>
@@ -4149,7 +4150,7 @@ export default function TeacherSectionsPage() {
                     <button
                       onClick={() => handleAssignExamToSection(exam.id)}
                       disabled={assigningExamId === exam.id}
-                      className="shrink-0 flex items-center gap-1.5 rounded-xl gradient-bg-primary px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
+                      className="shrink-0 flex items-center gap-1.5 rounded-xl gradient-bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
                     >
                       {assigningExamId === exam.id ? (
                         <>
@@ -4221,7 +4222,7 @@ export default function TeacherSectionsPage() {
       {/* ── MODAL: EDIT SECTION & SUBJECT ─────────────────────── */}
       {editingSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border">
@@ -4306,7 +4307,7 @@ export default function TeacherSectionsPage() {
       {/* ── MODAL: EDIT STUDENT NAME & DETAILS ─────────────────── */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">

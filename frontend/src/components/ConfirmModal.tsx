@@ -148,7 +148,7 @@ export function ConfirmModal({
       }}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-border-emphasis bg-surface-raised shadow-2xl animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-border-emphasis bg-surface-raised shadow-lg animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

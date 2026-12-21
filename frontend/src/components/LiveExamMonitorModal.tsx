@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { SkeletonLiveRoster } from "@/components/ui/Skeleton";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { toast } from "@/components/ui/ToastProvider";
 
 interface StudentAnswer {
   question_number: number;
@@ -281,7 +282,7 @@ export function LiveExamMonitorModal({
         onStatusChanged(res.is_online_active, false);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to pause exam");
+      toast.error(err instanceof Error ? err.message : "Failed to pause exam");
     } finally {
       setTogglingStart(false);
     }
@@ -298,7 +299,7 @@ export function LiveExamMonitorModal({
         onStatusChanged(res.is_online_active, true);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to start exam");
+      toast.error(err instanceof Error ? err.message : "Failed to start exam");
     } finally {
       setTogglingStart(false);
     }
@@ -313,7 +314,7 @@ export function LiveExamMonitorModal({
       const res = await teacherApi.toggleLockLobby(sectionId, examId, nextLocked);
       setData((prev) => (prev ? { ...prev, is_lobby_locked: res.is_lobby_locked } : prev));
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to toggle lobby lock");
+      toast.error(err instanceof Error ? err.message : "Failed to toggle lobby lock");
     } finally {
       setLockingLobby(false);
     }
@@ -341,7 +342,7 @@ export function LiveExamMonitorModal({
       setTimeout(() => setRetakeNotice(null), 5000);
       setEndExamConfirmOpen(false);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to end exam");
+      toast.error(err instanceof Error ? err.message : "Failed to end exam");
     } finally {
       setEndingExam(false);
     }
@@ -355,7 +356,7 @@ export function LiveExamMonitorModal({
       const cleanExam = examTitle.replace(/[^a-zA-Z0-9_-]/g, "_");
       await teacherApi.downloadSectionExamExcel(sectionId, examId, `Gradebook_${cleanSec}_${cleanExam}.xlsx`);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to export Excel file");
+      toast.error(err instanceof Error ? err.message : "Failed to export Excel file");
     } finally {
       setExportingExcel(false);
     }
@@ -435,7 +436,7 @@ export function LiveExamMonitorModal({
       await navigator.clipboard.writeText(textToCopy);
       setTimeout(() => setCopiedType(null), 3000);
     } catch {
-      alert("Unable to copy to clipboard automatically. Try exporting to Excel.");
+      toast.error("Unable to copy to clipboard automatically. Try exporting to Excel.");
       setCopiedType(null);
     }
   };
@@ -451,7 +452,7 @@ export function LiveExamMonitorModal({
       await fetchMonitor();
       setTimeout(() => setRetakeNotice(null), 5000);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to grant retake");
+      toast.error(err instanceof Error ? err.message : "Failed to grant retake");
     } finally {
       setGrantingRetake(false);
     }
@@ -517,7 +518,7 @@ export function LiveExamMonitorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-3xl border border-border-default bg-surface-raised shadow-2xl flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all">
+      <div className="w-full max-w-5xl rounded-2xl border border-border-default bg-surface-raised shadow-lg flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all">
         {/* ── Top Header ─────────────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 px-4 py-3.5 sm:p-5 border-b border-border-default/80 bg-surface-base shrink-0">
           <div className="min-w-0">
@@ -549,7 +550,7 @@ export function LiveExamMonitorModal({
               )}
             </div>
 
-            <h2 className="text-lg sm:text-2xl font-black tracking-tight text-text-primary flex items-center gap-2">
+            <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2">
               <Monitor className="h-5 w-5 text-steel shrink-0" />
               <span className="truncate">{examTitle}</span>
             </h2>
@@ -726,7 +727,7 @@ export function LiveExamMonitorModal({
             >
               <div>
                 <span className="text-[11px] text-sage block font-bold">Present in Session</span>
-                <strong className="text-lg font-black text-sage">
+                <strong className="text-lg font-bold text-sage">
                   {presentCount}{" "}
                   <span className="text-[10px] text-text-muted font-normal">
                     / {data?.total_students || 0}
@@ -748,7 +749,7 @@ export function LiveExamMonitorModal({
             >
               <div>
                 <span className="text-[11px] text-burgundy-light block font-bold">Absent (Marked 0)</span>
-                <strong className="text-lg font-black text-burgundy-light">
+                <strong className="text-lg font-bold text-burgundy-light">
                   {absentCount}
                 </strong>
               </div>
@@ -769,7 +770,7 @@ export function LiveExamMonitorModal({
                 >
                   <div>
                     <span className="text-[11px] text-text-muted block font-medium">In Lobby (Ready)</span>
-                    <strong className="text-lg font-black text-tan">
+                    <strong className="text-lg font-bold text-tan">
                       {data?.counts.in_lobby || 0}{" "}
                       <span className="text-[10px] text-text-muted font-normal">
                         ({data?.counts.ready || 0} ready)
@@ -791,7 +792,7 @@ export function LiveExamMonitorModal({
                 >
                   <div>
                     <span className="text-[11px] text-text-muted block font-medium">Currently Taking</span>
-                    <strong className="text-lg font-black text-steel">
+                    <strong className="text-lg font-bold text-steel">
                       {data?.counts.taking || 0}
                     </strong>
                   </div>
@@ -807,7 +808,7 @@ export function LiveExamMonitorModal({
                 >
                   <div>
                     <span className="text-[11px] text-text-muted block font-medium">Class Average</span>
-                    <strong className="text-lg font-black text-tan">
+                    <strong className="text-lg font-bold text-tan">
                       {classAverage}{" "}
                       <span className="text-[10px] text-text-muted font-normal">
                         / {totalQuestions}
@@ -824,7 +825,7 @@ export function LiveExamMonitorModal({
                 >
                   <div>
                     <span className="text-[11px] text-text-muted block font-medium">Average %</span>
-                    <strong className="text-lg font-black text-sage">
+                    <strong className="text-lg font-bold text-sage">
                       {classAveragePct}%
                     </strong>
                   </div>
@@ -845,7 +846,7 @@ export function LiveExamMonitorModal({
             >
               <div>
                 <span className="text-[11px] text-text-muted block font-medium">Submitted</span>
-                <strong className="text-lg font-black text-sage">
+                <strong className="text-lg font-bold text-sage">
                   {data?.counts.submitted || 0}
                 </strong>
               </div>
@@ -997,7 +998,7 @@ export function LiveExamMonitorModal({
                 </button>
 
                 {copyMenuOpen && (
-                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-64 rounded-2xl border border-border-default bg-surface-raised shadow-xl p-1.5 z-30 animate-in fade-in zoom-in-95 space-y-1">
+                  <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-64 rounded-2xl border border-border-default bg-surface-raised shadow-md p-1.5 z-30 animate-in fade-in zoom-in-95 space-y-1">
                     <button
                       type="button"
                       onClick={() => handleCopyGrades("scores")}
@@ -1526,7 +1527,7 @@ export function LiveExamMonitorModal({
       {/* Sub-modal: Student Detailed Answers Viewer */}
       {selectedStudentForAnswers && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-2xl rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4 max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between border-b border-border-default pb-4 shrink-0">
               <div>
                 <span className="rounded-full bg-sage-ghost px-2.5 py-0.5 text-[10px] font-bold text-sage border border-sage-border">
@@ -1610,7 +1611,7 @@ export function LiveExamMonitorModal({
       {/* Sub-modal: Retake Confirmation Dialog */}
       {retakeTarget && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2 text-tan">
                 <RotateCcw className="h-5 w-5" />

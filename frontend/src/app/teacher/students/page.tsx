@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/ToastProvider";
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
@@ -31,7 +32,7 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
+  BookOpen,
   Download,
   Pencil,
 } from "lucide-react";
@@ -410,7 +411,7 @@ export default function TeacherStudentsPage() {
       });
       await loadData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to reset password");
+      toast.error(err instanceof Error ? err.message : "Failed to reset password");
     } finally {
       setResettingPassword(false);
     }
@@ -426,7 +427,7 @@ export default function TeacherStudentsPage() {
       setSelectedStudentDetail(updated as StudentItem);
       await loadData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to enroll student into course");
+      toast.error(err instanceof Error ? err.message : "Failed to enroll student into course");
     } finally {
       setUpdatingSection(false);
     }
@@ -447,7 +448,7 @@ export default function TeacherStudentsPage() {
       );
       await loadData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to remove student from course");
+      toast.error(err instanceof Error ? err.message : "Failed to remove student from course");
     } finally {
       setRemovingCourseId(null);
     }
@@ -466,7 +467,7 @@ export default function TeacherStudentsPage() {
       setStudentToDelete(null);
       await loadData();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to delete student account");
+      toast.error(err instanceof Error ? err.message : "Failed to delete student account");
     } finally {
       setDeletingStudent(false);
     }
@@ -550,7 +551,7 @@ export default function TeacherStudentsPage() {
                 <Users className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-text-primary">
+                <h1 className="text-2xl font-bold tracking-tight text-text-primary">
                   Student Registration & Directory
                 </h1>
                 <p className="text-xs text-text-muted mt-0.5">
@@ -1099,7 +1100,7 @@ export default function TeacherStudentsPage() {
       {/* ── MODAL 1: REGISTER SINGLE STUDENT ─────────────────────── */}
       {isSingleOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">
@@ -1271,7 +1272,7 @@ export default function TeacherStudentsPage() {
       {/* ── MODAL 2: BATCH ACCOUNT CREATION ──────────────────────── */}
       {isBatchOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col rounded-3xl border border-border-default bg-surface-raised shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col rounded-2xl border border-border-default bg-surface-raised shadow-lg animate-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="p-5 border-b border-border-default flex items-center justify-between shrink-0 bg-surface-base/50">
               <div className="flex items-center gap-2.5">
@@ -1343,7 +1344,7 @@ export default function TeacherStudentsPage() {
                             )
                             .join("\n");
                           navigator.clipboard.writeText(text);
-                          alert("All credentials copied to clipboard!");
+                          toast.success("All credentials copied to clipboard!");
                         }}
                         className="flex items-center gap-1 text-xs text-steel hover:underline font-bold cursor-pointer"
                       >
@@ -1581,7 +1582,7 @@ export default function TeacherStudentsPage() {
                         </>
                       ) : (
                         <>
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <BookOpen className="h-3.5 w-3.5" />
                           <span>Create Accounts</span>
                         </>
                       )}
@@ -1597,7 +1598,7 @@ export default function TeacherStudentsPage() {
       {/* ── MODAL 3: STUDENT DETAIL & ROSTER MANAGEMENT ─────────── */}
       {selectedStudentDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border-default pb-3.5">
               <div className="flex items-center gap-3">
@@ -1865,7 +1866,7 @@ export default function TeacherStudentsPage() {
       {/* ── MODAL 4: EDIT STUDENT NAME & DETAILS ─────────────────── */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl border border-border-default bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">

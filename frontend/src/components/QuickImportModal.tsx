@@ -7,7 +7,7 @@ import {
   KeyRound,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
+  BookOpen,
   ClipboardList,
   Check,
   ChevronDown,
@@ -113,7 +113,7 @@ C | 2. B`;
       onClick={onClose}
     >
       <div
-        className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden"
+        className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-lg w-full max-w-5xl max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -149,7 +149,7 @@ C | 2. B`;
           {/* Top Instructions & Quick Actions */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-surface-base border border-border-default rounded-xl p-3">
             <div className="flex items-center gap-2 text-text-muted">
-              <Sparkles className="h-4 w-4 text-tan shrink-0" />
+              <BookOpen className="h-4 w-4 text-tan shrink-0" />
               <span>
                 Supports <strong>&ldquo;1. Question&rdquo;</strong>, <strong>&ldquo;A. Choice&rdquo;</strong>, multi-line code/SQL, and bottom answer keys like <strong>&ldquo;C | 2. B | 3. C&rdquo;</strong> or inline <strong>&ldquo;Answer: C&rdquo;</strong>.
               </span>
@@ -421,7 +421,7 @@ C | 2. B | 3. C | 4. B | 5. B`}
               type="button"
               onClick={handleApply}
               disabled={parseResult.total === 0}
-              className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-text-primary shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <CheckCircle2 className="h-4 w-4" />
               {parseResult.total > 0

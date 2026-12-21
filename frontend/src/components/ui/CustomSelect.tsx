@@ -150,7 +150,7 @@ export function CustomSelect({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute left-0 z-50 w-full min-w-50 overflow-hidden rounded-xl border border-border-emphasis bg-surface-overlay/95 backdrop-blur-xl shadow-2xl p-1.5 transition-all animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute left-0 z-50 w-full min-w-50 overflow-hidden rounded-xl border border-border-emphasis bg-surface-overlay/95 backdrop-blur-xl shadow-lg p-1.5 transition-all animate-in fade-in zoom-in-95 duration-100 ${
             openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
           } ${menuClassName}`}
         >

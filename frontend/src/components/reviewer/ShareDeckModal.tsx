@@ -298,7 +298,7 @@ export function ShareDeckModal({
       }}
     >
       <div
-        className="relative w-full max-w-lg max-h-[90vh] rounded-3xl bg-surface-raised border border-border-default shadow-2xl p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg max-h-[90vh] rounded-2xl bg-surface-raised border border-border-default shadow-lg p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
 

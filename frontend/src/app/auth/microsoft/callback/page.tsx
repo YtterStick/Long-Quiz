@@ -102,18 +102,18 @@ export default function MicrosoftCallbackPage() {
 
   return (
     <main className="flex min-h-dvh w-full items-center justify-center bg-surface-base px-4 py-8 text-text-primary">
-      <div className="w-full max-w-md glass-card rounded-4xl border border-border-emphasis/70 bg-surface-raised/95 p-6 sm:p-8 shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 sm:p-8 shadow-sm">
         <div className="flex items-center justify-center gap-2.5 mb-6">
           <ExamIcon className="h-7 w-7" />
-          <span className="text-xl font-black tracking-tight text-text-primary">Evalo</span>
+          <span className="text-xl font-bold tracking-tight text-text-primary">Evalo</span>
         </div>
 
         {status === "loading" && (
           <div className="py-8 text-center space-y-3">
-            <Loader2 className="h-8 w-8 animate-spin text-steel mx-auto" />
-            <h1 className="text-base font-bold text-text-primary">Completing Microsoft Sign-In</h1>
+            <Loader2 className="h-7 w-7 animate-spin text-steel mx-auto" />
+            <h1 className="text-base font-semibold text-text-primary">Completing Microsoft Sign-In</h1>
             <p className="text-xs text-text-muted">
-              Verifying your Microsoft account name and Student ID...
+              Verifying your Microsoft account and role...
             </p>
           </div>
         )}
@@ -126,8 +126,8 @@ export default function MicrosoftCallbackPage() {
             </div>
             <button
               type="button"
-              onClick={() => router.replace("/")}
-              className="w-full rounded-2xl bg-steel hover:bg-steel-light py-3 text-xs font-bold text-white transition cursor-pointer"
+              onClick={() => router.replace("/login")}
+              className="w-full rounded-lg gradient-bg-primary py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
               Back to Sign In
             </button>

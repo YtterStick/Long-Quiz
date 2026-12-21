@@ -32,7 +32,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const userRef = useRef<User | null>(null);
-  userRef.current = user;
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const clearSession = useCallback(() => {
     setUser(null);
@@ -63,20 +66,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const storedToken = typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
 
     if (!storedToken) {
-      setLoading(false);
+      queueMicrotask(() => {
+        if (!ignore) setLoading(false);
+      });
     } else {
-      setToken(storedToken);
-
-      // Hydrate user immediately from cached storage on client mount
       const storedUser = typeof window !== "undefined" ? localStorage.getItem(USER_KEY) : null;
-      if (storedUser) {
-        try {
-          setUser(JSON.parse(storedUser));
-          setLoading(false);
-        } catch {
-          // ignore malformed cached json
+      queueMicrotask(() => {
+        if (ignore) return;
+        setToken(storedToken);
+        if (storedUser) {
+          try {
+            setUser(JSON.parse(storedUser));
+            setLoading(false);
+          } catch {
+            // ignore malformed cached json
+          }
         }
-      }
+      });
 
       // Stale-while-revalidate verification with backend
       authApi

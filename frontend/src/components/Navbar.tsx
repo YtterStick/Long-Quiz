@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import {
   LogOut,
-  User,
   Shield,
   GraduationCap,
   School,
@@ -17,8 +16,6 @@ import {
   ChevronDown,
   Sun,
   Moon,
-  Shirt,
-  UserCog,
   PenTool,
   Award,
   BookOpen,
@@ -27,10 +24,9 @@ import {
 import { ExamIcon } from "@/components/ui/ExamIcon";
 import { MobileNav } from "@/components/MobileNav";
 import { ConfirmModal } from "@/components/ConfirmModal";
-import { NotificationBell } from "@/components/NotificationBell";
 import { StudentNotificationBell } from "@/components/StudentNotificationBell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/lib/theme-context";
-import { StudentAvatar } from "@/components/avatar/StudentAvatar";
 import { CharacterCreatorModal } from "@/components/avatar/CharacterCreatorModal";
 import { toTitleCaseName } from "@/lib/format";
 import {
@@ -155,14 +151,6 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
     STUDENT: "bg-sage-ghost text-sage border-sage-border",
   };
 
-  const roleIcons = {
-    ADMIN: Shield,
-    TEACHER: School,
-    STUDENT: GraduationCap,
-  };
-
-  const RoleIcon = roleIcons[user.role] || User;
-
   const teacherNav = [
     { href: "/teacher/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/teacher/sections", label: "Sections", icon: School },
@@ -189,27 +177,20 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border-default/70 bg-surface-raised/85 backdrop-blur-2xl transition-all shadow-xs">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-40 w-full border-b border-border-default bg-surface-raised/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-3">
-            <Link href={homeHref} className="flex items-center gap-2.5 group">
-              <div className="flex items-center justify-center h-8.5 w-8.5 rounded-xl bg-gradient-to-tr from-steel/20 to-steel/5 border border-steel/30 text-steel group-hover:scale-105 transition-all shadow-xs">
-                <ExamIcon className="h-4.5 w-4.5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-black tracking-tight text-text-primary leading-none">
-                  Evalo
-                </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-text-muted leading-tight mt-0.5">
-                  Portal
-                </span>
-              </div>
+            <Link href={homeHref} className="flex items-center gap-2.5">
+              <ExamIcon className="h-7 w-7 shrink-0" />
+              <span className="text-lg font-bold tracking-tight text-text-primary leading-none">
+                Evalo
+              </span>
             </Link>
 
-            {/* Teacher Desktop Navigation Links (Floating Capsule Segmented Dock) */}
+            {/* Teacher Desktop Navigation Links */}
             {user.role === "TEACHER" && (
-              <nav className="hidden md:inline-flex items-center gap-1 p-1 rounded-2xl bg-surface-subtle/80 border border-border-default/70 backdrop-blur-xl shadow-inner shadow-black/[0.02] dark:shadow-black/20 ml-6">
+              <nav className="hidden md:inline-flex items-center gap-0.5 ml-6">
                 {teacherNav.map((item) => {
                   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
                   const isActive = normalizedPath === item.href;
@@ -218,26 +199,23 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 select-none ${
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors select-none ${
                         isActive
-                          ? "bg-surface-overlay text-text-primary dark:bg-white/10 dark:text-white shadow-xs ring-1 ring-border-default/80 dark:ring-white/15 font-extrabold"
-                          : "text-text-muted hover:text-text-primary hover:bg-surface-base/60"
+                          ? "bg-surface-subtle text-text-primary font-semibold"
+                          : "text-text-muted hover:text-text-primary hover:bg-surface-subtle/60"
                       }`}
                     >
-                      <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors ${isActive ? "text-steel" : "text-text-muted"}`} />
+                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-steel" : "text-text-muted"}`} />
                       <span>{item.label}</span>
-                      {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-steel shrink-0" />
-                      )}
                     </Link>
                   );
                 })}
               </nav>
             )}
 
-            {/* Student Desktop Navigation Links (Floating Capsule Segmented Dock) */}
+            {/* Student Desktop Navigation Links */}
             {user.role === "STUDENT" && (
-              <nav className="hidden md:inline-flex items-center gap-1 p-1 rounded-2xl bg-surface-subtle/80 border border-border-default/70 backdrop-blur-xl shadow-inner shadow-black/[0.02] dark:shadow-black/20 ml-6">
+              <nav className="hidden md:inline-flex items-center gap-0.5 ml-6">
                 {studentNav.map((item) => {
                   const isReviewerRoute = pathname.startsWith("/student/reviewer");
                   const isActive = isReviewerRoute
@@ -261,17 +239,14 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                           window.history.pushState({}, "", url);
                         }
                       }}
-                      className={`relative flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 select-none cursor-pointer ${
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors select-none cursor-pointer ${
                         isActive
-                          ? "bg-surface-overlay text-text-primary dark:bg-white/10 dark:text-white shadow-xs ring-1 ring-border-default/80 dark:ring-white/15 font-extrabold"
-                          : "text-text-muted hover:text-text-primary hover:bg-surface-base/60"
+                          ? "bg-surface-subtle text-text-primary font-semibold"
+                          : "text-text-muted hover:text-text-primary hover:bg-surface-subtle/60"
                       }`}
                     >
-                      <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors ${isActive ? "text-sage" : "text-text-muted"}`} />
+                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-sage" : "text-text-muted"}`} />
                       <span>{item.label}</span>
-                      {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-sage shrink-0" />
-                      )}
                     </Link>
                   );
                 })}
@@ -279,34 +254,27 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             )}
           </div>
 
-          {/* Right Controls: Notification Bell & User Profile */}
-          <div className="flex items-center gap-2.5">
-            {user.role === "TEACHER" && <NotificationBell />}
+          {/* Right Controls: Theme Toggle, Notification Bell & User Profile */}
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
             {user.role === "STUDENT" && <StudentNotificationBell />}
 
             {/* User Profile Dropdown */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2.5 rounded-2xl bg-surface-subtle/70 border border-border-default/80 px-2.5 py-1.5 hover:bg-surface-overlay hover:border-border-emphasis hover:shadow-xs transition-all focus:outline-none cursor-pointer"
+                className="flex items-center gap-2 rounded-lg border border-border-default bg-surface-base px-2.5 py-1.5 hover:bg-surface-subtle hover:border-border-emphasis transition-colors focus:outline-none cursor-pointer"
               >
-                {(user.role === "STUDENT" || user.role === "TEACHER") && effectiveAvatar ? (
-                  <div className={`flex h-7 w-7 items-center justify-center rounded-full overflow-hidden border shadow-xs shrink-0 bg-surface-base ${
-                    user.role === "TEACHER" ? "border-steel-border ring-1 ring-steel/25" : "border-sage-border ring-1 ring-sage/25"
-                  }`}>
-                    <StudentAvatar config={effectiveAvatar} size="100%" showBackdrop={true} />
-                  </div>
-                ) : (
-                  <div className={`flex h-6 w-6 items-center justify-center rounded-full border ${roleColors[user.role]}`}>
-                    <RoleIcon className="h-3 w-3" />
-                  </div>
-                )}
+                <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold border ${roleColors[user.role]}`}>
+                  {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
+                  {(user.last_name?.[0] || "").toUpperCase()}
+                </div>
                 <div className="hidden text-left md:block">
-                  <p className="text-xs font-semibold text-text-secondary">
+                  <p className="text-xs font-semibold text-text-primary">
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                   </p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase border ${roleColors[user.role]}`}>
+                <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>
                   {user.role}
                 </span>
                 <ChevronDown className={`h-3.5 w-3.5 text-text-muted transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
@@ -314,50 +282,26 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border-default bg-surface-overlay p-2 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="flex items-center gap-2.5 px-3 py-2.5 border-b border-border-default mb-1">
-                    {(user.role === "STUDENT" || user.role === "TEACHER") && effectiveAvatar ? (
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-full overflow-hidden border shadow-xs shrink-0 bg-surface-base ${
-                        user.role === "TEACHER" ? "border-steel-border" : "border-sage-border"
-                      }`}>
-                        <StudentAvatar config={effectiveAvatar} size="100%" showBackdrop={true} />
-                      </div>
-                    ) : (
-                      <div className={`flex h-8 w-8 items-center justify-center rounded-full border ${roleColors[user.role]}`}>
-                        <RoleIcon className="h-4 w-4" />
-                      </div>
-                    )}
+                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border-default bg-surface-overlay p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="flex items-center gap-2.5 px-2.5 py-2 border-b border-border-default mb-1">
+                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold border ${roleColors[user.role]}`}>
+                      {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
+                      {(user.last_name?.[0] || "").toUpperCase()}
+                    </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-text-primary truncate">
+                      <p className="text-xs font-semibold text-text-primary truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
                       <p className="text-[11px] text-text-muted font-mono truncate">{user.username}</p>
                     </div>
                   </div>
 
-                  {(user.role === "STUDENT" || user.role === "TEACHER") && (
-                    <button
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        if (onOpenCloset) {
-                          onOpenCloset();
-                        } else {
-                          setClosetModalOpen(true);
-                        }
-                      }}
-                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-sage hover:bg-sage-ghost transition-colors cursor-pointer"
-                    >
-                      <Shirt className="h-4 w-4" />
-                      {user.role === "TEACHER" ? "Faculty Wardrobe Studio" : "Character Studio & Closet"}
-                    </button>
-                  )}
-
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
                       if (onOpenPasswordModal) onOpenPasswordModal();
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
                   >
                     <Settings className="h-4 w-4 text-text-muted" />
                     Account Settings

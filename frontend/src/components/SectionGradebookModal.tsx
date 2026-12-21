@@ -18,6 +18,7 @@ import {
   Download,
 } from "lucide-react";
 import { teacher as teacherApi } from "@/lib/api";
+import { toast } from "@/components/ui/ToastProvider";
 
 interface GradebookRecord {
   student_id: string;
@@ -129,7 +130,7 @@ export function SectionGradebookModal({
         `Gradebook_${cleanSec}_${cleanExam}.xlsx`
       );
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to export Excel gradebook");
+      toast.error(err instanceof Error ? err.message : "Failed to export Excel gradebook");
     } finally {
       setExportingExcel(false);
     }
@@ -161,7 +162,7 @@ export function SectionGradebookModal({
       }}
     >
       <div
-        className="relative w-full max-w-5xl max-h-[94vh] rounded-3xl bg-surface-raised border border-border-default shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-5xl max-h-[94vh] rounded-2xl bg-surface-raised border border-border-default shadow-lg flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Top Header ─────────────────────────────────────────────── */}
@@ -248,7 +249,7 @@ export function SectionGradebookModal({
                   <span>Total Enrolled</span>
                   <Users className="h-4 w-4 text-steel" />
                 </div>
-                <div className="text-2xl font-black text-text-primary">{gradebook.total_enrolled}</div>
+                <div className="text-2xl font-bold text-text-primary">{gradebook.total_enrolled}</div>
                 <p className="text-[11px] text-text-faint mt-0.5">Students in section</p>
               </div>
 
@@ -257,7 +258,7 @@ export function SectionGradebookModal({
                   <span>Graded / Present</span>
                   <UserCheck className="h-4 w-4 text-sage" />
                 </div>
-                <div className="text-2xl font-black text-sage">{gradebook.graded_count}</div>
+                <div className="text-2xl font-bold text-sage">{gradebook.graded_count}</div>
                 <p className="text-[11px] text-text-muted mt-0.5">
                   {gradebook.total_enrolled > 0
                     ? `${Math.round((gradebook.graded_count / gradebook.total_enrolled) * 100)}% attendance`
@@ -270,7 +271,7 @@ export function SectionGradebookModal({
                   <span>Absent</span>
                   <UserX className="h-4 w-4 text-burgundy-light" />
                 </div>
-                <div className="text-2xl font-black text-burgundy-light">{gradebook.absent_count}</div>
+                <div className="text-2xl font-bold text-burgundy-light">{gradebook.absent_count}</div>
                 <p className="text-[11px] text-text-muted mt-0.5">Marked as 0 score</p>
               </div>
 
@@ -279,7 +280,7 @@ export function SectionGradebookModal({
                   <span>Class Average</span>
                   <Award className="h-4 w-4 text-tan" />
                 </div>
-                <div className="text-2xl font-black text-tan">
+                <div className="text-2xl font-bold text-tan">
                   {gradebook.class_average}{" "}
                   <span className="text-xs text-text-muted font-normal">/ {gradebook.total_questions}</span>
                 </div>

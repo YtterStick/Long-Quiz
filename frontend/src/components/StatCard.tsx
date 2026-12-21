@@ -12,42 +12,23 @@ interface StatCardProps {
   compact?: boolean;
 }
 
-export function StatCard({ title, value, subtitle, icon: Icon, color = "steel", compact = false }: StatCardProps) {
+export function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  color = "steel",
+  compact = false,
+}: StatCardProps) {
   const colorMap = {
-    tan: {
-      bg: "bg-tan-ghost",
-      text: "text-tan",
-      border: "border-tan-border",
-      glow: "hover:shadow-tan/10",
-      accent: "bg-tan",
-    },
-    steel: {
-      bg: "bg-steel-ghost",
-      text: "text-steel",
-      border: "border-steel-border",
-      glow: "hover:shadow-steel/10",
-      accent: "bg-steel",
-    },
-    sage: {
-      bg: "bg-sage-ghost",
-      text: "text-sage",
-      border: "border-sage-border",
-      glow: "hover:shadow-sage/10",
-      accent: "bg-sage",
-    },
-    cream: {
-      bg: "bg-cream-ghost",
-      text: "text-cream",
-      border: "border-cream-border",
-      glow: "hover:shadow-cream/10",
-      accent: "bg-cream",
-    },
+    tan: { bg: "bg-tan-ghost", text: "text-tan", border: "border-tan-border" },
+    steel: { bg: "bg-steel-ghost", text: "text-steel", border: "border-steel-border" },
+    sage: { bg: "bg-sage-ghost", text: "text-sage", border: "border-sage-border" },
+    cream: { bg: "bg-cream-ghost", text: "text-cream", border: "border-cream-border" },
     burgundy: {
       bg: "bg-burgundy-ghost",
       text: "text-burgundy-light",
       border: "border-burgundy-border",
-      glow: "hover:shadow-burgundy/10",
-      accent: "bg-burgundy",
     },
   };
 
@@ -55,31 +36,34 @@ export function StatCard({ title, value, subtitle, icon: Icon, color = "steel", 
 
   return (
     <div
-      className={`relative overflow-hidden glass-card glass-card-hover flex items-center justify-between border border-border-default transition-all duration-300 ${style.glow} ${
-        compact ? "rounded-2xl p-3.5 sm:p-4" : "rounded-3xl p-5.5"
+      className={`flex items-center justify-between rounded-xl border border-border-default bg-surface-raised transition-colors hover:border-border-emphasis ${
+        compact ? "p-3.5 sm:p-4" : "p-5"
       }`}
     >
-      {/* Subtle decorative corner accent */}
-      <div className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full ${style.bg} blur-xl opacity-60`} />
-
-      <div className="relative z-10 min-w-0">
-        <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider truncate">{title}</p>
-        <h3 className={`font-black tracking-tight text-text-primary ${compact ? "mt-0.5 text-xl sm:text-2xl" : "mt-1.5 text-2xl sm:text-3xl"}`}>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-text-muted uppercase tracking-wider truncate">
+          {title}
+        </p>
+        <h3
+          className={`font-semibold tabular-nums tracking-tight text-text-primary ${
+            compact ? "mt-0.5 text-xl sm:text-2xl" : "mt-1 text-2xl sm:text-3xl"
+          }`}
+        >
           {value}
         </h3>
         {subtitle && (
-          <p className={`text-text-muted font-medium truncate ${compact ? "mt-0.5 text-[11px]" : "mt-1 text-xs"}`}>
+          <p className="mt-0.5 text-xs text-text-muted truncate">
             {subtitle}
           </p>
         )}
       </div>
 
       <div
-        className={`relative z-10 flex shrink-0 items-center justify-center border shadow-sm transition-transform duration-300 group-hover:scale-110 ${style.bg} ${style.text} ${style.border} ${
-          compact ? "h-10 w-10 rounded-xl" : "h-13 w-13 rounded-2xl"
+        className={`flex shrink-0 items-center justify-center border ${style.bg} ${style.text} ${style.border} ${
+          compact ? "h-9 w-9 rounded-lg" : "h-10 w-10 rounded-lg"
         }`}
       >
-        <Icon className={compact ? "h-5 w-5" : "h-6 w-6"} />
+        <Icon className={compact ? "h-4 w-4" : "h-5 w-5"} />
       </div>
     </div>
   );

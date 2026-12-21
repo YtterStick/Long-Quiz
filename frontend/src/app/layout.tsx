@@ -1,8 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { GlobalLoadingBar } from "@/components/ui/GlobalLoadingBar";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -22,14 +36,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <body
-        className="antialiased selection:bg-steel/25 selection:text-text-primary"
+        className="font-sans antialiased selection:bg-steel/25 selection:text-text-primary"
         suppressHydrationWarning
       >
         <ThemeProvider>
-          <GlobalLoadingBar />
-          <AuthProvider>{children}</AuthProvider>
+          <ToastProvider>
+            <GlobalLoadingBar />
+            <AuthProvider>{children}</AuthProvider>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

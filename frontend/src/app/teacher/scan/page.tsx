@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/ui/ToastProvider";
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
@@ -394,7 +395,7 @@ export default function TeacherScanPage() {
         await loadGradebook(selectedSectionId, selectedExamId);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to override answers");
+      toast.error(err instanceof Error ? err.message : "Failed to override answers");
     } finally {
       setSavingOverride(false);
     }
@@ -410,7 +411,7 @@ export default function TeacherScanPage() {
         await loadGradebook(selectedSectionId, selectedExamId);
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Failed to publish grade");
+      toast.error(err instanceof Error ? err.message : "Failed to publish grade");
     } finally {
       setPublishing(false);
     }
@@ -426,7 +427,7 @@ export default function TeacherScanPage() {
       const filename = `Gradebook_${cleanSec}_${cleanExam}.xlsx`;
       await teacherApi.downloadSectionExamExcel(selectedSectionId, selectedExamId, filename);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to export Excel file");
+      toast.error(err instanceof Error ? err.message : "Failed to export Excel file");
     } finally {
       setExportingExcel(false);
     }
@@ -477,7 +478,7 @@ export default function TeacherScanPage() {
       setTimeout(() => setCopiedClipboard(false), 2500);
     } catch (err) {
       console.error("Clipboard copy failed:", err);
-      alert("Unable to copy to clipboard automatically. Please try exporting as Excel.");
+      toast.error("Unable to copy to clipboard automatically. Please try exporting as Excel.");
     }
   };
 
@@ -763,7 +764,7 @@ export default function TeacherScanPage() {
                 <button
                   type="submit"
                   disabled={scanning || !file || !selectedExamId || !selectedSectionId}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-3 text-sm font-semibold text-text-primary shadow-lg shadow-steel/20 hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-3 text-sm font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {scanning ? (
                     <>
@@ -772,7 +773,7 @@ export default function TeacherScanPage() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
+                      <BookOpen className="h-4 w-4" />
                       Scan & Record into Section
                     </>
                   )}
@@ -910,7 +911,7 @@ export default function TeacherScanPage() {
                       type="button"
                       onClick={handleSaveOverride}
                       disabled={savingOverride}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-text-primary shadow-lg shadow-steel/20"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20"
                     >
                       {savingOverride ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Overridden Answers"}
                     </button>
@@ -922,7 +923,7 @@ export default function TeacherScanPage() {
                       className={`w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all shadow-lg ${
                         published || result.is_published
                           ? "bg-sage-ghost text-sage border border-sage-border"
-                          : "gradient-bg-primary text-text-primary shadow-steel/20 hover:opacity-95"
+                          : "gradient-bg-primary text-white shadow-steel/20 hover:opacity-95"
                       }`}
                     >
                       {publishing ? (
@@ -978,7 +979,7 @@ export default function TeacherScanPage() {
                       `Gradebook_${cleanSec}_${cleanExam}.xlsx`
                     );
                   } catch {
-                    alert("Failed to export Excel gradebook");
+                    toast.error("Failed to export Excel gradebook");
                   }
                 }}
                 disabled={!selectedSectionId || !selectedExamId || loadingGradebook}
@@ -1013,7 +1014,7 @@ export default function TeacherScanPage() {
                   <span>Total Enrolled</span>
                   <Users className="h-4 w-4 text-steel" />
                 </div>
-                <div className="text-2xl font-black text-text-primary">{gradebook.total_enrolled}</div>
+                <div className="text-2xl font-bold text-text-primary">{gradebook.total_enrolled}</div>
                 <p className="text-[11px] text-text-faint mt-0.5">Students in section</p>
               </div>
 
@@ -1022,7 +1023,7 @@ export default function TeacherScanPage() {
                   <span>Graded / Present</span>
                   <UserCheck className="h-4 w-4 text-sage" />
                 </div>
-                <div className="text-2xl font-black text-sage">{gradebook.graded_count}</div>
+                <div className="text-2xl font-bold text-sage">{gradebook.graded_count}</div>
                 <p className="text-[11px] text-text-muted mt-0.5">
                   {gradebook.total_enrolled > 0
                     ? `${Math.round((gradebook.graded_count / gradebook.total_enrolled) * 100)}% attendance`
@@ -1035,7 +1036,7 @@ export default function TeacherScanPage() {
                   <span>Absent</span>
                   <UserX className="h-4 w-4 text-burgundy-light" />
                 </div>
-                <div className="text-2xl font-black text-burgundy-light">{gradebook.absent_count}</div>
+                <div className="text-2xl font-bold text-burgundy-light">{gradebook.absent_count}</div>
                 <p className="text-[11px] text-text-muted mt-0.5">Marked as 0 score</p>
               </div>
 
@@ -1044,7 +1045,7 @@ export default function TeacherScanPage() {
                   <span>Class Average</span>
                   <Award className="h-4 w-4 text-tan" />
                 </div>
-                <div className="text-2xl font-black text-tan">
+                <div className="text-2xl font-bold text-tan">
                   {gradebook.class_average}{" "}
                   <span className="text-xs text-text-muted font-normal">/ {gradebook.total_questions}</span>
                 </div>

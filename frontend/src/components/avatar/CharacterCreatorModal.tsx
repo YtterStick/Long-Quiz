@@ -557,21 +557,21 @@ const ACCESSORY_OPTIONS: { id: AccessoryId; label: string; desc: string }[] = [
 ];
 
 const STUDENT_QUICK_MOTTOS = [
-  "Ready to ace every quiz! 🚀",
-  "Coffee, study notes & good vibes ☕",
-  "Aiming for 100% on every bubble sheet! 🎯",
-  "Curious mind at work 💡",
-  "In my student era 📚",
-  "Practice makes progress! ✨",
-  "Future graduate in training 🎓",
+  "Ready to ace every quiz! ",
+  "Coffee, study notes & good vibes ",
+  "Aiming for 100% on every bubble sheet! ",
+  "Curious mind at work ",
+  "In my student era ",
+  "Practice makes progress! ",
+  "Future graduate in training ",
 ];
 
 const TEACHER_QUICK_MOTTOS = [
-  "Inspiring curiosity and academic excellence 💡",
-  "Every student has a story to tell and a mind to grow 🌱",
-  "Excellence is not an act, but a habit 🏆",
-  "Guiding tomorrow's leaders, one lesson at a time 📚",
-  "Dedicated to fair grading and supportive mentorship ✨",
+  "Inspiring curiosity and academic excellence ",
+  "Every student has a story to tell and a mind to grow ",
+  "Excellence is not an act, but a habit ",
+  "Guiding tomorrow's leaders, one lesson at a time ",
+  "Dedicated to fair grading and supportive mentorship ",
 ];
 
 export function CharacterCreatorModal({
@@ -796,7 +796,7 @@ export function CharacterCreatorModal({
         aria-modal="true"
         className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md animate-in fade-in duration-200"
       >
-        <div className="relative flex flex-col w-full max-w-4xl max-h-[92vh] h-[85vh] rounded-[28px] sm:rounded-4xl border border-border-emphasis/80 bg-surface-raised shadow-2xl overflow-hidden">
+        <div className="relative flex flex-col w-full max-w-4xl max-h-[92vh] h-[85vh] rounded-2xl sm:rounded-2xl border border-border-emphasis/80 bg-surface-raised shadow-lg overflow-hidden">
           <SkeletonAvatarCreator />
         </div>
       </div>
@@ -815,7 +815,7 @@ export function CharacterCreatorModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-5 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
     >
-      <div className="relative flex flex-col w-full max-sm:rounded-t-3xl max-sm:h-[94dvh] sm:max-w-4xl sm:h-[88vh] sm:rounded-4xl border border-border-emphasis/80 bg-surface-raised shadow-2xl overflow-hidden">
+      <div className="relative flex flex-col w-full max-sm:rounded-t-3xl max-sm:h-[94dvh] sm:max-w-4xl sm:h-[88vh] sm:rounded-2xl border border-border-emphasis/80 bg-surface-raised shadow-lg overflow-hidden">
         {/* Mobile Drag Indicator */}
         <div className="w-10 h-1 rounded-full bg-slate-400/50 dark:bg-slate-600 mx-auto mt-2 sm:hidden shrink-0" />
 
@@ -831,7 +831,7 @@ export function CharacterCreatorModal({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-black tracking-tight text-text-primary truncate">
+                <h2 className="text-sm sm:text-lg font-bold tracking-tight text-text-primary truncate">
                   {role === "TEACHER"
                     ? "Faculty Character Studio & Closet"
                     : isFirstTime
@@ -846,7 +846,7 @@ export function CharacterCreatorModal({
                   {role === "TEACHER" ? "Faculty Studio" : "Character Studio"}
                 </span>
                 {isDirty && (
-                  <span className="rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-black border uppercase bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 flex items-center gap-1 shrink-0">
+                  <span className="rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-bold border uppercase bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 flex items-center gap-1 shrink-0">
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                     Unsaved
                   </span>
@@ -902,7 +902,7 @@ export function CharacterCreatorModal({
             {/* Student Name & Badges */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="text-xs sm:text-sm font-black text-text-primary truncate">{studentName}</h3>
+                <h3 className="text-xs sm:text-sm font-bold text-text-primary truncate">{studentName}</h3>
                 {studentId && (
                   <span className="text-[10px] font-mono font-bold text-steel bg-steel-ghost px-1.5 py-0.2 rounded-full border border-steel-border">
                     ID: {studentId}
@@ -920,24 +920,24 @@ export function CharacterCreatorModal({
                 <button
                   type="button"
                   onClick={() => handleGenderSwitch("female")}
-                  className={`py-1 px-2.5 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                  className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     selectedGender === "female"
                       ? "bg-sage text-white shadow-xs"
                       : "bg-surface-subtle text-text-muted hover:text-text-primary"
                   }`}
                 >
-                  Female (♀)
+                  Female ()
                 </button>
                 <button
                   type="button"
                   onClick={() => handleGenderSwitch("male")}
-                  className={`py-1 px-2.5 rounded-lg text-[11px] font-black transition-all cursor-pointer ${
+                  className={`py-1 px-2.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     selectedGender === "male"
                       ? "bg-steel text-white shadow-xs"
                       : "bg-surface-subtle text-text-muted hover:text-text-primary"
                   }`}
                 >
-                  Male (♂)
+                  Male ()
                 </button>
               </div>
             </div>
@@ -947,7 +947,7 @@ export function CharacterCreatorModal({
               <button
                 type="button"
                 onClick={handleRandomize}
-                title="Surprise Me!"
+                title="Randomize"
                 className="flex items-center justify-center h-8 w-8 rounded-xl bg-steel-ghost text-steel hover:bg-steel hover:text-white border border-steel-border transition shadow-xs cursor-pointer active:scale-95"
               >
                 <Shuffle className="h-3.5 w-3.5" />
@@ -988,7 +988,7 @@ export function CharacterCreatorModal({
               <div className="relative group my-2">
                 <div className="absolute -inset-2 rounded-full bg-linear-to-r from-steel/20 via-cream/20 to-sage/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity" />
 
-                <div className="relative p-2 rounded-full bg-surface-raised border border-border-emphasis/60 shadow-xl">
+                <div className="relative p-2 rounded-full bg-surface-raised border border-border-emphasis/60 shadow-md">
                   <StudentAvatar config={{ ...config, gender: selectedGender }} size={165} animate={true} />
                 </div>
 
@@ -1001,7 +1001,7 @@ export function CharacterCreatorModal({
 
               {/* User Name & Official School Record */}
               <div className="mt-2 text-center w-full">
-                <h3 className="text-base font-black text-text-primary flex items-center justify-center gap-1.5">
+                <h3 className="text-base font-bold text-text-primary flex items-center justify-center gap-1.5">
                   {studentName}
                 </h3>
                 <div className="flex items-center justify-center gap-1.5 mt-1 flex-wrap">
@@ -1040,7 +1040,7 @@ export function CharacterCreatorModal({
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-steel-ghost hover:bg-steel text-steel hover:text-white border border-steel-border text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
                 >
                   <Shuffle className="h-3.5 w-3.5" />
-                  Surprise Me!
+                  Randomize
                 </button>
                 <button
                   type="button"
@@ -1098,7 +1098,7 @@ export function CharacterCreatorModal({
             <div className="space-y-3 sm:space-y-4 flex-1">
               {/* Gender Selector: Female / Male Toggle (DESKTOP ONLY, since mobile has it in top bar) */}
               <div className="hidden lg:flex items-center justify-between p-1.5 rounded-2xl bg-surface-base border border-border-default shadow-xs">
-                <span className="text-xs font-black uppercase tracking-wider text-text-secondary pl-2 flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-secondary pl-2 flex items-center gap-1.5">
                   <SlidersHorizontal className="h-3.5 w-3.5 text-steel" />
                   Presentation:
                 </span>
@@ -1106,24 +1106,24 @@ export function CharacterCreatorModal({
                   <button
                     type="button"
                     onClick={() => handleGenderSwitch("female")}
-                    className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       selectedGender === "female"
                         ? "bg-sage text-white shadow-sm shadow-sage/30 scale-100"
                         : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
                     }`}
                   >
-                    <span>Female (♀)</span>
+                    <span>Female ()</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGenderSwitch("male")}
-                    className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       selectedGender === "male"
                         ? "bg-steel text-white shadow-sm shadow-steel/30 scale-100"
                         : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
                     }`}
                   >
-                    <span>Male (♂)</span>
+                    <span>Male ()</span>
                   </button>
                 </div>
               </div>
@@ -1183,7 +1183,7 @@ export function CharacterCreatorModal({
                             }`}
                           >
                             <OutfitPreviewSvg outfitId={item.id} gender={selectedGender} />
-                            <span className="flex-1 min-w-0 text-xs font-black text-text-primary truncate">
+                            <span className="flex-1 min-w-0 text-xs font-bold text-text-primary truncate">
                               {item.label}
                             </span>
                             {isSelected && <Check className="h-4 w-4 text-steel shrink-0" />}
@@ -1317,7 +1317,7 @@ export function CharacterCreatorModal({
                                 variant="head"
                               />
                             </div>
-                            <span className="text-xs font-black text-text-primary truncate">
+                            <span className="text-xs font-bold text-text-primary truncate">
                               {item.label}
                             </span>
                           </button>
@@ -1433,7 +1433,7 @@ export function CharacterCreatorModal({
                             }`}
                           >
                             <ExpressionPreviewSvg expressionId={item.id} />
-                            <span className="text-xs font-black text-text-primary text-center truncate w-full">
+                            <span className="text-xs font-bold text-text-primary text-center truncate w-full">
                               {item.label}
                             </span>
                           </button>
@@ -1532,7 +1532,7 @@ export function CharacterCreatorModal({
                             className="h-4 w-4 rounded-full border border-black/10 shrink-0 shadow-xs"
                             style={{ backgroundColor: b.ringColor }}
                           />
-                          <span className="flex-1 min-w-0 text-xs font-black text-text-primary truncate">
+                          <span className="flex-1 min-w-0 text-xs font-bold text-text-primary truncate">
                             {b.label}
                           </span>
                           {isSelected && <Check className="h-4 w-4 text-steel shrink-0" />}
@@ -1556,7 +1556,7 @@ export function CharacterCreatorModal({
                       maxLength={140}
                       value={config.bio || ""}
                       onChange={(e) => updateCurrentConfig({ ...config, bio: e.target.value })}
-                      placeholder={role === "TEACHER" ? "e.g. Inspiring curiosity and academic excellence 💡" : "e.g. Aiming for 100% on every quiz! 🚀"}
+                      placeholder={role === "TEACHER" ? "e.g. Inspiring curiosity and academic excellence " : "e.g. Aiming for 100% on every quiz! "}
                       className={`w-full rounded-2xl border bg-surface-base px-4 py-3 text-sm text-text-primary placeholder-text-faint focus:outline-none transition-all font-medium ${
                         !mottoCheck.isValid
                           ? "border-burgundy-border focus:border-burgundy-light ring-4 ring-burgundy-light/10"
@@ -1622,7 +1622,7 @@ export function CharacterCreatorModal({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className={`flex items-center justify-center min-h-11 sm:min-h-10 gap-2 px-4 sm:px-6 py-2.5 rounded-xl sm:rounded-2xl text-white text-xs font-black shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
+              className={`flex items-center justify-center min-h-11 sm:min-h-10 gap-2 px-4 sm:px-6 py-2.5 rounded-xl sm:rounded-2xl text-white text-xs font-bold shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
                 role === "TEACHER"
                   ? "bg-steel hover:bg-steel-light shadow-steel/25 hover:shadow-steel/35"
                   : "bg-sage hover:bg-sage-light shadow-sage/25 hover:shadow-sage/35"
@@ -1651,13 +1651,13 @@ export function CharacterCreatorModal({
         {/* Discard Confirmation Dialog Modal */}
         {showDiscardConfirm && (
           <div className="absolute inset-0 z-60 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
-            <div className="relative w-full max-w-md rounded-3xl border border-rose-500/30 bg-surface-raised p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="relative w-full max-w-md rounded-2xl border border-rose-500/30 bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
               <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500 border border-rose-500/20">
                   <AlertCircle className="h-6 w-6" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-base font-black text-text-primary">
+                  <h3 className="text-base font-bold text-text-primary">
                     Discard Unsaved Changes?
                   </h3>
                   <p className="text-xs text-text-muted mt-1.5 leading-relaxed">
@@ -1677,7 +1677,7 @@ export function CharacterCreatorModal({
                 <button
                   type="button"
                   onClick={handleDiscardAndExit}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-lg shadow-rose-600/25 transition-all cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-lg shadow-rose-600/25 transition-all cursor-pointer"
                 >
                   Discard & Exit
                 </button>

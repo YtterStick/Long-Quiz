@@ -263,7 +263,7 @@ export function SkeletonDeckGenerating() {
       </div>
 
       {/* Main Flashcard Placeholder */}
-      <div className="h-64 sm:h-72 rounded-3xl bg-surface-subtle border border-border-default p-8 flex flex-col justify-between items-center text-center">
+      <div className="h-64 sm:h-72 rounded-2xl bg-surface-subtle border border-border-default p-8 flex flex-col justify-between items-center text-center">
         <Skeleton className="h-5 w-24 rounded-full" />
         <div className="space-y-3 w-full max-w-md mx-auto">
           <Skeleton className="h-6 w-full" />
@@ -434,7 +434,7 @@ export function SkeletonDashboardPage({
       {/* Main Container */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 space-y-6 sm:space-y-8">
         {/* WelcomeHero Banner Skeleton */}
-        <div className="rounded-3xl border border-border-default bg-surface-raised p-6 sm:p-8 relative overflow-hidden">
+        <div className="rounded-2xl border border-border-default bg-surface-raised p-6 sm:p-8 relative overflow-hidden">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-3.5 flex-1 min-w-0">
               <Skeleton className="h-9 w-3/5 sm:w-2/5" />
@@ -461,7 +461,7 @@ export function SkeletonDashboardPage({
             <SkeletonStudentStats />
 
             {/* Overview Section 1: Available Exams Card */}
-            <div className="rounded-[28px] border border-border-default bg-surface-raised p-5 sm:p-7 shadow-xs space-y-4">
+            <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-7 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
                   <Skeleton className="h-5 w-48" />
@@ -473,7 +473,7 @@ export function SkeletonDashboardPage({
             </div>
 
             {/* Overview Section 2: Recent Graded Results Card */}
-            <div className="rounded-[28px] border border-border-default bg-surface-raised p-5 sm:p-7 shadow-xs space-y-4">
+            <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-7 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
                   <Skeleton className="h-5 w-44" />
@@ -513,7 +513,7 @@ export function SkeletonDashboardPage({
  */
 export function SkeletonAvatarCreator() {
   return (
-    <div className="flex flex-col w-full h-full bg-surface-raised rounded-[28px] sm:rounded-4xl border border-border-default overflow-hidden animate-in fade-in duration-200">
+    <div className="flex flex-col w-full h-full bg-surface-raised rounded-2xl sm:rounded-2xl border border-border-default overflow-hidden animate-in fade-in duration-200">
       {/* Top Header */}
       <div className="px-5 sm:px-7 py-4 border-b border-border-default/70 bg-surface-base/60 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -535,7 +535,7 @@ export function SkeletonAvatarCreator() {
         <div className="p-5 sm:p-6 flex flex-col items-center justify-between gap-6 bg-surface-base/30">
           <div className="flex flex-col items-center text-center w-full space-y-4">
             {/* Avatar Spotlight Ring */}
-            <div className="p-2 rounded-full bg-surface-raised border border-border-emphasis/60 shadow-xl">
+            <div className="p-2 rounded-full bg-surface-raised border border-border-emphasis/60 shadow-md">
               <Skeleton className="h-36 w-36 sm:h-40 sm:w-40 rounded-full" />
             </div>
 
@@ -610,7 +610,7 @@ export function SkeletonFriendsCircle() {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Header Banner Skeleton */}
-      <div className="relative overflow-hidden rounded-3xl border border-border-default bg-surface-raised p-6 md:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl border border-border-default bg-surface-raised p-6 md:p-8 shadow-xs">
         <div className="max-w-2xl space-y-3">
           <Skeleton className="h-6 w-48 rounded-full" />
           <Skeleton className="h-8 w-3/4 sm:w-1/2" />

@@ -12,13 +12,13 @@ import {
   Award,
   PenTool,
   Clock,
-  Sparkles,
   CheckCircle2,
   ChevronRight,
   Trash2,
   CheckCheck,
 } from "lucide-react";
 import { student as studentApi, StudentNotificationItem } from "@/lib/api";
+import { toast } from "@/components/ui/ToastProvider";
 import { StudentAvatar } from "@/components/avatar/StudentAvatar";
 import { parseAvatarConfig } from "@/types/avatar";
 import { SkeletonNotificationList } from "@/components/ui/Skeleton";
@@ -193,7 +193,7 @@ export function StudentNotificationBell() {
       await fetchNotifications();
       window.dispatchEvent(new Event("evalo_friends_updated"));
     } catch (err: any) {
-      alert(err?.detail || "Failed to accept friend request");
+      toast.error(err?.detail || "Failed to accept friend request");
     } finally {
       setActionLoadingId(null);
     }
@@ -211,7 +211,7 @@ export function StudentNotificationBell() {
       await fetchNotifications();
       window.dispatchEvent(new Event("evalo_friends_updated"));
     } catch (err: any) {
-      alert(err?.detail || "Failed to decline friend request");
+      toast.error(err?.detail || "Failed to decline friend request");
     } finally {
       setActionLoadingId(null);
     }
@@ -297,7 +297,7 @@ export function StudentNotificationBell() {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 rounded-2xl border border-border-emphasis bg-surface-raised p-3.5 shadow-2xl z-50">
+        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 rounded-2xl border border-border-emphasis bg-surface-raised p-3.5 shadow-lg z-50">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border-default pb-2.5 mb-2.5 px-1">
             <div className="flex items-center gap-2">
@@ -468,7 +468,7 @@ export function StudentNotificationBell() {
                           </div>
                         ) : isSharedDeck ? (
                           <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border/50">
-                            <Sparkles className="h-4 w-4" />
+                            <BookOpen className="h-4 w-4" />
                             {!isRead && (
                               <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-steel ring-2 ring-surface-base" />
                             )}
@@ -607,7 +607,7 @@ export function StudentNotificationBell() {
                               e.stopPropagation();
                               handleNavigateToExam(notif);
                             }}
-                            className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl gradient-bg-primary text-text-primary text-xs font-semibold shadow-xs hover:opacity-95 transition cursor-pointer"
+                            className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl gradient-bg-primary text-white text-xs font-semibold shadow-xs hover:opacity-95 transition cursor-pointer"
                           >
                             <PenTool className="h-3.5 w-3.5" />
                             <span>Go to Online Exam</span>
