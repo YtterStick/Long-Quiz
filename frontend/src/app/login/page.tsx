@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
 import { auth as authApi } from "@/lib/api";
@@ -130,11 +129,8 @@ export default function LoginPage() {
             )}
           </button>
 
-          <div className="mt-6 pt-4 border-t border-border-subtle flex items-center justify-between text-[11px] text-text-muted">
-            <span>Synced with Microsoft 365</span>
-            <Link href="/admin/login" className="font-medium hover:text-text-primary transition-colors">
-              Admin sign in
-            </Link>
+          <div className="mt-6 pt-4 border-t border-border-subtle text-center text-[11px] text-text-muted">
+            <span>Synced automatically with Microsoft 365</span>
           </div>
         </div>
       </main>

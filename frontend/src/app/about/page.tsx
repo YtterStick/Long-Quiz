@@ -72,9 +72,9 @@ export default function AboutPage() {
 
         <section className="rounded-xl border border-border-default bg-surface-raised p-6 space-y-4">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-text-primary">Access Portals</h2>
+            <h2 className="text-lg font-bold tracking-tight text-text-primary">Access Portal</h2>
             <p className="mt-1 text-xs text-text-muted">
-              Choose the sign-in method appropriate for your account type.
+              Sign in with your school Microsoft account to open your workspace.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -84,12 +84,6 @@ export default function AboutPage() {
             >
               <span>Faculty &amp; Student Sign In</span>
               <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-2 rounded-lg border border-border-emphasis bg-surface-base px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-subtle transition-colors"
-            >
-              <span>Administrator Portal</span>
             </Link>
           </div>
         </section>

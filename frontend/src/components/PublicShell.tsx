@@ -185,11 +185,6 @@ export function PublicFooter() {
                   Sign in with Microsoft
                 </Link>
               </li>
-              <li>
-                <Link href="/admin/login" className="hover:text-text-primary transition-colors">
-                  Admin Portal
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
