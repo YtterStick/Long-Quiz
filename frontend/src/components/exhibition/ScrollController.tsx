@@ -5,86 +5,67 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  BUILD_STAGES,
-  getActiveStageIndex,
+  VIEW_CHAPTERS,
+  getActiveChapterIndex,
   getStepTargetProgress,
-} from "./buildStages";
-import { soundEngine } from "./soundEngine";
+  type ArtifactViewId,
+} from "./exhibitionManifest";
+import { AudioEngine } from "./AudioEngine";
+import { useExhibition } from "./CanvasLayout";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export interface ScrollEngineHandle {
-  gotoStep: (index: number) => void;
-  gotoStep0: () => void;
-  gotoStep1: () => void;
-  gotoStep2: () => void;
-  gotoStep3: () => void;
-  gotoStep4: () => void;
-  gotoStep5: () => void;
-  gotoStep6: () => void;
-  gotoStep7: () => void;
-  scrollToElement: (selector: string) => void;
-}
-
-declare global {
-  interface Window {
-    __evaloScroll?: ScrollEngineHandle;
-  }
-}
-
-interface ScrollEngineProps {
+interface ScrollControllerProps {
+  view: ArtifactViewId;
   stageRef: React.RefObject<HTMLElement | null>;
   horizontalSectionRef?: React.RefObject<HTMLElement | null>;
-  horizontalTrackRef?: React.RefObject<HTMLElement | null>;
-  engineRef: React.MutableRefObject<ScrollEngineHandle | null>;
-  onProgress: (progress: number) => void;
+  horizontalTrackRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 /**
  * Single scroll owner combining Lenis smooth scrolling with GSAP ScrollTrigger (scrub: 1.2).
- * Coordinates both the vertical 3D PC assembly sequence (0..1 + discrete gotoStep0..gotoStep7
- * + URL/keyboard anchors + sound cues) and the horizontal workflow strip handoff with
- * zero double scroll-jacking.
+ * Connects the active view's vertical 3D showcase (0..1) and optional horizontal workflow strip
+ * directly to the persistent CanvasLayout / SceneDirector with zero double scroll-jacking.
  */
-export function ScrollEngine({
+export function ScrollController({
+  view,
   stageRef,
   horizontalSectionRef,
   horizontalTrackRef,
-  engineRef,
-  onProgress,
-}: ScrollEngineProps) {
+}: ScrollControllerProps) {
+  const { progressRef, setUiProgress, registerScrollActions } = useExhibition();
+
   useEffect(() => {
     const stageElement = stageRef.current;
     if (!stageElement) return;
 
+    // Reset progress to 0 smoothly on entering a new exhibition view
+    progressRef.current = 0;
+    setUiProgress(0);
+    window.scrollTo({ top: 0, behavior: "auto" });
+
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reducedMotion = reducedQuery.matches;
+    const chapters = VIEW_CHAPTERS[view];
 
     let lenis: Lenis | null = null;
     let tickFn: ((time: number) => void) | null = null;
     let activeStep = 0;
+    let lastUi = -1;
 
     if (!reducedMotion) {
-      lenis = new Lenis({
-        lerp: 0.08,
-        smoothWheel: true,
-      });
-
+      lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
       lenis.on("scroll", (e: { velocity?: number }) => {
         ScrollTrigger.update();
         if (typeof e.velocity === "number") {
-          soundEngine.setScrollVelocity(e.velocity);
+          AudioEngine.setScrollVelocity(e.velocity);
         }
       });
-
-      tickFn = (time: number) => {
-        lenis?.raf(time * 1000);
-      };
+      tickFn = (time: number) => lenis?.raf(time * 1000);
       gsap.ticker.add(tickFn);
       gsap.ticker.lagSmoothing(0);
     }
 
-    // 1. Vertical 3D PC Assembly Scrubbed Progress (0..1)
     const proxy = { p: 0 };
     const stageTween = gsap.to(proxy, {
       p: 1,
@@ -97,28 +78,29 @@ export function ScrollEngine({
       },
       onUpdate: () => {
         const val = Math.max(0, Math.min(1, proxy.p));
-        onProgress(val);
-
-        const nextStep = getActiveStageIndex(val);
+        progressRef.current = val;
+        if (Math.abs(val - lastUi) > 0.003 || val === 0 || val === 1) {
+          lastUi = val;
+          setUiProgress(val);
+        }
+        const nextStep = getActiveChapterIndex(view, val);
         if (nextStep !== activeStep) {
           activeStep = nextStep;
-          soundEngine.playStepCue(nextStep);
+          AudioEngine.playChapterSnap(nextStep);
         }
       },
     });
 
-    // 2. Single-Owner Horizontal Workflow Strip Handoff (Desktop lg+ via gsap.matchMedia)
+    // Optional Single-Owner Horizontal Workflow Strip (View 01 `/`)
     const mm = gsap.matchMedia();
     const hSection = horizontalSectionRef?.current;
     const hTrack = horizontalTrackRef?.current;
-
     if (hSection && hTrack) {
       mm.add("(min-width: 1024px)", () => {
         const getShift = () => {
           const overflow = hTrack.scrollWidth - window.innerWidth + 120;
           return overflow > 0 ? -overflow : 0;
         };
-
         const hTween = gsap.to(hTrack, {
           x: getShift,
           ease: "none",
@@ -130,7 +112,6 @@ export function ScrollEngine({
             invalidateOnRefresh: true,
           },
         });
-
         return () => {
           hTween.scrollTrigger?.kill();
           hTween.kill();
@@ -140,27 +121,27 @@ export function ScrollEngine({
     }
 
     const gotoStep = (index: number, updateHash = true) => {
-      const clamped = Math.max(0, Math.min(BUILD_STAGES.length - 1, index));
-      const stage = BUILD_STAGES[clamped];
-      const targetProgress = getStepTargetProgress(clamped);
+      const clamped = Math.max(0, Math.min(chapters.length - 1, index));
+      const chapter = chapters[clamped];
+      const targetProgress = getStepTargetProgress(view, clamped);
       const scrollable = Math.max(1, stageElement.offsetHeight - window.innerHeight);
       const targetY = stageElement.offsetTop + scrollable * targetProgress;
 
-      soundEngine.playStepCue(clamped);
-
+      AudioEngine.playChapterSnap(clamped);
       if (updateHash && typeof window !== "undefined") {
         try {
-          window.history.replaceState(null, "", `#${stage.anchor}`);
+          window.history.replaceState(null, "", `#${chapter.anchor}`);
         } catch {
           // Ignore restricted history APIs
         }
       }
 
       if (lenis && !reducedMotion) {
-        lenis.scrollTo(targetY, { duration: 1.05, force: true, lock: false });
+        lenis.scrollTo(targetY, { duration: 1.0, force: true, lock: false });
       } else {
         window.scrollTo({ top: targetY, behavior: "auto" });
-        onProgress(targetProgress);
+        progressRef.current = targetProgress;
+        setUiProgress(targetProgress);
       }
     };
 
@@ -168,18 +149,21 @@ export function ScrollEngine({
       const el = document.querySelector(selector) as HTMLElement | null;
       if (!el) return;
       if (lenis && !reducedMotion) {
-        lenis.scrollTo(el, { duration: 1.05, force: true, lock: false });
+        lenis.scrollTo(el, { duration: 1.0, force: true, lock: false });
       } else {
         el.scrollIntoView({ behavior: "auto", block: "start" });
       }
     };
+
+    registerScrollActions({ gotoStep, scrollToElement });
 
     const syncFromHash = () => {
       const raw = window.location.hash.replace(/^#/, "").toLowerCase();
       if (!raw) return;
       const match = raw.match(/^step-?0?([1-8])$/);
       if (match) {
-        gotoStep(parseInt(match[1], 10) - 1, false);
+        const idx = parseInt(match[1], 10) - 1;
+        if (idx < chapters.length) gotoStep(idx, false);
       }
     };
 
@@ -189,8 +173,11 @@ export function ScrollEngine({
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (/^[1-8]$/.test(e.key)) {
-        e.preventDefault();
-        gotoStep(parseInt(e.key, 10) - 1);
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < chapters.length) {
+          e.preventDefault();
+          gotoStep(idx);
+        }
         return;
       }
 
@@ -198,7 +185,7 @@ export function ScrollEngine({
         stageElement.offsetTop + stageElement.offsetHeight - window.innerHeight * 0.5;
       if (window.scrollY > stageBottom) return;
 
-      if (e.key === "PageDown" && activeStep < BUILD_STAGES.length - 1) {
+      if (e.key === "PageDown" && activeStep < chapters.length - 1) {
         e.preventDefault();
         gotoStep(activeStep + 1);
       } else if (e.key === "PageUp" && activeStep > 0) {
@@ -216,42 +203,22 @@ export function ScrollEngine({
     reducedQuery.addEventListener("change", onReducedChange);
 
     ScrollTrigger.refresh();
-    const hashTimer = window.setTimeout(syncFromHash, 60);
-
-    const handle: ScrollEngineHandle = {
-      gotoStep: (i) => gotoStep(i, true),
-      gotoStep0: () => gotoStep(0, true),
-      gotoStep1: () => gotoStep(1, true),
-      gotoStep2: () => gotoStep(2, true),
-      gotoStep3: () => gotoStep(3, true),
-      gotoStep4: () => gotoStep(4, true),
-      gotoStep5: () => gotoStep(5, true),
-      gotoStep6: () => gotoStep(6, true),
-      gotoStep7: () => gotoStep(7, true),
-      scrollToElement,
-    };
-
-    engineRef.current = handle;
-    window.__evaloScroll = handle;
+    const hashTimer = window.setTimeout(syncFromHash, 80);
 
     return () => {
       window.clearTimeout(hashTimer);
       window.removeEventListener("hashchange", syncFromHash);
       window.removeEventListener("keydown", onKeyDown);
       reducedQuery.removeEventListener("change", onReducedChange);
+      registerScrollActions(null);
 
       stageTween.scrollTrigger?.kill();
       stageTween.kill();
       mm.revert();
       if (tickFn) gsap.ticker.remove(tickFn);
       lenis?.destroy();
-
-      engineRef.current = null;
-      if (window.__evaloScroll === handle) {
-        delete window.__evaloScroll;
-      }
     };
-  }, [stageRef, horizontalSectionRef, horizontalTrackRef, engineRef, onProgress]);
+  }, [view, stageRef, horizontalSectionRef, horizontalTrackRef, progressRef, setUiProgress, registerScrollActions]);
 
   return null;
 }

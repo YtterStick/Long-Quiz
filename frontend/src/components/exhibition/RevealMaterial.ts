@@ -11,7 +11,7 @@ export interface RevealUniforms {
 export interface RevealMaterialOptions extends THREE.MeshStandardMaterialParameters {
   /** World-space Y bounds [minY, maxY] across which the stealth-to-PBR scanline sweeps */
   yBounds?: [number, number];
-  /** Stealth draft color at uReveal = 0 (deep graphite-obsidian — zero white blowout) */
+  /** Draft silhouette color at uReveal = 0 (graphite-slate — zero white blowout) */
   draftColor?: number;
   /** Scanline highlight accent color (Evalo Cobalt #3B82F6) */
   scanColor?: number;
@@ -25,10 +25,6 @@ export interface RevealMaterialHandle {
 /**
  * Patches Three.js MeshStandardMaterial via onBeforeCompile for a scroll-driven
  * stealth-graphite-to-PBR reveal (uReveal: 0 -> 1) with a restrained Cobalt laser line.
- *
- * - uReveal = 0: Deep stealth graphite silhouette with subtle 3D form shading (no glare).
- * - 0 < uReveal < 1: Thin Cobalt scanline sweeps upward, locking full PBR + emissive detail.
- * - uReveal = 1: Full dark anodized aluminum / matte slate / copper / subtle emissive PBR.
  */
 export function createRevealMaterial(options: RevealMaterialOptions): RevealMaterialHandle {
   const {
@@ -93,14 +89,11 @@ gl_FragColor.rgb = mix(rDraftRgb, gl_FragColor.rgb, rRevealed) + uScanColor * (r
       );
   };
 
-  material.customProgramCacheKey = () => "evalo-stealth-reveal-v2";
+  material.customProgramCacheKey = () => "evalo-exhibition-reveal-v1";
 
   return { material, uniforms };
 }
 
-/**
- * Convenience helper to update uReveal across a group of RevealMaterialHandles.
- */
 export function setRevealGroup(handles: RevealMaterialHandle[], value: number) {
   const clamped = Math.max(0, Math.min(1, value));
   for (let i = 0; i < handles.length; i++) {

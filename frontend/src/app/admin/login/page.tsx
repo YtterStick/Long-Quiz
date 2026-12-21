@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { AlertCircle, ArrowLeft, Loader2, Shield } from "lucide-react";
-import { VensaComputerScene } from "@/components/home/VensaComputerScene";
-import { VensaCornerHud } from "@/components/home/VensaCornerHud";
 
 export default function AdminLoginPage() {
   const { user, loading, login } = useAuth();
@@ -42,44 +40,33 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0D0C0E] text-[#F2F2F2] vensa-iso-grid overflow-x-clip flex items-center justify-center px-6 py-24 selection:bg-[#E52521] selection:text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 48%, rgba(229, 37, 33, 0.2) 0%, rgba(26, 11, 11, 0.4) 36%, rgba(13, 12, 14, 0) 70%)",
-        }}
-      />
-      <VensaComputerScene />
-      <VensaCornerHud />
-
-      <main className="relative z-10 w-full max-w-sm bg-[#1A0B0B]/92 backdrop-blur-md border border-white/15 border-t-2 border-t-[#E52521] p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center px-6 py-24">
+      <main className="w-full max-w-sm bg-[#161B24]/92 backdrop-blur-md border border-[#1E293B] border-t-2 border-t-[#3B82F6] p-8 space-y-6">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-[#E52521]">
+          <div className="flex items-center gap-2 text-[#3B82F6]">
             <Shield className="h-4 w-4" />
-            <span className="font-condensed text-[11px] font-bold uppercase tracking-[0.26em]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
               Restricted Access
             </span>
           </div>
-          <h1 className="font-sans text-2xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#F1F5F9]">
             Administrator Sign In
           </h1>
-          <p className="font-condensed text-xs text-[#A8A8A8]">
+          <p className="font-sans text-xs text-[#94A3B8]">
             For institutional system administrators only.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="flex items-start gap-2 border border-[#E52521] bg-[#E52521]/10 p-3 text-xs text-[#ffb3b1]">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#E52521]" />
+            <div className="flex items-start gap-2 border border-[#F87171] bg-[#F87171]/10 p-3 text-xs text-[#FCA5A5]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#F87171]" />
               <span>{error}</span>
             </div>
           )}
 
           <div>
-            <label className="block font-condensed text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 mb-1.5">
+            <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8] mb-1.5">
               Username
             </label>
             <input
@@ -89,12 +76,12 @@ export default function AdminLoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="admin"
-              className="w-full rounded-none border border-white/20 bg-[#0D0C0E]/80 px-3.5 py-2.5 text-sm text-[#F2F2F2] placeholder:text-white/30 focus:border-[#E52521] focus:outline-none"
+              className="w-full border border-[#1E293B] bg-[#0C111A]/85 px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#64748B] focus:border-[#3B82F6] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-condensed text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 mb-1.5">
+            <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8] mb-1.5">
               Password
             </label>
             <input
@@ -104,14 +91,14 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
-              className="w-full rounded-none border border-white/20 bg-[#0D0C0E]/80 px-3.5 py-2.5 text-sm text-[#F2F2F2] placeholder:text-white/30 focus:border-[#E52521] focus:outline-none"
+              className="w-full border border-[#1E293B] bg-[#0C111A]/85 px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#64748B] focus:border-[#3B82F6] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 bg-[#E52521] hover:bg-[#c91e1a] py-3 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors disabled:opacity-50 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 bg-[#3B82F6] hover:bg-[#2563EB] py-3 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors disabled:opacity-50 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -124,10 +111,10 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="border-t border-white/12 pt-4">
+        <div className="border-t border-[#1E293B] pt-4">
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 font-condensed text-[11px] uppercase tracking-[0.18em] text-white/60 hover:text-[#F2F2F2] transition-colors"
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#94A3B8] hover:text-[#F1F5F9] transition-colors"
           >
             <ArrowLeft className="h-3 w-3" />
             Back to Microsoft Sign In

@@ -1,15 +1,11 @@
 import * as THREE from "three";
-import type { QualityTier } from "./buildStages";
+import type { QualityTier } from "./exhibitionManifest";
 
 export interface SceneLightingController {
   update: (progress: number) => void;
   dispose: () => void;
 }
 
-/**
- * Generates a restrained dark-studio HDRI environment map using PMREMGenerator
- * so dark anodized aluminum stays rich gunmetal with crisp beveled rim highlights.
- */
 function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
@@ -43,10 +39,10 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   };
 
   // Balanced cool-neutral studio lightformers so chassis edges separate cleanly without voids
-  addLightformer(13, 5, 0xe2e8f0, 1.35, [0, 8, 1.5], [0, 0, 0]); // Overhead softbox
-  addLightformer(11, 6, 0xf1f5f9, 1.65, [-5.5, 3.5, -7], [0, 0, 0]); // Cool-white rear rim
-  addLightformer(8, 5, 0xcbd5e1, 0.95, [8, 2.2, 3.5], [0, 0, 0]); // Side glass fill
-  addLightformer(6, 3, 0x3b82f6, 0.5, [-3, -3.4, 4], [0, 0, 0]); // Restrained cobalt bounce
+  addLightformer(13, 5, 0xe2e8f0, 1.35, [0, 8, 1.5], [0, 0, 0]);
+  addLightformer(11, 6, 0xf1f5f9, 1.65, [-5.5, 3.5, -7], [0, 0, 0]);
+  addLightformer(8, 5, 0xcbd5e1, 0.95, [8, 2.2, 3.5], [0, 0, 0]);
+  addLightformer(6, 3, 0x3b82f6, 0.5, [-3, -3.4, 4], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -57,9 +53,6 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   return rt;
 }
 
-/**
- * Generates a soft radial contact shadow texture to ground the workstation on the slate grid.
- */
 function createContactShadowTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const size = 256;
@@ -105,7 +98,6 @@ export function createSceneLighting(
     scene.add(hemi);
   }
 
-  // Sculpted cool-neutral studio lighting eliminating crushed black voids
   const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.24 : 0.36);
   scene.add(ambient);
 
@@ -117,19 +109,17 @@ export function createSceneLighting(
   backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
-  // Subtle internal Cobalt accent light
   const cobaltAccent = new THREE.PointLight(0x3b82f6, 2.8, 12, 1.8);
   cobaltAccent.position.set(-1.4, 0.6, 2.4);
   scene.add(cobaltAccent);
 
-  // Grounded slate blueprint floor grid + contact shadow
   const gridDivisions = quality === "high" ? 36 : 20;
   const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x243247, 0x141d2b);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 
   const shadowTex = createContactShadowTexture();
-  const shadowGeo = new THREE.PlaneGeometry(5.8, 6.4);
+  const shadowGeo = new THREE.PlaneGeometry(6.4, 6.4);
   shadowGeo.rotateX(-Math.PI / 2);
   const shadowMat = new THREE.MeshBasicMaterial({
     map: shadowTex,

@@ -11,6 +11,7 @@ import { AuthProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { GlobalLoadingBar } from "@/components/ui/GlobalLoadingBar";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { CanvasLayout } from "@/components/exhibition/CanvasLayout";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -76,7 +77,9 @@ export default function RootLayout({
         <ThemeProvider>
           <ToastProvider>
             <GlobalLoadingBar />
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <CanvasLayout>{children}</CanvasLayout>
+            </AuthProvider>
           </ToastProvider>
         </ThemeProvider>
       </body>

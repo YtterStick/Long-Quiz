@@ -8,8 +8,6 @@ import { auth as authApi } from "@/lib/api";
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { SkeletonDashboardPage } from "@/components/ui/Skeleton";
 import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
-import { VensaComputerScene } from "@/components/home/VensaComputerScene";
-import { VensaCornerHud } from "@/components/home/VensaCornerHud";
 
 export default function LoginPage() {
   const { user, loading } = useAuth();
@@ -88,32 +86,21 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0E1117] text-[#F3F4F6] overflow-x-clip flex items-center justify-center px-6 py-24 selection:bg-[#2563EB] selection:text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 48%, rgba(59, 130, 246, 0.16) 0%, rgba(14, 17, 23, 0) 66%)",
-        }}
-      />
-      <VensaComputerScene />
-      <VensaCornerHud />
-
-      <main className="relative z-10 w-full max-w-md bg-[#161B24]/92 backdrop-blur-md border border-[#263040] border-t-2 border-t-[#3B82F6] p-8 sm:p-10 space-y-6">
+    <div className="min-h-screen flex items-center justify-center px-6 py-24">
+      <main className="w-full max-w-md bg-[#161B24]/92 backdrop-blur-md border border-[#1E293B] border-t-2 border-t-[#3B82F6] p-8 sm:p-10 space-y-6">
         <div className="space-y-2.5">
-          <div className="flex items-center gap-2 text-[#60A5FA]">
+          <div className="flex items-center gap-2 text-[#3B82F6]">
             <ShieldCheck className="h-4 w-4" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
               Microsoft 365 SSO
             </span>
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#F3F4F6]">
+          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#F1F5F9]">
             Sign In to Evalo
           </h1>
           <p className="font-sans text-sm leading-relaxed text-[#CBD5E1]">
             Use your institutional{" "}
-            <span className="font-mono text-xs text-[#F3F4F6]">@fairview.sti.edu.ph</span>{" "}
+            <span className="font-mono text-xs text-[#F1F5F9]">@fairview.sti.edu.ph</span>{" "}
             Microsoft account. Faculty and students are routed automatically.
           </p>
         </div>
@@ -129,7 +116,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleMicrosoftSignIn}
           disabled={submitting}
-          className="group flex w-full items-center justify-center gap-3 bg-[#2563EB] hover:bg-[#1D4ED8] py-3.5 px-5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors disabled:opacity-50 cursor-pointer"
+          className="group flex w-full items-center justify-center gap-3 bg-[#3B82F6] hover:bg-[#2563EB] py-3.5 px-5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors disabled:opacity-50 cursor-pointer"
         >
           {submitting ? (
             <>
@@ -145,11 +132,8 @@ export default function LoginPage() {
           )}
         </button>
 
-        <div className="border-t border-[#263040] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 hover:text-[#F3F4F6] transition-colors"
-          >
+        <div className="border-t border-[#1E293B] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-[#F1F5F9] transition-colors">
             <ArrowLeft className="h-3 w-3" />
             Home
           </Link>
