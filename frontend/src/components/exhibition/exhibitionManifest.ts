@@ -157,13 +157,13 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "MICROSOFT 365 SSO · @FAIRVIEW.STI.EDU.PH",
       accentHex: HARDWARE_ACCENTS.cobalt.hex,
       accentColor: HARDWARE_ACCENTS.cobalt.num,
-      activeZone: "chassis",
+      activeZone: "none",
       statusMetric: "SYSTEM // READY",
       chips: ["Microsoft 365 SSO", "Paper & Online Parity"],
       scrollRange: [0.0, 0.0833],
       align: "center",
-      cameraPos: [4.65, 0.85, 5.45],
-      lookAt: [0.0, -0.18, 0.0],
+      cameraPos: [6.65, 1.38, 8.05],
+      lookAt: [0.0, 0.06, 0.0],
       focusCenter: [0.0, 0.0, 0.0],
       focusSize: [2.04, 3.88, 3.64],
       beamLandingY: -1.85,
@@ -194,8 +194,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Auto Role Detection", "Single-Tab Lock"],
       scrollRange: [0.0833, 0.1667],
       align: "left",
-      cameraPos: [4.35, 0.65, 4.45],
-      lookAt: [-0.52, -0.52, 0.15],
+      cameraPos: [4.65, 0.35, 5.05],
+      lookAt: [-0.35, -1.18, 0.15],
       focusCenter: [0.0, -1.38, 0.0],
       focusSize: [1.86, 0.84, 3.32],
       beamLandingY: -0.96,
@@ -226,8 +226,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Server-Side Scoring", "Shuffled Questions"],
       scrollRange: [0.1667, 0.25],
       align: "right",
-      cameraPos: [4.05, 1.42, 3.65],
-      lookAt: [0.35, 0.22, -0.08],
+      cameraPos: [4.35, 1.15, 3.95],
+      lookAt: [0.25, 0.18, -0.12],
       focusCenter: [-0.72, 0.2, -0.18],
       focusSize: [0.34, 2.72, 2.42],
       beamLandingY: 1.56,
@@ -258,8 +258,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["No DOM Score Edits", "Supervised Retakes"],
       scrollRange: [0.25, 0.3333],
       align: "left",
-      cameraPos: [3.35, 0.98, 2.85],
-      lookAt: [-0.68, 0.48, -0.08],
+      cameraPos: [3.55, 0.92, 3.25],
+      lookAt: [-0.55, 0.48, -0.15],
       focusCenter: [-0.52, 0.52, -0.18],
       focusSize: [0.72, 0.92, 0.92],
       beamLandingY: 1.0,
@@ -285,16 +285,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "< 2S PER SHEET · CAMERA OR UPLOAD",
       accentHex: HARDWARE_ACCENTS.amber.hex,
       accentColor: HARDWARE_ACCENTS.amber.num,
-      activeZone: "ram",
+      activeZone: "scanner",
       statusMetric: "SCAN // < 2.0S",
       chips: ["Auto Perspective Align", "Student ID Matching"],
       scrollRange: [0.3333, 0.4167],
       align: "right",
-      cameraPos: [3.45, 0.85, 3.05],
-      lookAt: [0.35, 0.48, 0.42],
-      focusCenter: [-0.52, 0.52, 0.56],
-      focusSize: [0.56, 1.24, 0.72],
-      beamLandingY: 1.14,
+      cameraPos: [-0.55, 0.48, 3.75],
+      lookAt: [-2.12, -1.58, 0.26],
+      focusCenter: [-2.55, -1.55, 0.25],
+      focusSize: [1.86, 0.54, 2.36],
+      beamLandingY: -1.28,
       revealThreshold: 0.38,
       inspectHeading: "Precision Optical Mark Recognition",
       inspectBody:
@@ -317,16 +317,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "AMBER FLAG REVIEW · INSTANT RE-SCORE",
       accentHex: HARDWARE_ACCENTS.amber.hex,
       accentColor: HARDWARE_ACCENTS.amber.num,
-      activeZone: "ram",
+      activeZone: "scanner-override",
       statusMetric: "VERIFY // READY",
       chips: ["Side-by-Side Check", "Instant Re-Scoring"],
       scrollRange: [0.4167, 0.5],
-      align: "left",
-      cameraPos: [3.55, 0.42, 3.2],
-      lookAt: [-0.62, 0.12, 0.25],
-      focusCenter: [-0.62, 0.06, 0.16],
-      focusSize: [0.36, 0.95, 1.0],
-      beamLandingY: 0.54,
+      align: "right",
+      cameraPos: [-1.05, 0.14, 3.05],
+      lookAt: [-2.22, -1.62, 0.3],
+      focusCenter: [-2.55, -1.58, 0.25],
+      focusSize: [1.56, 0.44, 1.72],
+      beamLandingY: -1.32,
       revealThreshold: 0.38,
       inspectHeading: "Human-In-The-Loop Accuracy",
       inspectBody:
@@ -349,16 +349,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "LOBBY LOCK · LIVE ATTENDANCE SPLIT",
       accentHex: HARDWARE_ACCENTS.coral.hex,
       accentColor: HARDWARE_ACCENTS.coral.num,
-      activeZone: "gpu",
+      activeZone: "gpu-lobby",
       statusMetric: "LOBBY // LIVE",
       chips: ["Latecomer Lock", "Real-Time Roster"],
       scrollRange: [0.5, 0.5833],
-      align: "right",
-      cameraPos: [3.85, -0.05, 3.45],
-      lookAt: [0.42, -0.22, 0.05],
-      focusCenter: [-0.12, -0.26, -0.02],
-      focusSize: [1.14, 0.48, 2.46],
-      beamLandingY: -0.02,
+      align: "left",
+      cameraPos: [3.95, -0.12, 4.25],
+      lookAt: [1.38, -0.58, -0.15],
+      focusCenter: [2.55, -0.58, -0.22],
+      focusSize: [2.42, 1.48, 0.42],
+      beamLandingY: 0.16,
       revealThreshold: 0.38,
       inspectHeading: "Real-Time Proctored Exam Lobbies",
       inspectBody:
@@ -381,16 +381,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "ALT-TAB STRIKES · FULLSCREEN EXIT LOG",
       accentHex: HARDWARE_ACCENTS.coral.hex,
       accentColor: HARDWARE_ACCENTS.coral.num,
-      activeZone: "gpu",
+      activeZone: "monitor-guard",
       statusMetric: "PROCTOR // ARMED",
       chips: ["Alt-Tab Detection", "Filter Violations"],
       scrollRange: [0.5833, 0.6667],
       align: "left",
-      cameraPos: [3.65, -0.25, 3.25],
-      lookAt: [-0.55, -0.24, 0.08],
-      focusCenter: [-0.12, -0.26, -0.02],
-      focusSize: [1.18, 0.56, 2.52],
-      beamLandingY: 0.02,
+      cameraPos: [2.05, -0.46, 2.96],
+      lookAt: [2.34, -0.66, -0.22],
+      focusCenter: [2.55, -0.58, -0.22],
+      focusSize: [2.38, 1.44, 0.28],
+      beamLandingY: 0.14,
       revealThreshold: 0.38,
       inspectHeading: "Live Integrity Monitoring",
       inspectBody:
@@ -418,8 +418,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Transparent Feedback", "Paperless-Ready"],
       scrollRange: [0.6667, 0.75],
       align: "right",
-      cameraPos: [4.15, 1.55, 3.95],
-      lookAt: [0.38, 0.9, 0.05],
+      cameraPos: [4.95, 1.85, 4.95],
+      lookAt: [0.32, 0.92, 0.05],
       focusCenter: [0.0, 1.56, 0.05],
       focusSize: [1.22, 0.42, 2.42],
       beamLandingY: 1.78,
@@ -445,13 +445,13 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "ANSWERED + BLANK KEYS · PRIVATE VIEW",
       accentHex: HARDWARE_ACCENTS.emerald.hex,
       accentColor: HARDWARE_ACCENTS.emerald.num,
-      activeZone: "fans",
+      activeZone: "fans-keys",
       statusMetric: "REVIEW // OPEN",
       chips: ["Blank Items Included", "Private Breakdown"],
       scrollRange: [0.75, 0.8333],
       align: "left",
-      cameraPos: [3.95, 0.72, 4.45],
-      lookAt: [-0.52, 0.14, 0.72],
+      cameraPos: [4.05, 0.42, 5.05],
+      lookAt: [0.68, -0.16, 0.45],
       focusCenter: [0.0, 0.14, 1.54],
       focusSize: [1.05, 2.75, 0.36],
       beamLandingY: 1.52,
@@ -477,16 +477,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "PDF -> CARDS · MULTI-SELECT SHARE",
       accentHex: HARDWARE_ACCENTS.amber.hex,
       accentColor: HARDWARE_ACCENTS.amber.num,
-      activeZone: "all",
+      activeZone: "ram",
       statusMetric: "STUDIO // ACTIVE",
       chips: ["PDF-to-Reviewer", "Multi-Friend Send"],
       scrollRange: [0.8333, 0.9167],
       align: "right",
-      cameraPos: [4.25, 0.92, 4.75],
-      lookAt: [0.48, 0.1, 0.45],
-      focusCenter: [0.0, 0.08, 0.0],
-      focusSize: [2.04, 3.88, 3.64],
-      beamLandingY: 2.02,
+      cameraPos: [3.68, 0.88, 3.38],
+      lookAt: [0.18, 0.52, 0.48],
+      focusCenter: [-0.52, 0.54, 0.58],
+      focusSize: [0.58, 1.24, 0.72],
+      beamLandingY: 1.16,
       revealThreshold: 0.36,
       inspectHeading: "Interactive Reviewer Studio",
       inspectBody:
@@ -509,16 +509,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "A–Z SORTED .XLSX · BUILT BY STI FACULTY",
       accentHex: HARDWARE_ACCENTS.emerald.hex,
       accentColor: HARDWARE_ACCENTS.emerald.num,
-      activeZone: "all",
+      activeZone: "monitor-sort",
       statusMetric: "EXPORT // READY",
       chips: ["A–Z Surname Order", "One-Click .xlsx"],
       scrollRange: [0.9167, 1.0],
       align: "left",
-      cameraPos: [5.15, 1.05, 5.25],
-      lookAt: [-0.55, 0.0, 0.0],
-      focusCenter: [0.0, 0.02, 0.0],
-      focusSize: [2.04, 3.88, 3.64],
-      beamLandingY: 1.96,
+      cameraPos: [2.14, -0.44, 3.16],
+      lookAt: [2.32, -0.66, -0.22],
+      focusCenter: [2.55, -0.58, -0.22],
+      focusSize: [2.38, 1.44, 0.28],
+      beamLandingY: 0.14,
       revealThreshold: 0.3,
       inspectHeading: "Clean Institutional Excel Workbooks",
       inspectBody:
@@ -549,8 +549,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Auto Deskew Anchors", "Webcam or Photo"],
       scrollRange: [0.0, 0.25],
       align: "left",
-      cameraPos: [4.2, 2.35, 4.9],
-      lookAt: [-0.35, -0.15, 0.15],
+      cameraPos: [4.95, 2.65, 5.75],
+      lookAt: [-0.35, -0.2, 0.15],
       focusCenter: [-1.05, -0.35, 0.35],
       focusSize: [2.5, 0.72, 3.2],
       beamLandingY: 0.02,
@@ -581,8 +581,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Adaptive Threshold", "1-Click Override"],
       scrollRange: [0.25, 0.5],
       align: "right",
-      cameraPos: [2.95, 2.55, 4.1],
-      lookAt: [-0.55, -0.32, 0.25],
+      cameraPos: [2.85, 2.35, 4.15],
+      lookAt: [-0.75, -0.42, 0.28],
       focusCenter: [-1.05, -0.22, 0.35],
       focusSize: [2.1, 0.52, 2.65],
       beamLandingY: 0.06,
@@ -613,8 +613,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Live Attendance Bar", "Latecomer Lock"],
       scrollRange: [0.5, 0.75],
       align: "left",
-      cameraPos: [3.95, 1.45, 4.35],
-      lookAt: [0.65, 0.52, -0.55],
+      cameraPos: [2.65, 0.78, 2.85],
+      lookAt: [1.12, 0.54, -0.68],
       focusCenter: [1.35, 0.62, -0.75],
       focusSize: [2.45, 1.52, 0.52],
       beamLandingY: 1.38,
@@ -640,16 +640,16 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "ALT-TAB STRIKES · EXIT LOG · READ-ONLY SCORES",
       accentHex: HARDWARE_ACCENTS.coral.hex,
       accentColor: HARDWARE_ACCENTS.coral.num,
-      activeZone: "all",
+      activeZone: "monitor-guard",
       statusMetric: "GUARD // ARMED",
       chips: ["Alt-Tab Alert Tile", "Backend Verified"],
       scrollRange: [0.75, 1.0],
-      align: "right",
-      cameraPos: [4.85, 1.95, 5.25],
-      lookAt: [-0.05, 0.05, 0.0],
-      focusCenter: [0.1, 0.12, -0.1],
-      focusSize: [4.6, 2.35, 3.4],
-      beamLandingY: 1.32,
+      align: "left",
+      cameraPos: [0.68, 0.68, 1.88],
+      lookAt: [1.18, 0.56, -0.72],
+      focusCenter: [1.35, 0.66, -0.75],
+      focusSize: [2.45, 1.52, 0.42],
+      beamLandingY: 1.42,
       revealThreshold: 0.34,
       inspectHeading: "Verified Classroom Integrity",
       inspectBody:
@@ -675,12 +675,12 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       specLine: "6 STUDENT NODES · 2 FACULTY CONSOLES · 1 SSO CORE",
       accentHex: HARDWARE_ACCENTS.cobalt.hex,
       accentColor: HARDWARE_ACCENTS.cobalt.num,
-      activeZone: "all",
+      activeZone: "none",
       statusMetric: "MESH // ONLINE",
       chips: ["Verified Campus Graph", "Section Scoped"],
       scrollRange: [0.0, 0.25],
       align: "left",
-      cameraPos: [5.05, 3.05, 5.25],
+      cameraPos: [6.15, 3.65, 6.35],
       lookAt: [-0.25, 0.05, 0.0],
       focusCenter: [0.0, 0.25, 0.0],
       focusSize: [4.0, 1.4, 4.0],
@@ -811,7 +811,7 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Transparency First", "Zero Real Data Leaks"],
       scrollRange: [0.0, 0.25],
       align: "left",
-      cameraPos: [4.35, 2.8, 4.75],
+      cameraPos: [5.35, 3.35, 5.75],
       lookAt: [-0.35, -0.05, 0.0],
       focusCenter: [0.0, 0.05, 0.0],
       focusSize: [3.8, 0.9, 2.8],
@@ -974,7 +974,56 @@ export function getStepTargetProgress(viewId: ArtifactViewId, stepIndex: number)
   if (idx === 0) return 0;
   const ch = chapters[idx];
   const [start, end] = ch.scrollRange;
-  return start + (end - start) * Math.max(0.5, ch.revealThreshold + 0.1);
+  return start + (end - start) * 0.52;
+}
+
+/**
+ * Computes a smooth monochrome-to-focus highlight envelope (0 -> 1 -> 0) for any
+ * subsystem whose activeZone appears in targetZones. Contiguous matching chapters
+ * merge into one unbroken plateau so lights stay solid across back-to-back chapters.
+ */
+export function computeZoneHighlight(
+  viewId: ArtifactViewId,
+  progress: number,
+  targetZones: readonly string[]
+): number {
+  const chapters = VIEW_CHAPTERS[viewId];
+  const p = clamp(progress, 0, 1);
+
+  const intervals: Array<[number, number]> = [];
+  for (let i = 0; i < chapters.length; i++) {
+    const ch = chapters[i];
+    if (targetZones.includes(ch.activeZone)) {
+      const [s, e] = ch.scrollRange;
+      const last = intervals[intervals.length - 1];
+      if (last && Math.abs(last[1] - s) < 0.002) {
+        last[1] = e;
+      } else {
+        intervals.push([s, e]);
+      }
+    }
+  }
+
+  let best = 0;
+  for (let i = 0; i < intervals.length; i++) {
+    const [s, e] = intervals[i];
+    if (p < s - 0.001 || p > e + 0.001) continue;
+    const span = Math.max(0.001, e - s);
+    const fadeIn = s <= 0.001 ? 1 : smoothstep(s, s + span * 0.2, p);
+    const fadeOut = e >= 0.999 ? 1 : 1 - smoothstep(e - span * 0.16, e, p);
+    best = Math.max(best, fadeIn * fadeOut);
+  }
+  return clamp(best, 0, 1);
+}
+
+/**
+ * Maps scroll progress across a chapter's settled zoom-in plateau [0 -> 1]
+ * so story animations (ALT+TAB lock, OMR optical sweep, A-Z row sort) play cleanly.
+ */
+export function computeChapterStoryProgress(progress: number, chapter: ViewChapter): number {
+  const [start, end] = chapter.scrollRange;
+  const span = Math.max(0.001, end - start);
+  return clamp((progress - (start + span * 0.14)) / Math.max(0.001, span * 0.74), 0, 1);
 }
 
 export function computeChapterLocalReveal(progress: number, chapter: ViewChapter): number {

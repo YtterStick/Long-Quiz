@@ -7,7 +7,7 @@ export interface SceneLightingController {
     focusCenter: [number, number, number],
     accentColorHex: number,
     reducedMotion: boolean,
-    isOverview?: boolean
+    hasActiveFocus?: boolean
   ) => void;
   dispose: () => void;
 }
@@ -121,8 +121,8 @@ export function createSceneLighting(
   backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
-  // Subtle color-tracking point light — kept very low on overview, ramped gently on focused chapters
-  const focusLight = new THREE.PointLight(0x3b82f6, 0.85, 5.2, 1.8);
+  // Subtle color-tracking point light — 0 intensity on monochrome overview, gentle 1.55 on focused parts
+  const focusLight = new THREE.PointLight(0x3b82f6, 0, 5.2, 1.8);
   focusLight.position.set(0.6, 0.6, 1.2);
   scene.add(focusLight);
 
@@ -148,13 +148,13 @@ export function createSceneLighting(
   scene.add(contactShadow);
 
   return {
-    update: (_progress, focusCenter, accentColorHex, reducedMotion, isOverview = false) => {
+    update: (_progress, focusCenter, accentColorHex, reducedMotion, hasActiveFocus = true) => {
       targetFocusPos.set(focusCenter[0] + 0.55, focusCenter[1] + 0.35, focusCenter[2] + 0.72);
       targetAccentColor.setHex(accentColorHex);
       const t = reducedMotion ? 1 : 0.1;
       focusLight.position.lerp(targetFocusPos, t);
       focusLight.color.lerp(targetAccentColor, t);
-      const targetIntensity = isOverview ? 0.8 : 2.6;
+      const targetIntensity = hasActiveFocus ? 1.55 : 0;
       focusLight.intensity += (targetIntensity - focusLight.intensity) * t;
     },
     dispose: () => {

@@ -1,8 +1,15 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { HARDWARE_ACCENTS, type QualityTier } from "../exhibitionManifest";
+import {
+  HARDWARE_ACCENTS,
+  computeChapterStoryProgress,
+  computeZoneHighlight,
+  type QualityTier,
+} from "../exhibitionManifest";
 import { createRevealMaterial, setRevealGroup, type RevealMaterialHandle } from "../RevealMaterial";
 import type { ExhibitionArtifact } from "./artifactTypes";
+import { createMonitorCanvas, type MonitorScreenMode } from "./createMonitorCanvas";
+import { createOmrScannerUnit } from "./createOmrScannerUnit";
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -11,13 +18,11 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 };
 
 /**
- * View 01 Artifact — Panoramic Core Workstation / Server Node
- * Features lifted gunmetal/titanium/copper PBR materials AND multi-zone semantic LED lighting:
- *   - PSU & Top I/O Ring:       Cobalt  (#3B82F6)
- *   - Motherboard & CPU AIO:    Emerald (#10B981)
- *   - 4x DDR5 RAM & Dual M.2:   Amber   (#F59E0B)
- *   - Flagship Triple-Fan GPU:  Coral   (#EF4444)
- *   - 120mm Cooling Fan Halos:  Dynamic accent surge per active chapter
+ * View 01 Artifact — Stealth Monochrome Workstation + Companion OMR Scanner & 3D Monitor.
+ * - ALL parts default to dark matte / brushed charcoal with ZERO neon glow on 01 / OVERVIEW.
+ * - Per-part highlightFactor (0 -> 1) illuminates ONLY the currently focused subsystem.
+ * - Companion dark matte-glass OMR Scanner sits at (-2.55, -1.78, 0.25) for steps 05–06.
+ * - Companion 16:9 3D Monitor with CanvasTexture sits at (2.55, -1.86, -0.22) for steps 07, 08, 10, 12.
  */
 export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtifact {
   const isLow = quality === "low";
@@ -29,23 +34,41 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     return item;
   };
 
-  const makeZoneMaterials = (yBounds: [number, number], ledHex: number) => {
-    const frame = createRevealMaterial({ color: 0x2c374b, metalness: 0.72, roughness: 0.34, yBounds });
-    const brushed = createRevealMaterial({ color: 0x8395ae, metalness: 0.85, roughness: 0.25, yBounds });
-    const panel = createRevealMaterial({ color: 0x1e2738, metalness: 0.22, roughness: 0.65, yBounds });
-    const pcb = createRevealMaterial({ color: 0x172338, metalness: 0.34, roughness: 0.56, yBounds });
-    const copper = createRevealMaterial({ color: 0xd97706, metalness: 0.86, roughness: 0.24, yBounds });
+  const offBaseColor = new THREE.Color(0x1a2230);
+  const blackColor = new THREE.Color(0x000000);
+  const tmpColor = new THREE.Color();
+
+  const applyFocusLed = (
+    mat: THREE.MeshStandardMaterial,
+    accentHex: number,
+    highlightFactor: number,
+    maxIntensity = 1.24
+  ) => {
+    const h = clamp(highlightFactor, 0, 1);
+    tmpColor.setHex(accentHex);
+    mat.color.copy(offBaseColor).lerp(tmpColor, h);
+    mat.emissive.copy(blackColor).lerp(tmpColor, h);
+    mat.emissiveIntensity = h * maxIntensity;
+  };
+
+  const makeZoneMaterials = (yBounds: [number, number]) => {
+    const frame = createRevealMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36, yBounds });
+    const brushed = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds });
+    const panel = createRevealMaterial({ color: 0x131923, metalness: 0.22, roughness: 0.68, yBounds });
+    const pcb = createRevealMaterial({ color: 0x101722, metalness: 0.32, roughness: 0.58, yBounds });
+    const copper = createRevealMaterial({ color: 0x6e4f2a, metalness: 0.82, roughness: 0.3, yBounds });
+    // Pure monochrome off-state LED material (zero neon glow until focused)
     const led = track(
       new THREE.MeshStandardMaterial({
-        color: ledHex,
-        emissive: new THREE.Color(ledHex),
-        emissiveIntensity: 0.25,
-        roughness: 0.22,
-        metalness: 0.08,
+        color: 0x1a2230,
+        emissive: new THREE.Color(0x000000),
+        emissiveIntensity: 0,
+        roughness: 0.26,
+        metalness: 0.14,
         toneMapped: false,
       })
     );
-    const wire = track(new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.24 }));
+    const wire = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.2 }));
     [frame, brushed, panel, pcb, copper].forEach((h) => track(h.material));
     return {
       frame,
@@ -59,71 +82,89 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     };
   };
 
-  const chassisMats = makeZoneMaterials([-2.0, 2.0], HARDWARE_ACCENTS.cobalt.num);
-  const moboMats = makeZoneMaterials([-1.2, 1.6], HARDWARE_ACCENTS.emerald.num);
-  const cpuMats = makeZoneMaterials([-0.1, 1.85], HARDWARE_ACCENTS.emerald.num);
-  const ramMats = makeZoneMaterials([-0.25, 1.3], HARDWARE_ACCENTS.amber.num);
-  const gpuMats = makeZoneMaterials([-0.75, 0.2], HARDWARE_ACCENTS.coral.num);
-  const fanMats = makeZoneMaterials([-1.4, 1.7], HARDWARE_ACCENTS.cobalt.num);
+  const chassisMats = makeZoneMaterials([-2.0, 2.0]);
+  const moboMats = makeZoneMaterials([-1.2, 1.6]);
+  const cpuMats = makeZoneMaterials([-0.1, 1.85]);
+  const ramMats = makeZoneMaterials([-0.25, 1.3]);
+  const gpuMats = makeZoneMaterials([-0.75, 0.2]);
+  const fanMats = makeZoneMaterials([-1.4, 1.7]);
 
-  // Separate glowing fan halo torus ring material that reacts to chapter focus
-  const fanHaloMat = track(
+  const frontFanHaloMat = track(
     new THREE.MeshStandardMaterial({
-      color: HARDWARE_ACCENTS.cobalt.num,
-      emissive: new THREE.Color(HARDWARE_ACCENTS.cobalt.num),
-      emissiveIntensity: 0.22,
-      roughness: 0.22,
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.26,
+      toneMapped: false,
+    })
+  );
+  const topFanHaloMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.26,
+      toneMapped: false,
+    })
+  );
+  const rearFanHaloMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.26,
       toneMapped: false,
     })
   );
 
+  // Subtle monochrome graphite architectural frames on 01 / OVERVIEW (zero glow)
   const heroFrameMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x60a5fa,
-      emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 0.35,
-      roughness: 0.28,
-      metalness: 0.4,
+      color: 0x475569,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.55,
+      metalness: 0.25,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.14,
     })
   );
 
   const glassMat: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial = isLow
     ? track(
         new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          roughness: 0.12,
-          metalness: 0.38,
+          color: 0x111827,
+          roughness: 0.14,
+          metalness: 0.35,
           transparent: true,
-          opacity: 0.16,
+          opacity: 0.14,
         })
       )
     : track(
         new THREE.MeshPhysicalMaterial({
-          color: 0x1e2d44,
-          transmission: 0.9,
-          roughness: 0.05,
-          metalness: 0.04,
-          thickness: 0.18,
+          color: 0x141d2c,
+          transmission: 0.88,
+          roughness: 0.06,
+          metalness: 0.05,
+          thickness: 0.16,
           ior: 1.5,
           transparent: true,
           opacity: 1,
         })
       );
-  const glassBaseOpacity = isLow ? 0.16 : 0.72;
+  const glassBaseOpacity = isLow ? 0.14 : 0.62;
 
   const glassTrimReveal = createRevealMaterial({
-    color: 0x334155,
+    color: 0x263042,
     metalness: 0.78,
-    roughness: 0.3,
+    roughness: 0.32,
     yBounds: [-1.8, 1.8],
   });
   track(glassTrimReveal.material);
 
-  const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.28 }));
-  const traceMat = track(new THREE.LineBasicMaterial({ color: HARDWARE_ACCENTS.emerald.num, transparent: true, opacity: 0.8 }));
-  const combMat = track(new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.28, roughness: 0.58 }));
+  const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.24 }));
+  const traceMat = track(new THREE.LineBasicMaterial({ color: 0x2a364a, transparent: true, opacity: 0.55 }));
+  const combMat = track(new THREE.MeshStandardMaterial({ color: 0x0e131c, metalness: 0.28, roughness: 0.6 }));
 
   const makeRounded = (
     w: number,
@@ -163,8 +204,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     const boreGeo = track(new THREE.TorusGeometry(bore, size * 0.025, isLow ? 6 : 10, isLow ? 18 : 30));
     group.add(new THREE.Mesh(boreGeo, metallicRing ? fanMats.brushed.material : fanMats.frame.material));
 
-    // Illuminated inner LED halo ring
-    const haloGeo = track(new THREE.TorusGeometry(bore * 0.92, size * 0.014, 8, isLow ? 18 : 30));
+    const haloGeo = track(new THREE.TorusGeometry(bore * 0.92, size * 0.012, 8, isLow ? 18 : 30));
     const halo = new THREE.Mesh(haloGeo, haloMaterial);
     halo.position.z = depth * 0.38;
     group.add(halo);
@@ -195,11 +235,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
 
   const root = new THREE.Group();
 
-  // Stage 01 subtle staggered perspective frames
+  // Stage 01 subtle monochrome perspective frames
   const heroFramesGroup = new THREE.Group();
   root.add(heroFramesGroup);
-  const fThick = 0.006;
-  const heroFrameItems: Array<{ group: THREE.Group; baseZ: number; baseY: number }> = [];
+  const fThick = 0.005;
+  const heroFrameItems: Array<{ group: THREE.Group; baseY: number }> = [];
   const buildThinFrame = (w: number, h: number) => {
     const g = new THREE.Group();
     const topGeo = track(new THREE.BoxGeometry(w, fThick, fThick));
@@ -216,19 +256,18 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     return g;
   };
   [
-    { w: 2.15, h: 3.9, z: 1.92, y: 0.04 },
-    { w: 2.38, h: 4.15, z: -1.95, y: 0.08 },
-    { w: 2.62, h: 4.35, z: -2.32, y: 0.14 },
-    { w: 2.86, h: 4.55, z: -2.68, y: 0.2 },
+    { w: 2.2, h: 3.92, z: 1.94, y: 0.04 },
+    { w: 2.42, h: 4.16, z: -1.96, y: 0.08 },
+    { w: 2.66, h: 4.38, z: -2.34, y: 0.14 },
   ].forEach((spec) => {
     const fg = buildThinFrame(spec.w, spec.h);
     fg.position.set(0, spec.y, spec.z);
-    fg.rotation.y = -0.06;
+    fg.rotation.y = -0.05;
     heroFramesGroup.add(fg);
-    heroFrameItems.push({ group: fg, baseZ: spec.z, baseY: spec.y });
+    heroFrameItems.push({ group: fg, baseY: spec.y });
   });
 
-  // Chassis & Cobalt PSU Shroud
+  // ── 1. Stealth Workstation Tower ──
   const chassisGroup = new THREE.Group();
   root.add(chassisGroup);
 
@@ -238,7 +277,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
 
   const ioBar = makeRounded(1.18, 0.025, 0.22, 0.008, chassisMats.panel.material);
   ioBar.position.set(0.18, 1.945, 1.46);
-  const pwrRingGeo = track(new THREE.TorusGeometry(0.042, 0.009, 8, 24));
+  const pwrRingGeo = track(new THREE.TorusGeometry(0.042, 0.008, 8, 24));
   pwrRingGeo.rotateX(Math.PI / 2);
   const pwrRing = new THREE.Mesh(pwrRingGeo, chassisMats.led);
   pwrRing.position.set(-0.22, 1.96, 1.46);
@@ -294,26 +333,26 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
 
   const psuShroud = makeRounded(1.76, 0.72, 3.28, 0.03, chassisMats.panel.material, chassisMats.wire);
   psuShroud.position.set(0, -1.44, 0);
-  const psuDiffuser = makeRounded(0.026, 0.034, 2.75, 0.008, chassisMats.led);
+  const psuDiffuser = makeRounded(0.024, 0.026, 2.75, 0.006, chassisMats.led);
   psuDiffuser.position.set(0.888, -1.12, 0.05);
-  const psuLowerStrip = makeRounded(0.022, 0.022, 2.75, 0.006, chassisMats.led);
+  const psuLowerStrip = makeRounded(0.02, 0.018, 2.75, 0.005, chassisMats.led);
   psuLowerStrip.position.set(0.888, -1.68, 0.05);
   chassisGroup.add(psuShroud, psuDiffuser, psuLowerStrip);
 
-  // Motherboard (Emerald Grading Core Accents)
+  // Motherboard
   const moboGroup = new THREE.Group();
   root.add(moboGroup);
   moboGroup.add(makeRounded(0.08, 2.68, 2.4, 0.02, moboMats.pcb.material, moboMats.wire));
 
   const rearArmor = makeRounded(0.32, 1.05, 0.36, 0.03, moboMats.frame.material, moboMats.wire);
   rearArmor.position.set(0.18, 0.65, -0.92);
-  const rearArmorLed = makeRounded(0.024, 0.72, 0.036, 0.006, moboMats.led);
+  const rearArmorLed = makeRounded(0.02, 0.72, 0.028, 0.005, moboMats.led);
   rearArmorLed.position.set(0.345, 0.65, -0.9);
   moboGroup.add(rearArmor, rearArmorLed);
 
   const chipset = makeRounded(0.14, 0.62, 0.66, 0.022, moboMats.frame.material, moboMats.wire);
   chipset.position.set(0.1, -0.82, 0.68);
-  const chipsetLed = makeRounded(0.02, 0.032, 0.5, 0.006, moboMats.led);
+  const chipsetLed = makeRounded(0.018, 0.024, 0.5, 0.005, moboMats.led);
   chipsetLed.position.set(0.176, -0.68, 0.68);
   moboGroup.add(chipset, chipsetLed);
 
@@ -372,7 +411,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     moboGroup.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(20))), idx === 1 ? traceMat : moboMats.wire));
   });
 
-  const pulseGeo = track(new THREE.SphereGeometry(0.028, 8, 8));
+  const pulseGeo = track(new THREE.SphereGeometry(0.022, 8, 8));
   const dataPulses: Array<{ mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; speed: number; phase: number }> = [];
   busCurves.forEach((curve, i) => {
     for (let j = 0; j < 2; j++) {
@@ -382,7 +421,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     }
   });
 
-  // CPU, VRM & Emerald Infinity-Ring AIO
+  // CPU, VRM & AIO Pump
   const cpuAssemblyGroup = new THREE.Group();
   root.add(cpuAssemblyGroup);
   const vrmFinGeo = track(new RoundedBoxGeometry(0.24, 0.2, 0.03, smallBevelSegs, 0.006));
@@ -406,11 +445,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   pumpFaceGeo.rotateZ(Math.PI / 2);
   const pumpFace = new THREE.Mesh(pumpFaceGeo, cpuMats.panel.material);
   pumpFace.position.x = 0.125;
-  const infRingGeo = track(new THREE.TorusGeometry(0.165, 0.016, 10, isLow ? 20 : 36));
+  const infRingGeo = track(new THREE.TorusGeometry(0.165, 0.012, 10, isLow ? 20 : 36));
   infRingGeo.rotateY(Math.PI / 2);
   const infRing = new THREE.Mesh(infRingGeo, cpuMats.led);
   infRing.position.x = 0.138;
-  const infInnerGeo = track(new THREE.TorusGeometry(0.09, 0.008, 8, isLow ? 16 : 24));
+  const infInnerGeo = track(new THREE.TorusGeometry(0.09, 0.007, 8, isLow ? 16 : 24));
   infInnerGeo.rotateY(Math.PI / 2);
   const infInner = new THREE.Mesh(infInnerGeo, cpuMats.led);
   infInner.position.x = 0.14;
@@ -441,9 +480,9 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     cpuAssemblyGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), isLow ? 16 : 28, 0.036, isLow ? 6 : 10, false)), cpuMats.panel.material));
   });
 
-  // DDR5 & Dual M.2 (Warm Amber OMR Vision Lights)
+  // DDR5 & Dual M.2
   const ramBodyGeo = track(new RoundedBoxGeometry(0.36, 1.04, 0.05, smallBevelSegs, 0.01));
-  const ramBarGeo = track(new RoundedBoxGeometry(0.034, 1.0, 0.04, 1, 0.008));
+  const ramBarGeo = track(new RoundedBoxGeometry(0.026, 0.98, 0.032, 1, 0.006));
   const latchGeo = track(new RoundedBoxGeometry(0.08, 0.04, 0.06, 1, 0.008));
   const ramSticks: THREE.Group[] = [];
   for (let i = 0; i < 4; i++) {
@@ -462,13 +501,13 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   const nvmeGroup = new THREE.Group();
   root.add(nvmeGroup);
   nvmeGroup.add(makeRounded(0.12, 0.19, 0.88, 0.02, ramMats.frame.material, ramMats.wire));
-  const m2Led = makeRounded(0.024, 0.032, 0.72, 0.006, ramMats.led);
+  const m2Led = makeRounded(0.018, 0.024, 0.72, 0.005, ramMats.led);
   m2Led.position.set(0.072, 0.025, 0);
   const m2Secondary = makeRounded(0.1, 0.17, 0.72, 0.018, ramMats.frame.material, ramMats.wire);
   m2Secondary.position.set(0, -0.58, 0.08);
   nvmeGroup.add(m2Led, m2Secondary);
 
-  // Flagship Triple-Fan GPU (Signal Coral Proctoring Lights)
+  // Flagship Triple-Fan GPU
   const gpuGroup = new THREE.Group();
   root.add(gpuGroup);
   const backplate = makeRounded(1.06, 0.032, 2.42, 0.01, gpuMats.brushed.material, gpuMats.wire);
@@ -493,7 +532,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   }
   const shroudTop = makeRounded(1.06, 0.09, 2.42, 0.025, gpuMats.frame.material, gpuMats.wire);
   shroudTop.position.set(0, -0.1, 0);
-  const gpuTrimBar = makeRounded(0.03, 0.04, 2.18, 0.008, gpuMats.led);
+  const gpuTrimBar = makeRounded(0.022, 0.028, 2.18, 0.006, gpuMats.led);
   gpuTrimBar.position.set(0.54, 0.08, 0);
   const bracket = makeRounded(0.96, 0.36, 0.04, 0.01, gpuMats.brushed.material);
   bracket.position.set(-0.04, 0.02, -1.22);
@@ -527,23 +566,23 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     )
   );
 
-  // Case Fans with dynamic halo ring
+  // Case Fans
   const frontFans: Array<{ group: THREE.Group; rotor: THREE.Group }> = [];
   [1.04, 0.14, -0.76].forEach((yPos) => {
-    const fan = makeFan120(0.84, true, fanHaloMat);
+    const fan = makeFan120(0.84, true, frontFanHaloMat);
     fan.group.position.set(0, yPos, 1.54);
     chassisGroup.add(fan.group);
     frontFans.push(fan);
   });
-  const topFan1 = makeFan120(0.86, false, fanHaloMat);
+  const topFan1 = makeFan120(0.86, false, topFanHaloMat);
   topFan1.group.rotation.x = Math.PI / 2;
   topFan1.group.position.set(0, 1.44, -0.46);
-  const topFan2 = makeFan120(0.86, false, fanHaloMat);
+  const topFan2 = makeFan120(0.86, false, topFanHaloMat);
   topFan2.group.rotation.x = Math.PI / 2;
   topFan2.group.position.set(0, 1.44, 0.56);
   cpuAssemblyGroup.add(topFan1.group, topFan2.group);
 
-  const rearFan = makeFan120(0.82, false, fanHaloMat);
+  const rearFan = makeFan120(0.82, false, rearFanHaloMat);
   rearFan.group.position.set(0, 0.65, -1.58);
   chassisGroup.add(rearFan.group);
 
@@ -561,7 +600,50 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   trimBack.position.set(0, 0, -1.62);
   glassGroup.add(trimTop, trimBot, trimFront, trimBack);
 
-  const targetHaloColor = new THREE.Color(HARDWARE_ACCENTS.cobalt.num);
+  // ── 2. Companion Dark Matte-Glass OMR Scanner Wing (Steps 05–06) ──
+  const scannerUnit = createOmrScannerUnit(quality, 0.78);
+  scannerUnit.group.position.set(-2.55, -1.78, 0.25);
+  root.add(scannerUnit.group);
+
+  // ── 3. Companion 16:9 3D Monitor with Dark-Mode Story CanvasTexture (Steps 07, 08, 10, 12) ──
+  const monitorCanvas = createMonitorCanvas(quality);
+  const monitorGroup = new THREE.Group();
+  monitorGroup.position.set(2.55, -1.86, -0.22);
+  monitorGroup.rotation.y = -0.16;
+  root.add(monitorGroup);
+
+  const monStandMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36 })
+  );
+  const monAccentMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.28,
+      toneMapped: false,
+    })
+  );
+
+  const standBase = makeRounded(1.12, 0.07, 0.68, 0.016, monStandMat, chassisMats.wire);
+  standBase.position.y = 0.035;
+  const standNeck = makeRounded(0.14, 1.02, 0.1, 0.018, monStandMat);
+  standNeck.position.set(0, 0.52, -0.12);
+  monitorGroup.add(standBase, standNeck);
+
+  // Screen center sits at local y = 1.28 -> world y = -0.58
+  const screenHolder = new THREE.Group();
+  screenHolder.position.set(0, 1.28, 0);
+  monitorGroup.add(screenHolder);
+
+  const monFrame = makeRounded(2.38, 1.4, 0.08, 0.022, monStandMat, chassisMats.wire);
+  const monScreen = new THREE.Mesh(track(new THREE.PlaneGeometry(2.24, 1.26)), monitorCanvas.material);
+  monScreen.position.z = 0.044;
+  // Thin bottom status chin strip that illuminates subtly with active story accent
+  const monChinLed = makeRounded(1.6, 0.012, 0.018, 0.003, monAccentMat);
+  monChinLed.position.set(0, -0.665, 0.044);
+  screenHolder.add(monFrame, monScreen, monChinLed);
+
   let pulseTime = 0;
 
   return {
@@ -569,106 +651,148 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     update: (progress, dt, reducedMotion, activeChapter) => {
       const p = clamp(progress, 0, 1);
       pulseTime += reducedMotion ? 0 : dt;
-      const zone = activeChapter.activeZone;
       const accentHex = activeChapter.accentColor;
 
-      // Progressive assembly across the unhurried 12-chapter timeline
-      const chassisSeat = smoothstep(0.0, 0.05, p);
-      const chassisRev = smoothstep(0.01, 0.09, p);
-      const moboSeat = smoothstep(0.08, 0.18, p);
-      const moboRev = smoothstep(0.11, 0.22, p);
-      const cpuSeat = smoothstep(0.18, 0.28, p);
-      const cpuRev = smoothstep(0.22, 0.32, p);
-      const ramSeat = smoothstep(0.28, 0.38, p);
-      const ramRev = smoothstep(0.32, 0.42, p);
-      const gpuSeat = smoothstep(0.42, 0.54, p);
-      const gpuRev = smoothstep(0.46, 0.56, p);
-      const fansRev = smoothstep(0.62, 0.76, p);
-      const fanSpin = smoothstep(0.48, 0.72, p);
-      const glassSeat = smoothstep(0.76, 0.88, p);
-      const glassRev = smoothstep(0.8, 0.9, p);
+      // Per-part monochrome-to-focus highlight factors (ALL 0 on 01 / OVERVIEW!)
+      const psuH = computeZoneHighlight("intro", p, ["psu"]);
+      const moboH = computeZoneHighlight("intro", p, ["mobo"]);
+      const cpuH = computeZoneHighlight("intro", p, ["cpu"]);
+      const radH = computeZoneHighlight("intro", p, ["radiator"]);
+      const ramH = computeZoneHighlight("intro", p, ["ram"]);
+      const gpuH = computeZoneHighlight("intro", p, ["gpu-lobby"]);
+      const fanH = computeZoneHighlight("intro", p, ["fans-keys"]);
+      const scannerH = computeZoneHighlight("intro", p, ["scanner", "scanner-override"]);
+      const overrideH = computeZoneHighlight("intro", p, ["scanner-override"]);
+      const monitorH = computeZoneHighlight("intro", p, [
+        "gpu-lobby",
+        "monitor-guard",
+        "fans-keys",
+        "monitor-sort",
+      ]);
 
-      const heroFade = 1 - smoothstep(0.07, 0.17, p);
-      heroFrameMat.opacity = heroFade * 0.22;
+      // Keep hero monochrome frames quiet and vanish after overview
+      const heroFade = 1 - smoothstep(0.06, 0.14, p);
+      heroFrameMat.opacity = heroFade * 0.14;
       heroFramesGroup.visible = heroFade > 0.01;
       heroFrameItems.forEach((item, idx) => {
-        item.group.position.z = item.baseZ;
-        item.group.position.y = item.baseY + Math.sin(pulseTime * 0.7 + idx) * 0.02;
+        item.group.position.y = item.baseY + Math.sin(pulseTime * 0.6 + idx) * 0.015;
       });
 
-      setRevealGroup(chassisMats.handles, Math.max(0.35, chassisRev), accentHex);
-      setRevealGroup(moboMats.handles, Math.max(0.25, moboRev), accentHex);
-      setRevealGroup(cpuMats.handles, Math.max(0.25, cpuRev), accentHex);
-      setRevealGroup(ramMats.handles, Math.max(0.25, ramRev), accentHex);
-      setRevealGroup(gpuMats.handles, Math.max(0.25, gpuRev), accentHex);
-      setRevealGroup(fanMats.handles, Math.max(0.25, fansRev), accentHex);
-      glassTrimReveal.uniforms.uReveal.value = glassRev;
-      glassTrimReveal.uniforms.uScanColor.value.setHex(accentHex);
-      glassEdgeMat.color.setHex(accentHex);
+      // Keep all PBR hardware revealed smoothly from the start so 01 / OVERVIEW reads cleanly as stealth charcoal
+      const baseRev = 0.98;
+      setRevealGroup(chassisMats.handles, baseRev, accentHex);
+      setRevealGroup(moboMats.handles, baseRev, accentHex);
+      setRevealGroup(cpuMats.handles, baseRev, accentHex);
+      setRevealGroup(ramMats.handles, baseRev, accentHex);
+      setRevealGroup(gpuMats.handles, baseRev, accentHex);
+      setRevealGroup(fanMats.handles, baseRev, accentHex);
+      setRevealGroup(scannerUnit.revealHandles, smoothstep(0.26, 0.36, p), accentHex);
+      glassTrimReveal.uniforms.uReveal.value = baseRev;
 
-      // Emissive discipline: keep ALL subsystems subtle (0.2–0.32) on 01 / OVERVIEW,
-      // and only ramp the actively focused subsystem to 1.2–1.5 during close-up chapters.
-      const isOverview = activeChapter.index === 0 || zone === "all";
-      const pulse = 1 + Math.sin(pulseTime * 2.4) * 0.08;
-      const idleLed = 0.24;
-      const activeLed = 1.32;
-      const chassisActive = !isOverview && (zone === "chassis" || zone === "psu");
-      const moboActive = !isOverview && zone === "mobo";
-      const cpuActive = !isOverview && (zone === "cpu" || zone === "radiator");
-      const ramActive = !isOverview && zone === "ram";
-      const gpuActive = !isOverview && zone === "gpu";
-      const fansActive = !isOverview && (zone === "fans" || zone === "radiator" || zone === "chassis");
+      // Focus-only emissives: zero glow on every unfocused part!
+      const subtleBreath = 0.96 + Math.sin(pulseTime * 2.2) * 0.04;
+      applyFocusLed(chassisMats.led, HARDWARE_ACCENTS.cobalt.num, psuH, 1.24 * subtleBreath);
+      applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 1.26 * subtleBreath);
+      applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 1.28 * subtleBreath);
+      applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 1.22 * subtleBreath);
+      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 1.26 * subtleBreath);
 
-      chassisMats.led.emissiveIntensity = (chassisActive ? activeLed : isOverview ? 0.22 : idleLed) * pulse;
-      moboMats.led.emissiveIntensity = (moboActive ? activeLed : idleLed) * pulse;
-      cpuMats.led.emissiveIntensity = (cpuActive ? 1.38 : idleLed + 0.02) * pulse;
-      ramMats.led.emissiveIntensity = (ramActive ? activeLed : isOverview ? 0.22 : idleLed) * pulse;
-      gpuMats.led.emissiveIntensity = (gpuActive ? 1.36 : idleLed) * pulse;
+      applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 1.18 * subtleBreath);
+      applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 1.14 * subtleBreath);
+      applyFocusLed(topFanHaloMat, HARDWARE_ACCENTS.cobalt.num, radH, 1.2 * subtleBreath);
 
-      // Dynamically tint 120mm cooling fan halos to active chapter semantic color
-      targetHaloColor.setHex(accentHex);
-      fanHaloMat.color.lerp(targetHaloColor, reducedMotion ? 1 : 0.12);
-      fanHaloMat.emissive.lerp(targetHaloColor, reducedMotion ? 1 : 0.12);
-      fanHaloMat.emissiveIntensity = (fansActive ? 1.26 : isOverview ? 0.24 : 0.28) * pulse;
+      // Tint motherboard trace line & glass edge subtly only when active
+      tmpColor.setHex(HARDWARE_ACCENTS.emerald.num);
+      traceMat.color.setHex(0x2a364a).lerp(tmpColor, moboH);
+      traceMat.opacity = 0.35 + moboH * 0.55;
+      tmpColor.setHex(activeChapter.activeZone === "none" ? 0x475569 : accentHex);
+      glassEdgeMat.color.copy(tmpColor);
+      glassEdgeMat.opacity = activeChapter.activeZone === "none" ? 0.2 : 0.34;
 
-      chassisGroup.position.y = (1 - chassisSeat) * 0.24;
-      const mOff = 1 - moboSeat;
-      moboGroup.position.set(-0.77 + mOff * 0.95, 0.2, -0.18 + mOff * 0.14);
-      const cOff = 1 - cpuSeat;
-      cpuAssemblyGroup.position.set(cOff * 0.75, cOff * 0.22, 0);
-      pumpBlock.position.set(-0.42 + cOff * 0.35, 0.48 + cOff * 0.1, -0.18);
-      const rOff = 1 - ramSeat;
+      // All internal PC components stay seated neatly inside the tower on 01 / OVERVIEW,
+      // with subtle 0.08 micro-pullout ONLY when highlighted.
+      moboGroup.position.set(-0.77 + moboH * 0.06, 0.2, -0.18);
+      cpuAssemblyGroup.position.set(0, radH * 0.05, 0);
+      pumpBlock.position.set(-0.42 + cpuH * 0.08, 0.48, -0.18);
       ramSticks.forEach((stick, i) => {
-        const st = clamp(rOff * 1.25 - i * 0.08, 0, 1);
-        stick.position.set(-0.52 + st * 0.75, 0.56 + st * 0.08, 0.42 + i * 0.13);
+        stick.position.set(-0.52 + ramH * 0.08, 0.56, 0.42 + i * 0.13);
       });
-      nvmeGroup.position.set(-0.62 + rOff * 0.65, 0.06, 0.16 + rOff * 0.18);
-      const gOff = 1 - gpuSeat;
-      gpuGroup.position.set(-0.14 + gOff * 1.2, -0.26 - gOff * 0.08, -0.02 + gOff * 0.14);
-      const glOff = 1 - glassSeat;
-      glassGroup.position.set(0.95 + glOff * 2.15, 0, glOff * 0.35);
-      glassGroup.rotation.y = glOff * 0.14;
-      const glassVis = clamp(glassSeat * 1.4, 0, 1);
-      glassMat.opacity = glassVis * glassBaseOpacity;
-      glassGroup.visible = p > 0.68 && glassVis > 0.02;
+      nvmeGroup.position.set(-0.62 + ramH * 0.06, 0.06, 0.16);
+      gpuGroup.position.set(-0.14 + gpuH * 0.1, -0.26, -0.02);
 
+      // Slide/fade tempered glass open during internal chapters, closed on 01 / OVERVIEW
+      const glassOpen = smoothstep(0.08, 0.14, p) * (1 - smoothstep(0.88, 0.94, p));
+      glassGroup.position.set(0.95 + glassOpen * 2.15, 0, glassOpen * 0.32);
+      glassGroup.rotation.y = glassOpen * 0.12;
+      glassMat.opacity = (1 - glassOpen * 0.9) * glassBaseOpacity;
+      glassGroup.visible = glassMat.opacity > 0.03;
+
+      // Companion OMR Scanner Wing (appears cleanly for steps 05–06)
+      scannerUnit.group.visible = p > 0.24;
+      const scanStoryP = computeChapterStoryProgress(p, activeChapter);
+      const scanProg =
+        activeChapter.activeZone === "scanner"
+          ? scanStoryP
+          : activeChapter.activeZone === "scanner-override"
+          ? 0.52 + scanStoryP * 0.48
+          : 0;
+      scannerUnit.update(
+        scanProg,
+        scannerH,
+        overrideH,
+        overrideH > 0.3 ? HARDWARE_ACCENTS.coral.num : HARDWARE_ACCENTS.amber.num,
+        reducedMotion,
+        dt
+      );
+
+      // Companion 3D Monitor (appears cleanly from step 07 onward with real dark-mode story UI)
+      monitorGroup.visible = p > 0.42;
+      const storyP = computeChapterStoryProgress(p, activeChapter);
+      let monMode: MonitorScreenMode = "standby";
+      let monAccentHex: number = HARDWARE_ACCENTS.cobalt.num;
+      let monOverride = false;
+      if (activeChapter.activeZone === "gpu-lobby") {
+        monMode = "lobby";
+        monAccentHex = HARDWARE_ACCENTS.cobalt.num;
+      } else if (activeChapter.activeZone === "monitor-guard") {
+        monMode = "focus-guard";
+        monAccentHex = storyP >= 0.62 ? HARDWARE_ACCENTS.coral.num : storyP >= 0.32 ? HARDWARE_ACCENTS.amber.num : HARDWARE_ACCENTS.emerald.num;
+      } else if (activeChapter.activeZone === "fans-keys") {
+        monMode = "answer-keys";
+        monAccentHex = HARDWARE_ACCENTS.emerald.num;
+      } else if (activeChapter.activeZone === "monitor-sort") {
+        monMode = "gradebook-sort";
+        monAccentHex = HARDWARE_ACCENTS.emerald.num;
+      } else if (scannerH > 0.12) {
+        monMode = "omr";
+        monOverride = overrideH > 0.3;
+        monAccentHex = monOverride ? HARDWARE_ACCENTS.amber.num : HARDWARE_ACCENTS.emerald.num;
+      }
+      monitorCanvas.update(monMode, storyP, monOverride);
+      applyFocusLed(monAccentMat, monAccentHex, monitorH, 1.05 * subtleBreath);
+
+      // Subtle steady fan rotation (slightly faster only on active fan/gpu chapters)
       if (!reducedMotion) {
-        const fd = dt * 5.0 * Math.max(0.22, fanSpin);
+        const baseSpin = dt * 1.4;
+        const fd = baseSpin * (1 + fanH * 2.2);
         frontFans.forEach((f) => (f.rotor.rotation.z -= fd));
         rearFan.rotor.rotation.z -= fd * 0.9;
-        topFan1.rotor.rotation.z -= fd * 0.95;
-        topFan2.rotor.rotation.z -= fd * 0.95;
-        gpuFans.forEach((f) => (f.rotor.rotation.z -= fd * 1.25));
+        topFan1.rotor.rotation.z -= baseSpin * (1 + radH * 1.8);
+        topFan2.rotor.rotation.z -= baseSpin * (1 + radH * 1.8);
+        gpuFans.forEach((f) => (f.rotor.rotation.z -= baseSpin * (1 + gpuH * 2.8)));
       }
 
       dataPulses.forEach((dp) => {
+        dp.mesh.visible = moboH > 0.08;
         const t = (pulseTime * dp.speed + dp.phase) % 1;
         dp.curve.getPointAt(t, dp.mesh.position);
       });
 
-      return Math.max(chassisRev, zone === "mobo" ? moboRev : zone === "cpu" ? cpuRev : zone === "ram" ? ramRev : zone === "gpu" ? gpuRev : 0.9);
+      return Math.max(psuH, moboH, cpuH, radH, ramH, gpuH, fanH, scannerH, monitorH);
     },
     dispose: () => {
+      scannerUnit.dispose();
+      monitorCanvas.dispose();
       disposables.forEach((d) => d.dispose());
     },
   };

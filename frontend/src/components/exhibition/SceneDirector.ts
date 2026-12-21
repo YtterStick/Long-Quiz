@@ -8,6 +8,7 @@ import {
   getActiveChapterIndex,
   type ArtifactViewId,
   type QualityTier,
+  type ViewChapter,
 } from "./exhibitionManifest";
 import { createSceneLighting } from "./SceneLighting";
 import type { ExhibitionArtifact } from "./artifacts/artifactTypes";
@@ -102,6 +103,120 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
 };
+const lerpAngle = (a: number, b: number, t: number) => {
+  let diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  return a + diff * t;
+};
+
+const _tmpOffA = new THREE.Vector3();
+const _tmpOffB = new THREE.Vector3();
+
+/**
+ * Cinematic zoom-out -> orbit -> zoom-in camera choreography.
+ * Holds steady inside each chapter's settled plateau so monitor & scanner stories
+ * stay crisp and legible, then smoothly pulls back, arcs around the blended pivot,
+ * and cranes down into the next focused module.
+ */
+function computeChoreographedCamera(
+  chapters: ViewChapter[],
+  p: number,
+  outPos: THREE.Vector3,
+  outLook: THREE.Vector3
+) {
+  const count = chapters.length;
+  if (count === 0) return;
+  if (count === 1) {
+    outPos.set(...chapters[0].cameraPos);
+    outLook.set(...chapters[0].lookAt);
+    return;
+  }
+
+  // Compute each chapter's plateau center & half-window
+  const centers = chapters.map((ch, i) => {
+    if (i === 0) return 0;
+    if (i === count - 1) return 1;
+    return (ch.scrollRange[0] + ch.scrollRange[1]) * 0.5;
+  });
+
+  // Identify segment [i, i+1]
+  let idx = 0;
+  for (let i = 0; i < count - 1; i++) {
+    if (p >= centers[i]) idx = i;
+  }
+  const chA = chapters[idx];
+  const chB = chapters[Math.min(count - 1, idx + 1)];
+  const spanA = chA.scrollRange[1] - chA.scrollRange[0];
+  const spanB = chB.scrollRange[1] - chB.scrollRange[0];
+
+  // Plateau boundaries inside chapter A & B
+  const platEndA = idx === 0 ? chA.scrollRange[1] - spanA * 0.22 : chA.scrollRange[1] - spanA * 0.17;
+  const platStartB = idx + 1 === count - 1 ? chB.scrollRange[0] + spanB * 0.22 : chB.scrollRange[0] + spanB * 0.17;
+
+  // Inside A's steady inspection plateau (subtle 0.032 rad micro-drift)
+  if (p <= platEndA) {
+    const local = clamp((p - chA.scrollRange[0]) / Math.max(0.001, spanA), 0, 1);
+    const drift = (local - 0.5) * 0.035;
+    outLook.set(...chA.lookAt);
+    outPos.set(...chA.cameraPos);
+    _tmpOffA.subVectors(outPos, outLook);
+    const cosD = Math.cos(drift);
+    const sinD = Math.sin(drift);
+    const nx = _tmpOffA.x * cosD - _tmpOffA.z * sinD;
+    const nz = _tmpOffA.x * sinD + _tmpOffA.z * cosD;
+    outPos.set(outLook.x + nx, outLook.y + _tmpOffA.y, outLook.z + nz);
+    return;
+  }
+
+  // Inside B's steady inspection plateau
+  if (p >= platStartB) {
+    const local = clamp((p - chB.scrollRange[0]) / Math.max(0.001, spanB), 0, 1);
+    const drift = (local - 0.5) * 0.035;
+    outLook.set(...chB.lookAt);
+    outPos.set(...chB.cameraPos);
+    _tmpOffB.subVectors(outPos, outLook);
+    const cosD = Math.cos(drift);
+    const sinD = Math.sin(drift);
+    const nx = _tmpOffB.x * cosD - _tmpOffB.z * sinD;
+    const nz = _tmpOffB.x * sinD + _tmpOffB.z * cosD;
+    outPos.set(outLook.x + nx, outLook.y + _tmpOffB.y, outLook.z + nz);
+    return;
+  }
+
+  // Inter-chapter transition: zoom-out -> orbit -> zoom-in
+  const rawT = clamp((p - platEndA) / Math.max(0.001, platStartB - platEndA), 0, 1);
+  const u = smoothstep(0, 1, rawT);
+  const pullback = Math.sin(u * Math.PI);
+
+  outLook.set(
+    chA.lookAt[0] + (chB.lookAt[0] - chA.lookAt[0]) * u,
+    chA.lookAt[1] + (chB.lookAt[1] - chA.lookAt[1]) * u,
+    chA.lookAt[2] + (chB.lookAt[2] - chA.lookAt[2]) * u
+  );
+
+  _tmpOffA.set(chA.cameraPos[0] - chA.lookAt[0], chA.cameraPos[1] - chA.lookAt[1], chA.cameraPos[2] - chA.lookAt[2]);
+  _tmpOffB.set(chB.cameraPos[0] - chB.lookAt[0], chB.cameraPos[1] - chB.lookAt[1], chB.cameraPos[2] - chB.lookAt[2]);
+
+  const rA = Math.hypot(_tmpOffA.x, _tmpOffA.z);
+  const rB = Math.hypot(_tmpOffB.x, _tmpOffB.z);
+  const thetaA = Math.atan2(_tmpOffA.x, _tmpOffA.z);
+  const thetaB = Math.atan2(_tmpOffB.x, _tmpOffB.z);
+
+  const angleDelta = Math.abs(((thetaB - thetaA + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+  const orbitDir = idx % 2 === 0 ? 1 : -1;
+  const extraArc = angleDelta < 0.25 ? 0.36 : 0.14;
+  const theta = lerpAngle(thetaA, thetaB, u) + orbitDir * pullback * extraArc;
+
+  const targetDist = Math.hypot(
+    chB.lookAt[0] - chA.lookAt[0],
+    chB.lookAt[1] - chA.lookAt[1],
+    chB.lookAt[2] - chA.lookAt[2]
+  );
+  const pullbackDist = clamp(1.85 + targetDist * 0.28, 1.85, 2.75);
+  const r = rA + (rB - rA) * u + pullback * pullbackDist;
+  const y = _tmpOffA.y + (_tmpOffB.y - _tmpOffA.y) * u + pullback * 0.42;
+
+  outPos.set(outLook.x + Math.sin(theta) * r, outLook.y + y, outLook.z + Math.cos(theta) * r);
+}
 
 /**
  * Single persistent WebGL director mounted at the app root via CanvasLayout.
@@ -142,8 +257,10 @@ export function createSceneDirector(options: {
   const dpr = getDpr();
   renderer.setPixelRatio(dpr);
   renderer.setSize(getW(), getH());
+  const getPortraitFactor = () => clamp((1.18 - getW() / getH()) / 0.72, 0, 1);
+  const initPortrait = getPortraitFactor();
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.9;
+  renderer.toneMappingExposure = 0.88;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x0c111a, 1);
   renderer.domElement.style.display = "block";
@@ -153,7 +270,7 @@ export function createSceneDirector(options: {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0c111a);
-  const camera = new THREE.PerspectiveCamera(34, getW() / getH(), 0.1, 80);
+  const camera = new THREE.PerspectiveCamera(34 + initPortrait * 8.5, getW() / getH(), 0.1, 80);
 
   const lighting = createSceneLighting(scene, renderer, quality);
   onLoadProgress?.(42);
@@ -182,10 +299,10 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0x93c5fd,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 1.25,
-      roughness: 0.22,
+      emissiveIntensity: 0.95,
+      roughness: 0.24,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.74,
       toneMapped: false,
     })
   );
@@ -219,8 +336,8 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0xbfdbfe,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 1.3,
-      roughness: 0.22,
+      emissiveIntensity: 0.95,
+      roughness: 0.24,
       toneMapped: false,
     })
   );
@@ -280,30 +397,17 @@ export function createSceneDirector(options: {
     });
     composer = new EffectComposer(renderer, renderTarget);
     composer.addPass(new RenderPass(scene, camera));
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.3, 0.26, 1.1);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.25, 0.24, 1.15);
     outputPass = new OutputPass();
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
   }
 
-  // Active Artifact & Spline State
+  // Active Artifact State
   let currentView: ArtifactViewId = initialView;
   let currentArtifact: ExhibitionArtifact = buildArtifact(initialView, quality);
   root.add(currentArtifact.group);
   onLoadProgress?.(76);
-
-  let posCurve = new THREE.CatmullRomCurve3(
-    VIEW_CHAPTERS[initialView].map((c) => new THREE.Vector3(...c.cameraPos)),
-    false,
-    "centripetal",
-    0.5
-  );
-  let lookCurve = new THREE.CatmullRomCurve3(
-    VIEW_CHAPTERS[initialView].map((c) => new THREE.Vector3(...c.lookAt)),
-    false,
-    "centripetal",
-    0.5
-  );
 
   const curFocusCenter = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].focusCenter);
   const tgtFocusCenter = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].focusCenter);
@@ -311,7 +415,7 @@ export function createSceneDirector(options: {
   const tgtFocusSize = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].focusSize);
   const curGizmoPos = new THREE.Vector3(0.95, 1.4, 1.75);
   const tgtGizmoPos = new THREE.Vector3(0.95, 1.4, 1.75);
-  const currentPos = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].cameraPos).multiplyScalar(1.14);
+  const currentPos = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].cameraPos).multiplyScalar(1.1);
   const currentLook = new THREE.Vector3(...VIEW_CHAPTERS[initialView][0].lookAt);
   const targetAccent = new THREE.Color(VIEW_CHAPTERS[initialView][0].accentColor);
   const targetPos = new THREE.Vector3();
@@ -323,22 +427,6 @@ export function createSceneDirector(options: {
 
   let dollyProgress = 0; // 0 -> 1 opening camera dolly-in
 
-  const rebuildSplines = (viewId: ArtifactViewId) => {
-    const chapters = VIEW_CHAPTERS[viewId];
-    posCurve = new THREE.CatmullRomCurve3(
-      chapters.map((c) => new THREE.Vector3(...c.cameraPos)),
-      false,
-      "centripetal",
-      0.5
-    );
-    lookCurve = new THREE.CatmullRomCurve3(
-      chapters.map((c) => new THREE.Vector3(...c.lookAt)),
-      false,
-      "centripetal",
-      0.5
-    );
-  };
-
   const setView = (viewId: ArtifactViewId) => {
     if (viewId === currentView) return;
     // Deterministically dispose previous artifact GPU memory before mounting next
@@ -348,7 +436,6 @@ export function createSceneDirector(options: {
     currentView = viewId;
     currentArtifact = buildArtifact(viewId, quality);
     root.add(currentArtifact.group);
-    rebuildSplines(viewId);
 
     const ch0 = VIEW_CHAPTERS[viewId][0];
     curFocusCenter.set(...ch0.focusCenter);
@@ -392,7 +479,9 @@ export function createSceneDirector(options: {
     const w = getW();
     const h = getH();
     const nextDpr = getDpr();
+    const pf = getPortraitFactor();
     camera.aspect = w / h;
+    camera.fov = 34 + pf * 8.5;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(nextDpr);
     renderer.setSize(w, h);
@@ -460,13 +549,14 @@ export function createSceneDirector(options: {
     curFocusCenter.lerp(tgtFocusCenter, cageLerp);
     curFocusSize.lerp(tgtFocusSize, cageLerp);
 
-    const cageActive = currentView === "intro" ? smoothstep(0.09, 0.15, p) : 1;
+    const hasActiveFocus = activeChapter.activeZone !== "none";
+    const cageActive = hasActiveFocus ? (currentView === "intro" ? smoothstep(0.08, 0.14, p) : 1) : 0;
     focusHud.visible = cageActive > 0.02;
     focusHud.position.copy(curFocusCenter);
     focusHairline.scale.copy(curFocusSize);
-    cageHairlineMat.opacity = cageActive * 0.18;
-    bracketMat.opacity = cageActive * 0.8;
-    bracketMat.emissiveIntensity = (1.2 + Math.sin(pulseTime * 2.2) * 0.1) * cageActive;
+    cageHairlineMat.opacity = cageActive * 0.16;
+    bracketMat.opacity = cageActive * 0.72;
+    bracketMat.emissiveIntensity = (0.95 + Math.sin(pulseTime * 2.0) * 0.08) * cageActive;
 
     const hx = curFocusSize.x * 0.5;
     const hy = curFocusSize.y * 0.5;
@@ -505,32 +595,38 @@ export function createSceneDirector(options: {
     beamGroup.rotation.x = smoothPY * 0.015;
 
     // Continuous mouse gimbal on active artifact group
-    root.rotation.y = Math.sin(p * Math.PI * 1.1) * 0.05 + smoothPX * 0.26;
-    root.rotation.x = smoothPY * 0.12;
+    root.rotation.y = smoothPX * 0.18;
+    root.rotation.x = smoothPY * 0.09;
 
-    // Camera spline + dolly-in ease + local right/up parallax
+    // Choreographed zoom-out -> orbit -> zoom-in camera + mobile portrait offsets
+    const portraitFactor = getPortraitFactor();
+    const mobileDistScale = 1 + portraitFactor * 0.45;
     if (reducedMotion) {
-      currentPos.set(...activeChapter.cameraPos);
-      currentLook.set(...activeChapter.lookAt);
+      targetPos.set(...activeChapter.cameraPos);
+      targetLook.set(...activeChapter.lookAt);
+      targetLook.y -= portraitFactor * 0.12;
+      targetPos.sub(targetLook).multiplyScalar(mobileDistScale).add(targetLook);
+      currentPos.copy(targetPos);
+      currentLook.copy(targetLook);
     } else {
-      posCurve.getPointAt(p, targetPos);
-      lookCurve.getPointAt(p, targetLook);
+      computeChoreographedCamera(chapters, p, targetPos, targetLook);
 
-      const dollyScale = 1 + (1 - smoothstep(0, 1, dollyProgress)) * 0.14;
-      targetPos.sub(targetLook).multiplyScalar(dollyScale).add(targetLook);
+      targetLook.y -= portraitFactor * 0.12;
+      const dollyScale = 1 + (1 - smoothstep(0, 1, dollyProgress)) * 0.1;
+      targetPos.sub(targetLook).multiplyScalar(mobileDistScale * dollyScale).add(targetLook);
 
       forwardVec.subVectors(targetLook, targetPos).normalize();
       rightVec.crossVectors(forwardVec, worldUp).normalize();
-      targetPos.addScaledVector(rightVec, smoothPX * 0.45);
-      targetPos.y += -smoothPY * 0.26;
+      targetPos.addScaledVector(rightVec, smoothPX * 0.34);
+      targetPos.y += -smoothPY * 0.2;
 
-      currentPos.lerp(targetPos, 0.11);
-      currentLook.lerp(targetLook, 0.12);
+      currentPos.lerp(targetPos, 0.12);
+      currentLook.lerp(targetLook, 0.13);
     }
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
 
-    lighting.update(p, activeChapter.focusCenter, activeChapter.accentColor, reducedMotion, activeChapter.index === 0);
+    lighting.update(p, activeChapter.focusCenter, activeChapter.accentColor, reducedMotion, hasActiveFocus);
     if (composer) composer.render();
     else renderer.render(scene, camera);
 

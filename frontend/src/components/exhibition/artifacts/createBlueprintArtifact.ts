@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { HARDWARE_ACCENTS, type QualityTier } from "../exhibitionManifest";
+import {
+  HARDWARE_ACCENTS,
+  computeZoneHighlight,
+  type QualityTier,
+} from "../exhibitionManifest";
 import { createRevealMaterial, setRevealGroup, type RevealMaterialHandle } from "../RevealMaterial";
 import type { ExhibitionArtifact } from "./artifactTypes";
 
@@ -11,11 +15,8 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 };
 
 /**
- * View 04 Artifact — Orthographic Blueprint Drafting Plate
- * Lifted architectural blueprint slate with bright titanium clamps and semantic rings:
- *   - Outer ring:  Cobalt  (#3B82F6 — Purpose & Origin)
- *   - Middle ring: Emerald (#10B981 — Anti-Tamper Security)
- *   - Inner core:  Amber   (#F59E0B — Compatibility & Adaptive LOD)
+ * View 04 Artifact (/about) — Monochrome-Base Orthographic Blueprint Plate.
+ * Concentric rings rest dark charcoal at idle and illuminate individually per active chapter.
  */
 export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifact {
   const isLow = quality === "low";
@@ -26,28 +27,39 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     return item;
   };
 
-  const plateMat = createRevealMaterial({ color: 0x1b263b, metalness: 0.24, roughness: 0.68, yBounds: [-0.8, 1.4] });
-  const clampMat = createRevealMaterial({ color: 0x8395ae, metalness: 0.85, roughness: 0.26, yBounds: [-0.8, 1.4] });
+  const plateMat = createRevealMaterial({ color: 0x131923, metalness: 0.24, roughness: 0.7, yBounds: [-0.8, 1.4] });
+  const clampMat = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds: [-0.8, 1.4] });
   const revealHandles: RevealMaterialHandle[] = [plateMat, clampMat];
   revealHandles.forEach((h) => track(h.material));
 
-  const makeLed = (hex: number) =>
+  const offBase = new THREE.Color(0x1a2230);
+  const blackColor = new THREE.Color(0x000000);
+  const tmpColor = new THREE.Color();
+
+  const makeLed = () =>
     track(
       new THREE.MeshStandardMaterial({
-        color: hex,
-        emissive: new THREE.Color(hex),
-        emissiveIntensity: 1.75,
-        roughness: 0.2,
+        color: 0x1a2230,
+        emissive: new THREE.Color(0x000000),
+        emissiveIntensity: 0,
+        roughness: 0.24,
         toneMapped: false,
       })
     );
 
-  const cobaltLed = makeLed(HARDWARE_ACCENTS.cobalt.num);
-  const emeraldLed = makeLed(HARDWARE_ACCENTS.emerald.num);
-  const amberLed = makeLed(HARDWARE_ACCENTS.amber.num);
+  const applyFocus = (mat: THREE.MeshStandardMaterial, hex: number, h: number) => {
+    tmpColor.setHex(hex);
+    mat.color.copy(offBase).lerp(tmpColor, h);
+    mat.emissive.copy(blackColor).lerp(tmpColor, h);
+    mat.emissiveIntensity = h * 1.22;
+  };
 
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.34 }));
-  const cobaltLineMat = track(new THREE.LineBasicMaterial({ color: HARDWARE_ACCENTS.cobalt.num, transparent: true, opacity: 0.85 }));
+  const cobaltLed = makeLed();
+  const emeraldLed = makeLed();
+  const amberLed = makeLed();
+
+  const wireMat = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.26 }));
+  const cobaltLineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.48 }));
 
   const root = new THREE.Group();
   const monolith = new THREE.Group();
@@ -95,7 +107,6 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
   }
   monolith.add(new THREE.LineSegments(track(new THREE.BufferGeometry().setFromPoints(tickPts)), wireMat));
 
-  // Color-coded concentric schematic rings
   const layerA = new THREE.Group();
   layerA.position.y = 0.24;
   monolith.add(layerA);
@@ -140,25 +151,31 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     update: (progress, dt, reducedMotion, activeChapter) => {
       const p = clamp(progress, 0, 1);
       elapsed += reducedMotion ? 0 : dt;
-      const reveal = Math.max(0.55, smoothstep(0.02, 0.24, p));
+      const reveal = Math.max(0.92, smoothstep(0.02, 0.2, p));
       setRevealGroup(revealHandles, reveal, activeChapter.accentColor);
 
-      const zone = activeChapter.activeZone;
-      const pulse = 1 + Math.sin(elapsed * 2.6) * 0.12;
-      cobaltLed.emissiveIntensity = (zone === "outer" || zone === "all" ? 2.35 : 1.05) * pulse;
-      emeraldLed.emissiveIntensity = (zone === "middle" || zone === "all" ? 2.35 : 1.05) * pulse;
-      amberLed.emissiveIntensity = (zone === "core" || zone === "all" ? 2.35 : 1.05) * pulse;
+      const outerH = computeZoneHighlight("purpose", p, ["outer", "all"]);
+      const middleH = computeZoneHighlight("purpose", p, ["middle", "all"]);
+      const coreH = computeZoneHighlight("purpose", p, ["core", "all"]);
+
+      applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, outerH);
+      applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, middleH);
+      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, coreH);
+
+      tmpColor.setHex(HARDWARE_ACCENTS.cobalt.num);
+      cobaltLineMat.color.setHex(0x334155).lerp(tmpColor, outerH);
+      cobaltLineMat.opacity = 0.32 + outerH * 0.55;
 
       const lift = smoothstep(0.12, 0.85, p);
       layerA.position.y = 0.18 + lift * 0.24;
       compassGroup.position.y = 0.38 + lift * 0.42;
 
       if (!reducedMotion) {
-        compassGroup.rotation.y += dt * 0.45;
-        layerA.rotation.y -= dt * 0.14;
+        compassGroup.rotation.y += dt * 0.38;
+        layerA.rotation.y -= dt * 0.12;
       }
 
-      return reveal;
+      return Math.max(outerH, middleH, coreH);
     },
     dispose: () => {
       disposables.forEach((d) => d.dispose());
