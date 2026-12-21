@@ -143,7 +143,7 @@ export function createSceneDirector(options: {
   renderer.setPixelRatio(dpr);
   renderer.setSize(getW(), getH());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.9;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x0c111a, 1);
   renderer.domElement.style.display = "block";
@@ -182,10 +182,10 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0x93c5fd,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 1.5,
-      roughness: 0.18,
+      emissiveIntensity: 1.25,
+      roughness: 0.22,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.78,
       toneMapped: false,
     })
   );
@@ -219,8 +219,8 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0xbfdbfe,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 1.6,
-      roughness: 0.18,
+      emissiveIntensity: 1.3,
+      roughness: 0.22,
       toneMapped: false,
     })
   );
@@ -280,7 +280,7 @@ export function createSceneDirector(options: {
     });
     composer = new EffectComposer(renderer, renderTarget);
     composer.addPass(new RenderPass(scene, camera));
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.32, 0.3, 1.06);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.3, 0.26, 1.1);
     outputPass = new OutputPass();
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
@@ -465,8 +465,8 @@ export function createSceneDirector(options: {
     focusHud.position.copy(curFocusCenter);
     focusHairline.scale.copy(curFocusSize);
     cageHairlineMat.opacity = cageActive * 0.18;
-    bracketMat.opacity = cageActive * 0.88;
-    bracketMat.emissiveIntensity = (1.4 + Math.sin(pulseTime * 2.2) * 0.18) * cageActive;
+    bracketMat.opacity = cageActive * 0.8;
+    bracketMat.emissiveIntensity = (1.2 + Math.sin(pulseTime * 2.2) * 0.1) * cageActive;
 
     const hx = curFocusSize.x * 0.5;
     const hy = curFocusSize.y * 0.5;
@@ -530,7 +530,7 @@ export function createSceneDirector(options: {
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
 
-    lighting.update(p, activeChapter.focusCenter, activeChapter.accentColor, reducedMotion);
+    lighting.update(p, activeChapter.focusCenter, activeChapter.accentColor, reducedMotion, activeChapter.index === 0);
     if (composer) composer.render();
     else renderer.render(scene, camera);
 

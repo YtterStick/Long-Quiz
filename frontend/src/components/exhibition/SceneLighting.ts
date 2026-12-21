@@ -6,7 +6,8 @@ export interface SceneLightingController {
     progress: number,
     focusCenter: [number, number, number],
     accentColorHex: number,
-    reducedMotion: boolean
+    reducedMotion: boolean,
+    isOverview?: boolean
   ) => void;
   dispose: () => void;
 }
@@ -43,11 +44,11 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Bright studio softboxes sculpting gunmetal, titanium fins, copper & glass cleanly
-  addLightformer(14, 5.5, 0xf8fafc, 1.9, [0, 8, 2.0], [0, 0, 0]);
-  addLightformer(12, 6, 0xe2e8f0, 2.1, [-5.5, 3.8, -7], [0, 0, 0]);
-  addLightformer(10, 5.5, 0xe2e8f0, 1.45, [8.5, 2.5, 4.5], [0, 0, 0]);
-  addLightformer(8, 4, 0x3b82f6, 0.75, [-3, -3.2, 4], [0, 0, 0]);
+  // Restrained studio softboxes for crisp, stealthy hardware speculars (no blue bottom-left spill)
+  addLightformer(14, 5.5, 0xe2e8f0, 1.45, [0, 8, 2.0], [0, 0, 0]);
+  addLightformer(12, 6, 0xcbd5e1, 1.55, [-5.5, 3.8, -7], [0, 0, 0]);
+  addLightformer(10, 5.5, 0xcbd5e1, 1.1, [8.5, 2.5, 4.5], [0, 0, 0]);
+  addLightformer(8, 3.5, 0x1e293b, 0.18, [-3, -3.2, 4], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -97,30 +98,31 @@ export function createSceneLighting(
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.78;
+    scene.environmentIntensity = 0.56;
   } else {
-    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.95);
+    const hemi = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.7);
     scene.add(hemi);
   }
 
-  const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.34 : 0.48);
+  const ambient = new THREE.AmbientLight(0xcbd5e1, quality === "high" ? 0.18 : 0.28);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, quality === "high" ? 1.25 : 1.45);
+  const keyLight = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.05 : 1.2);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  // Dedicated front-interior fill light so motherboard, AIO, GPU fins, and RAM are clearly sculpted
-  const interiorFill = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.15 : 1.25);
+  // Restrained front-interior fill light so internal geometry reads cleanly without washing out contrast
+  const interiorFill = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 0.68 : 0.8);
   interiorFill.position.set(3.8, 1.8, 5.2);
   scene.add(interiorFill);
 
-  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.85 : 2.0);
+  // Crisp, thin, low-intensity back rim to separate the dark chassis silhouette cleanly
+  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.1 : 1.25);
   backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
-  // Dynamic color-tracking spotlight that follows and illuminates the active subsystem
-  const focusLight = new THREE.PointLight(0x3b82f6, 7.5, 6.2, 1.6);
+  // Subtle color-tracking point light — kept very low on overview, ramped gently on focused chapters
+  const focusLight = new THREE.PointLight(0x3b82f6, 0.85, 5.2, 1.8);
   focusLight.position.set(0.6, 0.6, 1.2);
   scene.add(focusLight);
 
@@ -146,12 +148,14 @@ export function createSceneLighting(
   scene.add(contactShadow);
 
   return {
-    update: (_progress, focusCenter, accentColorHex, reducedMotion) => {
+    update: (_progress, focusCenter, accentColorHex, reducedMotion, isOverview = false) => {
       targetFocusPos.set(focusCenter[0] + 0.55, focusCenter[1] + 0.35, focusCenter[2] + 0.72);
       targetAccentColor.setHex(accentColorHex);
       const t = reducedMotion ? 1 : 0.1;
       focusLight.position.lerp(targetFocusPos, t);
       focusLight.color.lerp(targetAccentColor, t);
+      const targetIntensity = isOverview ? 0.8 : 2.6;
+      focusLight.intensity += (targetIntensity - focusLight.intensity) * t;
     },
     dispose: () => {
       scene.environment = null;

@@ -39,8 +39,8 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       new THREE.MeshStandardMaterial({
         color: ledHex,
         emissive: new THREE.Color(ledHex),
-        emissiveIntensity: 0.75,
-        roughness: 0.2,
+        emissiveIntensity: 0.25,
+        roughness: 0.22,
         metalness: 0.08,
         toneMapped: false,
       })
@@ -71,8 +71,8 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     new THREE.MeshStandardMaterial({
       color: HARDWARE_ACCENTS.cobalt.num,
       emissive: new THREE.Color(HARDWARE_ACCENTS.cobalt.num),
-      emissiveIntensity: 0.65,
-      roughness: 0.2,
+      emissiveIntensity: 0.22,
+      roughness: 0.22,
       toneMapped: false,
     })
   );
@@ -81,11 +81,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     new THREE.MeshStandardMaterial({
       color: 0x60a5fa,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 0.75,
+      emissiveIntensity: 0.35,
       roughness: 0.28,
       metalness: 0.4,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.22,
     })
   );
 
@@ -589,7 +589,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       const glassRev = smoothstep(0.8, 0.9, p);
 
       const heroFade = 1 - smoothstep(0.07, 0.17, p);
-      heroFrameMat.opacity = heroFade * 0.3;
+      heroFrameMat.opacity = heroFade * 0.22;
       heroFramesGroup.visible = heroFade > 0.01;
       heroFrameItems.forEach((item, idx) => {
         item.group.position.z = item.baseZ;
@@ -606,20 +606,30 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       glassTrimReveal.uniforms.uScanColor.value.setHex(accentHex);
       glassEdgeMat.color.setHex(accentHex);
 
-      // Surge active subsystem's semantic LEDs brightly (2.35) while keeping others warmly lit (0.55)
-      const pulse = 1 + Math.sin(pulseTime * 2.8) * 0.12;
-      const all = zone === "all";
-      chassisMats.led.emissiveIntensity = ((zone === "chassis" || zone === "psu" || all) ? 2.35 : 0.6) * pulse;
-      moboMats.led.emissiveIntensity = ((zone === "mobo" || all) ? 2.35 : 0.6) * pulse;
-      cpuMats.led.emissiveIntensity = ((zone === "cpu" || zone === "radiator" || all) ? 2.4 : 0.65) * pulse;
-      ramMats.led.emissiveIntensity = ((zone === "ram" || all) ? 2.35 : 0.6) * pulse;
-      gpuMats.led.emissiveIntensity = ((zone === "gpu" || all) ? 2.35 : 0.65) * pulse;
+      // Emissive discipline: keep ALL subsystems subtle (0.2–0.32) on 01 / OVERVIEW,
+      // and only ramp the actively focused subsystem to 1.2–1.5 during close-up chapters.
+      const isOverview = activeChapter.index === 0 || zone === "all";
+      const pulse = 1 + Math.sin(pulseTime * 2.4) * 0.08;
+      const idleLed = 0.24;
+      const activeLed = 1.32;
+      const chassisActive = !isOverview && (zone === "chassis" || zone === "psu");
+      const moboActive = !isOverview && zone === "mobo";
+      const cpuActive = !isOverview && (zone === "cpu" || zone === "radiator");
+      const ramActive = !isOverview && zone === "ram";
+      const gpuActive = !isOverview && zone === "gpu";
+      const fansActive = !isOverview && (zone === "fans" || zone === "radiator" || zone === "chassis");
+
+      chassisMats.led.emissiveIntensity = (chassisActive ? activeLed : isOverview ? 0.22 : idleLed) * pulse;
+      moboMats.led.emissiveIntensity = (moboActive ? activeLed : idleLed) * pulse;
+      cpuMats.led.emissiveIntensity = (cpuActive ? 1.38 : idleLed + 0.02) * pulse;
+      ramMats.led.emissiveIntensity = (ramActive ? activeLed : isOverview ? 0.22 : idleLed) * pulse;
+      gpuMats.led.emissiveIntensity = (gpuActive ? 1.36 : idleLed) * pulse;
 
       // Dynamically tint 120mm cooling fan halos to active chapter semantic color
       targetHaloColor.setHex(accentHex);
       fanHaloMat.color.lerp(targetHaloColor, reducedMotion ? 1 : 0.12);
       fanHaloMat.emissive.lerp(targetHaloColor, reducedMotion ? 1 : 0.12);
-      fanHaloMat.emissiveIntensity = ((zone === "fans" || zone === "radiator" || zone === "chassis" || all) ? 2.05 : 0.72) * pulse;
+      fanHaloMat.emissiveIntensity = (fansActive ? 1.26 : isOverview ? 0.24 : 0.28) * pulse;
 
       chassisGroup.position.y = (1 - chassisSeat) * 0.24;
       const mOff = 1 - moboSeat;

@@ -128,21 +128,30 @@ export function ExhibitionStageHud({
                 visibility: env.opacity < 0.01 ? "hidden" : "visible",
               }}
             >
-              <div className="mx-auto w-full max-w-4xl text-center pt-2">
+              {/* Subtle dark gradient vignettes behind hero title/subtitle and bottom description for crisp contrast */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 52% 28% at 50% 18%, rgba(8,11,17,0.72) 0%, rgba(8,11,17,0) 76%), linear-gradient(to top, rgba(8,11,17,0.88) 0%, rgba(8,11,17,0.48) 22%, rgba(8,11,17,0) 46%)",
+                }}
+              />
+              <div className="relative z-10 mx-auto w-full max-w-4xl text-center pt-2">
                 <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#94A3B8] mb-3">
                   {chapter.eyebrow}
                 </p>
-                <h1 className="font-display text-[clamp(3.8rem,11vw,8.6rem)] font-bold tracking-[-0.045em] leading-[0.92] text-[#F1F5F9] select-none drop-shadow-[0_4px_24px_rgba(12,17,26,0.85)]">
+                <h1 className="font-display text-[clamp(3.8rem,11vw,8.6rem)] font-bold tracking-[-0.045em] leading-[0.92] text-[#F1F5F9] select-none drop-shadow-[0_4px_24px_rgba(8,11,17,0.92)]">
                   {chapter.title}
                 </h1>
-                <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-[#3B82F6]">
+                <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-[#60A5FA] drop-shadow-[0_2px_10px_rgba(8,11,17,0.95)]">
                   Developed by an STI Teacher · For STI Faculty &amp; Students
                 </p>
               </div>
 
               <div className="flex-1" aria-hidden="true" />
 
-              <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-5 md:grid-cols-12 items-end">
+              <div className="relative z-10 mx-auto w-full max-w-6xl grid grid-cols-1 gap-5 md:grid-cols-12 items-end">
                 <div className="md:col-span-5 flex items-stretch gap-3.5">
                   <span className="w-[2px] bg-[#3B82F6] shrink-0" aria-hidden="true" />
                   <button
@@ -212,8 +221,8 @@ export function ExhibitionStageHud({
               className="pointer-events-none absolute inset-0"
               style={{
                 background: isRight
-                  ? "radial-gradient(ellipse 58% 54% at 88% 88%, rgba(12,17,26,0.88) 0%, rgba(12,17,26,0) 72%)"
-                  : "radial-gradient(ellipse 58% 54% at 12% 88%, rgba(12,17,26,0.88) 0%, rgba(12,17,26,0) 72%)",
+                  ? "radial-gradient(ellipse 62% 56% at 88% 88%, rgba(8,11,17,0.92) 0%, rgba(8,11,17,0) 74%)"
+                  : "radial-gradient(ellipse 62% 56% at 12% 88%, rgba(8,11,17,0.92) 0%, rgba(8,11,17,0) 74%)",
               }}
             />
             <div className="relative z-10 mx-auto w-full max-w-6xl flex flex-col">
