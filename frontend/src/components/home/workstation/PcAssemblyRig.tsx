@@ -152,9 +152,9 @@ export function PcAssemblyRig({
     renderer.setPixelRatio(dpr);
     renderer.setSize(getWidth(), getHeight());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 0.94;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x080b11, 1);
+    renderer.setClearColor(0x0c111a, 1);
 
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -162,7 +162,7 @@ export function PcAssemblyRig({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080b11);
+    scene.background = new THREE.Color(0x0c111a);
 
     const camera = new THREE.PerspectiveCamera(34, getWidth() / getHeight(), 0.1, 80);
 

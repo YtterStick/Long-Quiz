@@ -153,14 +153,14 @@ export function StageHud({
       {/* Minimalist Hardware Loading Progress Gate */}
       <div
         aria-hidden={ready}
-        className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#080B11] transition-opacity duration-500 ${
+        className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0C111A] transition-opacity duration-500 ${
           ready ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-auto"
         }`}
       >
         <div className="w-56 space-y-3">
           <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.22em]">
-            <span className="text-[#F3F4F6] font-medium">EVALO</span>
-            <span className="text-[#60A5FA]">{Math.min(100, Math.round(loadProgress))}%</span>
+            <span className="text-[#F1F5F9] font-medium">EVALO</span>
+            <span className="text-[#3B82F6]">{Math.min(100, Math.round(loadProgress))}%</span>
           </div>
           <div className="h-[2px] w-full bg-[#1E293B] overflow-hidden">
             <div
@@ -170,6 +170,16 @@ export function StageHud({
           </div>
         </div>
       </div>
+
+      {/* Subtle Edge Vignette framing the 3D hardware without crushing shadows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[5]"
+        style={{
+          background:
+            "radial-gradient(ellipse 78% 72% at 50% 48%, rgba(12,17,26,0) 42%, rgba(8,11,17,0.58) 100%)",
+        }}
+      />
 
       {/* Interactive Central 3D Click-to-Inspect Zone (strictly behind HUD buttons at z-10) */}
       {activeIdx > 0 && !inspectedStage && (
@@ -191,15 +201,15 @@ export function StageHud({
       <div
         ref={reticleRef}
         aria-hidden="true"
-        className="hidden lg:flex fixed top-0 left-0 z-20 h-24 w-24 flex-col items-center justify-center gap-1 rounded-full border border-white/30 bg-[#080B11]/55 backdrop-blur-xs pointer-events-none transition-opacity duration-200"
+        className="hidden lg:flex fixed top-0 left-0 z-20 h-24 w-24 flex-col items-center justify-center gap-1 rounded-full border border-white/25 bg-[#0C111A]/60 backdrop-blur-xs pointer-events-none transition-opacity duration-200"
         style={{ opacity: 0, willChange: "transform, opacity" }}
       >
         <svg width="10" height="24" viewBox="0 0 10 24" fill="none" aria-hidden="true">
-          <path d="M5 1V23" stroke="#F3F4F6" strokeWidth="1" />
-          <path d="M2 4L5 1L8 4" stroke="#60A5FA" strokeWidth="1" />
-          <path d="M2 20L5 23L8 20" stroke="#60A5FA" strokeWidth="1" />
+          <path d="M5 1V23" stroke="#F1F5F9" strokeWidth="1" />
+          <path d="M2 4L5 1L8 4" stroke="#3B82F6" strokeWidth="1" />
+          <path d="M2 20L5 23L8 20" stroke="#3B82F6" strokeWidth="1" />
         </svg>
-        <span className="font-mono text-[7px] tracking-[0.18em] text-[#F3F4F6] uppercase">
+        <span className="font-mono text-[7px] tracking-[0.18em] text-[#F1F5F9] uppercase">
           Click &amp; Inspect
         </span>
       </div>
@@ -211,13 +221,13 @@ export function StageHud({
         style={{
           opacity: stage01Env.opacity,
           background:
-            "radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.14) 0%, rgba(8, 11, 17, 0) 60%)",
+            "radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.12) 0%, rgba(12, 17, 26, 0) 60%)",
         }}
       />
 
-      {/* ── STAGE 01: Heroic Establishing Layout in Front of Staggered White 3D Frames ── */}
+      {/* ── STAGE 01: Heroic Establishing Layout (Clear of bottom baseline bar) ── */}
       <div
-        className="absolute inset-0 z-20 flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-20 pb-16"
+        className="absolute inset-0 z-20 flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-24 pb-24"
         style={{
           opacity: stage01Env.opacity,
           transform: `translate3d(0, ${stage01Env.translateY.toFixed(1)}px, 0)`,
@@ -225,16 +235,14 @@ export function StageHud({
           visibility: stage01Env.opacity < 0.01 ? "hidden" : "visible",
         }}
       >
-        <div className="flex-1" aria-hidden="true" />
-
-        <div className="mx-auto w-full max-w-5xl text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#CBD5E1] md:text-right md:pr-[16%] mb-1">
+        <div className="mx-auto w-full max-w-4xl text-center pt-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-[#94A3B8] mb-3">
             {stage01.eyebrow}
           </p>
-          <h1 className="font-display text-[clamp(4.1rem,12.5vw,9.8rem)] font-bold tracking-[-0.045em] leading-[0.88] text-[#F3F4F6] select-none drop-shadow-[0_4px_28px_rgba(8,11,17,0.85)]">
+          <h1 className="font-display text-[clamp(3.8rem,11vw,8.6rem)] font-bold tracking-[-0.045em] leading-[0.92] text-[#F1F5F9] select-none drop-shadow-[0_4px_24px_rgba(12,17,26,0.85)]">
             {stage01.title}
           </h1>
-          <p className="mt-4 font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#60A5FA]">
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-[#3B82F6]">
             Developed by an STI Teacher · For STI Faculty &amp; Students
           </p>
         </div>
@@ -247,11 +255,11 @@ export function StageHud({
             <button
               type="button"
               onClick={() => onJumpToStep(1)}
-              className="group flex flex-col justify-center gap-0.5 text-left cursor-pointer"
+              className="group flex flex-col justify-center gap-1 text-left cursor-pointer"
             >
-              <span className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#F3F4F6] flex items-center gap-1.5">
+              <span className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#F1F5F9] flex items-center gap-1.5">
                 Scroll Down
-                <ArrowDown className="h-3.5 w-3.5 text-[#60A5FA] transition-transform group-hover:translate-y-0.5" />
+                <ArrowDown className="h-3.5 w-3.5 text-[#3B82F6] transition-transform group-hover:translate-y-0.5" />
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#94A3B8]">
                 To Explore Evalo
@@ -266,7 +274,7 @@ export function StageHud({
             <div className="flex flex-wrap items-center md:justify-end gap-3">
               <Link
                 href={isLoggedIn ? dashboardHref : "/login"}
-                className="inline-flex items-center gap-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
+                className="inline-flex items-center gap-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
               >
                 <MicrosoftLogo className="h-3.5 w-3.5" />
                 <span>{isLoggedIn ? "Open Dashboard" : "Continue with Microsoft"}</span>
@@ -274,7 +282,7 @@ export function StageHud({
               <button
                 type="button"
                 onClick={() => onScrollToSection("#showcase")}
-                className="inline-flex items-center gap-1.5 border border-[#37455C] hover:border-[#F3F4F6] bg-[#080B11]/65 text-[#F3F4F6] px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 border border-white/20 hover:border-[#3B82F6] bg-[#0C111A]/75 text-[#F1F5F9] px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
               >
                 <span>Live Showcase</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -295,16 +303,17 @@ export function StageHud({
           isLast
         );
         const reveal = computeStageLocalReveal(progress, stage);
-        const clipBottomPct = Math.max(0, (1 - reveal) * 22);
         const isRight = stage.align === "right";
+        const contentOpacity = opacity * (0.25 + reveal * 0.75);
+        const contentShift = (1 - reveal) * 10;
 
         return (
           <div
             key={stage.anchor}
-            className="absolute inset-0 z-20 flex items-end px-6 sm:px-12 lg:px-20 pb-24 lg:pb-20 pointer-events-none"
+            className="absolute inset-0 z-20 flex items-end px-6 sm:px-12 lg:px-24 pb-24 lg:pb-24 pointer-events-none"
             style={{
-              opacity,
-              transform: `translate3d(0, ${translateY.toFixed(1)}px, 0)`,
+              opacity: contentOpacity,
+              transform: `translate3d(0, ${(translateY + contentShift).toFixed(1)}px, 0)`,
               visibility: opacity < 0.01 ? "hidden" : "visible",
             }}
           >
@@ -314,47 +323,46 @@ export function StageHud({
               className="pointer-events-none absolute inset-0"
               style={{
                 background: isRight
-                  ? "radial-gradient(ellipse 60% 55% at 88% 92%, rgba(8,11,17,0.86) 0%, rgba(8,11,17,0) 74%)"
-                  : "radial-gradient(ellipse 60% 55% at 12% 92%, rgba(8,11,17,0.86) 0%, rgba(8,11,17,0) 74%)",
+                  ? "radial-gradient(ellipse 58% 54% at 88% 88%, rgba(12,17,26,0.88) 0%, rgba(12,17,26,0) 72%)"
+                  : "radial-gradient(ellipse 58% 54% at 12% 88%, rgba(12,17,26,0.88) 0%, rgba(12,17,26,0) 72%)",
               }}
             />
             <div className="relative z-10 mx-auto w-full max-w-6xl flex flex-col">
               <div
-                className={`max-w-md space-y-2.5 ${
+                className={`max-w-md space-y-3 ${
                   isRight ? "ml-auto text-right items-end" : "mr-auto text-left items-start"
                 } flex flex-col`}
-                style={{
-                  clipPath: `inset(0 0 ${clipBottomPct.toFixed(1)}% 0)`,
-                }}
               >
-                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#60A5FA] drop-shadow-[0_2px_10px_rgba(8,11,17,0.9)]">
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.26em] text-[#3B82F6]">
                   {stage.eyebrow}
                 </p>
 
-                <h2 className="font-display text-[clamp(2.2rem,4.8vw,4.25rem)] font-bold tracking-[-0.038em] leading-[0.98] text-[#F3F4F6] drop-shadow-[0_4px_24px_rgba(8,11,17,0.95)]">
+                <h2 className="font-display text-[clamp(2.2rem,4.6vw,4rem)] font-bold tracking-[-0.036em] leading-[1.02] text-[#F1F5F9]">
                   {stage.title}
                 </h2>
 
-                <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] max-w-sm drop-shadow-[0_2px_12px_rgba(8,11,17,0.95)]">
+                <p className="font-sans text-sm leading-relaxed text-[#CBD5E1] max-w-sm">
                   {stage.tagline}
                 </p>
 
+                <div className="h-px w-full bg-white/[0.12] my-0.5" aria-hidden="true" />
+
                 <div
-                  className={`flex flex-wrap items-center gap-3 pt-1.5 ${
+                  className={`flex flex-wrap items-center gap-3.5 ${
                     isRight ? "justify-end" : "justify-start"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => openInspect(stage)}
-                    className={`inline-flex items-center gap-2 border border-white/25 hover:border-[#60A5FA] bg-[#080B11]/65 backdrop-blur-sm px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F3F4F6] hover:text-[#60A5FA] transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-2 border border-white/25 hover:border-[#3B82F6] bg-[#0C111A]/75 backdrop-blur-sm px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F1F5F9] hover:text-[#3B82F6] transition-colors cursor-pointer ${
                       opacity > 0.35 ? "pointer-events-auto" : "pointer-events-none"
                     }`}
                   >
                     <span>Inspect Module</span>
-                    <Plus className="h-3 w-3 text-[#60A5FA]" />
+                    <Plus className="h-3 w-3 text-[#3B82F6]" />
                   </button>
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#64748B]">
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#64748B]">
                     {stage.specLine}
                   </span>
                 </div>
@@ -369,9 +377,9 @@ export function StageHud({
         aria-label="Showcase stages"
         className="hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 flex-col items-start gap-2.5 pointer-events-auto"
       >
-        <div className="font-mono text-[10px] tracking-[0.22em] text-[#CBD5E1]">
-          <span className="text-[#60A5FA] font-semibold">{activeStage.code}</span>
-          <span className="text-[#64748B]"> / {totalCode}</span>
+        <div className="font-mono text-[10px] tracking-[0.22em] text-[#94A3B8]">
+          <span className="text-[#3B82F6] font-semibold">{activeStage.code}</span>
+          <span className="text-[#475569]"> / {totalCode}</span>
         </div>
 
         <div className="relative flex flex-col gap-2.5 py-1 pl-2">
@@ -399,13 +407,15 @@ export function StageHud({
                 <span
                   className={`relative z-10 h-2 w-2 border transition-colors ${
                     isActive
-                      ? "border-[#60A5FA] bg-[#3B82F6]"
-                      : "border-[#334155] bg-[#080B11] group-hover:border-[#F3F4F6]"
+                      ? "border-[#3B82F6] bg-[#3B82F6]"
+                      : "border-[#1E293B] bg-[#0C111A] group-hover:border-[#94A3B8]"
                   }`}
                 />
                 <span
                   className={`font-mono text-[9px] tracking-[0.18em] transition-colors ${
-                    isActive ? "text-[#F3F4F6]" : "text-[#64748B] group-hover:text-[#CBD5E1]"
+                    isActive
+                      ? "text-[#F1F5F9] font-medium"
+                      : "text-[#475569]/75 group-hover:text-[#CBD5E1]"
                   }`}
                 >
                   {stage.railLabel}
@@ -417,7 +427,7 @@ export function StageHud({
       </nav>
 
       {/* ── Compact Mobile/Tablet Step Selector ── */}
-      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 border border-[#1E293B] bg-[#080B11]/85 backdrop-blur-md px-2 py-1.5 pointer-events-auto">
+      <div className="lg:hidden absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 border border-[#1E293B] bg-[#0C111A]/85 backdrop-blur-md px-2 py-1.5 pointer-events-auto">
         {BUILD_STAGES.map((stage, idx) => {
           const isActive = idx === activeIdx;
           return (
@@ -427,7 +437,7 @@ export function StageHud({
               onClick={() => onJumpToStep(stage.index)}
               aria-current={isActive ? "step" : undefined}
               className={`px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] transition-colors cursor-pointer ${
-                isActive ? "bg-[#2563EB] text-white" : "text-[#94A3B8] hover:text-[#F3F4F6]"
+                isActive ? "bg-[#3B82F6] text-white" : "text-[#64748B] hover:text-[#F1F5F9]"
               }`}
             >
               {stage.code}

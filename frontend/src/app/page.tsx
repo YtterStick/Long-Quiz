@@ -169,7 +169,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#080B11] text-[#F3F4F6] overflow-x-clip selection:bg-[#2563EB] selection:text-white">
+    <div className="relative min-h-screen bg-[#0C111A] text-[#F1F5F9] overflow-x-clip selection:bg-[#3B82F6] selection:text-white">
       {/* Single Scroll Owner: Lenis + GSAP ScrollTrigger (Vertical 3D + Horizontal Showcase) */}
       <ScrollEngine
         stageRef={stageContainerRef}
@@ -221,7 +221,7 @@ export default function HomePage() {
         </section>
 
         {/* ── POST-ASSEMBLY ARCHITECTURAL SECTIONS (Evalo Midnight Slate) ── */}
-        <div className="relative bg-[#080B11]/90 backdrop-blur-xs border-t border-[#1E293B]">
+        <div className="relative bg-[#0C111A]/92 backdrop-blur-xs border-t border-[#1E293B]">
           {/* 09. VISION, MISSION & STI TEACHER ATTRIBUTION */}
           <section
             id="vision"

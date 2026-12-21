@@ -33,7 +33,7 @@ export interface RevealMaterialHandle {
 export function createRevealMaterial(options: RevealMaterialOptions): RevealMaterialHandle {
   const {
     yBounds = [-2.0, 2.0],
-    draftColor = 0x0c111b,
+    draftColor = 0x161d2b,
     scanColor = 0x3b82f6,
     ...matParams
   } = options;

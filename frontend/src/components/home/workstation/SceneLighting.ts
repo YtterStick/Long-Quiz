@@ -15,7 +15,7 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x04060a);
+  envScene.background = new THREE.Color(0x0b1019);
 
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
@@ -42,11 +42,11 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Restrained studio lightformers calibrated for dark-hardware product photography
-  addLightformer(12, 4.5, 0xe2e8f0, 1.05, [0, 8, 1.5], [0, 0, 0]); // Overhead softbox
-  addLightformer(10, 5.5, 0xdbeafe, 1.35, [-5, 3.2, -7], [0, 0, 0]); // Cool rear rim
-  addLightformer(7, 4.5, 0x94a3b8, 0.75, [8, 2, 3.5], [0, 0, 0]); // Subtle side glass fill
-  addLightformer(6, 3, 0x3b82f6, 0.55, [-3, -3.4, 4], [0, 0, 0]); // Restrained cobalt bounce
+  // Balanced cool-neutral studio lightformers so chassis edges separate cleanly without voids
+  addLightformer(13, 5, 0xe2e8f0, 1.35, [0, 8, 1.5], [0, 0, 0]); // Overhead softbox
+  addLightformer(11, 6, 0xf1f5f9, 1.65, [-5.5, 3.5, -7], [0, 0, 0]); // Cool-white rear rim
+  addLightformer(8, 5, 0xcbd5e1, 0.95, [8, 2.2, 3.5], [0, 0, 0]); // Side glass fill
+  addLightformer(6, 3, 0x3b82f6, 0.5, [-3, -3.4, 4], [0, 0, 0]); // Restrained cobalt bounce
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -93,38 +93,38 @@ export function createSceneLighting(
   renderer: THREE.WebGLRenderer,
   quality: QualityTier = "high"
 ): SceneLightingController {
-  scene.fog = new THREE.FogExp2(0x080b11, 0.048);
+  scene.fog = new THREE.FogExp2(0x0c111a, 0.044);
 
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.4;
+    scene.environmentIntensity = 0.56;
   } else {
-    const hemi = new THREE.HemisphereLight(0xcbd5e1, 0x0b101b, 0.55);
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x111827, 0.72);
     scene.add(hemi);
   }
 
-  // Deep shadow-preserving studio lighting (zero washout)
-  const ambient = new THREE.AmbientLight(0xcbd5e1, quality === "high" ? 0.15 : 0.28);
+  // Sculpted cool-neutral studio lighting eliminating crushed black voids
+  const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.24 : 0.36);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 0.82 : 1.05);
+  const keyLight = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.0 : 1.2);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  const backRim = new THREE.DirectionalLight(0xdbeafe, quality === "high" ? 1.15 : 1.35);
-  backRim.position.set(-5.5, 4.2, -6.5);
+  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.55 : 1.75);
+  backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
   // Subtle internal Cobalt accent light
-  const cobaltAccent = new THREE.PointLight(0x3b82f6, 2.6, 12, 1.8);
+  const cobaltAccent = new THREE.PointLight(0x3b82f6, 2.8, 12, 1.8);
   cobaltAccent.position.set(-1.4, 0.6, 2.4);
   scene.add(cobaltAccent);
 
   // Grounded slate blueprint floor grid + contact shadow
   const gridDivisions = quality === "high" ? 36 : 20;
-  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x1e293b, 0x0f172a);
+  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x243247, 0x141d2b);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 
@@ -135,7 +135,7 @@ export function createSceneLighting(
     map: shadowTex,
     transparent: true,
     depthWrite: false,
-    opacity: 0.94,
+    opacity: 0.86,
   });
   const contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
   contactShadow.position.set(0, -2.01, 0);

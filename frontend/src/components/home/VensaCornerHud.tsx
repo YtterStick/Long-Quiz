@@ -56,19 +56,19 @@ export function VensaCornerHud() {
 
   return (
     <>
-      {/* Top-Left Evalo Hardware Axis Emblem (Evalo Midnight Slate + Cobalt) */}
+      {/* Top-Left Evalo Hardware Axis Emblem */}
       <Link
         href="/"
         aria-label="Evalo Home"
-        className="fixed top-5 left-5 z-50 flex items-center gap-2.5 bg-[#161B24]/92 backdrop-blur-md border border-[#263040] px-3.5 py-2.5 hover:border-[#3B82F6] transition-colors"
+        className="fixed top-5 left-5 z-50 flex items-center gap-2.5 bg-[#0C111A]/85 backdrop-blur-md border border-[#1E293B] px-3.5 py-2 hover:border-[#3B82F6] transition-colors"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3V21" stroke="#3B82F6" strokeWidth="1.8" />
-          <path d="M12 12L20 7.5" stroke="#60A5FA" strokeWidth="1.8" />
-          <path d="M12 12L4 16.5" stroke="#F3F4F6" strokeWidth="1.4" />
+          <path d="M12 12L20 7.5" stroke="#3B82F6" strokeWidth="1.8" />
+          <path d="M12 12L4 16.5" stroke="#F1F5F9" strokeWidth="1.4" />
           <circle cx="12" cy="12" r="2" fill="#3B82F6" />
         </svg>
-        <span className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#F3F4F6]">
+        <span className="font-display text-xs font-bold uppercase tracking-[0.18em] text-[#F1F5F9]">
           Evalo
         </span>
       </Link>
@@ -78,14 +78,14 @@ export function VensaCornerHud() {
         type="button"
         onClick={() => setNavOpen(true)}
         aria-label="Open navigation overlay"
-        className="fixed top-5 right-5 z-50 flex flex-col items-center gap-1.5 bg-[#161B24]/88 backdrop-blur-md border border-[#263040] px-3.5 py-2.5 hover:border-[#3B82F6] transition-colors cursor-pointer"
+        className="fixed top-5 right-5 z-50 flex flex-col items-center gap-1 bg-[#0C111A]/85 backdrop-blur-md border border-[#1E293B] px-3 py-2 hover:border-[#3B82F6] transition-colors cursor-pointer"
       >
-        <span className="flex items-end gap-1 h-4" aria-hidden="true">
-          <span className="w-[1.5px] h-2 bg-[#CBD5E1]" />
-          <span className="w-[1.5px] h-3 bg-[#F3F4F6]" />
-          <span className="w-[1.5px] h-4 bg-[#3B82F6]" />
+        <span className="flex items-end gap-1 h-3.5" aria-hidden="true">
+          <span className="w-[1.5px] h-1.5 bg-[#94A3B8]" />
+          <span className="w-[1.5px] h-2.5 bg-[#F1F5F9]" />
+          <span className="w-[1.5px] h-3.5 bg-[#3B82F6]" />
         </span>
-        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.24em] text-[#F3F4F6]">
+        <span className="font-mono text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#F1F5F9]">
           Nav
         </span>
       </button>
@@ -93,7 +93,7 @@ export function VensaCornerHud() {
       {/* Far-Right Razor-Thin Scroll Progress Bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 right-0 bottom-0 z-40 w-[2px] bg-[#263040] pointer-events-none"
+        className="fixed top-0 right-0 bottom-0 z-40 w-[2px] bg-[#1E293B] pointer-events-none"
       >
         <motion.div
           className="h-full w-full origin-top bg-[#3B82F6]"
@@ -101,45 +101,47 @@ export function VensaCornerHud() {
         />
       </div>
 
-      {/* Bottom-Left Sound Pill + Attribution */}
-      <div className="fixed bottom-5 left-5 z-40 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={toggleSound}
-          className="inline-flex items-center gap-1.5 border border-[#263040] bg-[#161B24]/88 backdrop-blur-md px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#F3F4F6] hover:border-[#3B82F6] transition-colors cursor-pointer"
-        >
-          {soundOn ? (
-            <Volume2 className="h-3 w-3 text-[#60A5FA]" />
-          ) : (
-            <VolumeX className="h-3 w-3 text-[#94A3B8]" />
-          )}
-          <span>{soundOn ? "Sound On" : "Click For Sound"}</span>
-        </button>
-        <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B]">
-          © {new Date().getFullYear()} Evalo · STI Teacher Built
-        </span>
-      </div>
-
-      {/* Bottom-Right Sign In Pill + Mini Equalizer */}
-      <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
-        <div className="hidden sm:flex items-end gap-[2px] h-3 px-1" aria-hidden="true">
-          {[0.4, 0.9, 0.6, 1].map((h, i) => (
-            <span
-              key={i}
-              className={`w-[2px] bg-[#3B82F6] transition-all duration-300 ${
-                soundOn ? "animate-pulse" : "opacity-35"
-              }`}
-              style={{ height: `${soundOn ? h * 12 : 4}px` }}
-            />
-          ))}
+      {/* Unified Calm Bottom Baseline Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 h-12 px-5 sm:px-6 border-t border-white/[0.07] bg-[#0C111A]/75 backdrop-blur-md flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#CBD5E1] hover:text-[#3B82F6] transition-colors cursor-pointer"
+          >
+            {soundOn ? (
+              <Volume2 className="h-3.5 w-3.5 text-[#3B82F6]" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-[#64748B]" />
+            )}
+            <span>{soundOn ? "Sound On" : "Click For Sound"}</span>
+          </button>
+          <span className="hidden md:block h-3 w-px bg-[#1E293B]" aria-hidden="true" />
+          <span className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.18em] text-[#64748B]">
+            © {new Date().getFullYear()} Evalo · STI Teacher Built
+          </span>
         </div>
-        <Link
-          href={!loading && user ? dashboardHref : "/login"}
-          className="inline-flex items-center gap-2 border border-[#37455C] bg-[#161B24]/90 backdrop-blur-md px-4 py-2 font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F3F4F6] hover:bg-[#2563EB] hover:border-[#2563EB] transition-colors"
-        >
-          <span>{!loading && user ? "Open Dashboard" : "Sign In"}</span>
-          <ArrowRight className="h-3 w-3" />
-        </Link>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-end gap-[2px] h-3" aria-hidden="true">
+            {[0.4, 0.9, 0.6, 1].map((h, i) => (
+              <span
+                key={i}
+                className={`w-[2px] bg-[#3B82F6] transition-all duration-300 ${
+                  soundOn ? "animate-pulse" : "opacity-30"
+                }`}
+                style={{ height: `${soundOn ? h * 12 : 4}px` }}
+              />
+            ))}
+          </div>
+          <Link
+            href={!loading && user ? dashboardHref : "/login"}
+            className="inline-flex items-center gap-2 border border-[#1E293B] bg-[#161B24]/90 px-3.5 py-1.5 font-display text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#F1F5F9] hover:bg-[#3B82F6] hover:border-[#3B82F6] transition-colors"
+          >
+            <span>{!loading && user ? "Open Dashboard" : "Sign In"}</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
       </div>
 
       {/* Full-Screen Architectural NAV Overlay */}
@@ -150,13 +152,8 @@ export function VensaCornerHud() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-[60] bg-[#0E1117]/97 backdrop-blur-md text-[#F3F4F6] flex flex-col justify-between p-6 sm:p-12 overflow-hidden"
+            className="fixed inset-0 z-[60] bg-[#0C111A]/97 backdrop-blur-md text-[#F1F5F9] flex flex-col justify-between p-6 sm:p-12 overflow-hidden"
           >
-            <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-              <div className="absolute left-1/2 top-0 h-[160vh] w-px -translate-x-1/2 -rotate-[28deg] origin-top bg-[#263040]" />
-              <div className="absolute left-[46%] top-0 h-[160vh] w-px -rotate-[28deg] origin-top bg-[#3B82F6]/40" />
-            </div>
-
             <div className="relative z-10 flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#94A3B8]">
                 Evalo · STI Faculty &amp; Students
@@ -165,7 +162,7 @@ export function VensaCornerHud() {
                 type="button"
                 onClick={() => setNavOpen(false)}
                 aria-label="Close navigation overlay"
-                className="flex h-10 w-10 items-center justify-center border border-[#37455C] text-[#F3F4F6] hover:border-[#3B82F6] hover:text-[#60A5FA] transition-colors cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center border border-[#1E293B] text-[#F1F5F9] hover:border-[#3B82F6] hover:text-[#3B82F6] transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -183,17 +180,17 @@ export function VensaCornerHud() {
                     onClick={() => handleAnchor(item.target)}
                     className="group flex items-baseline gap-4 text-left cursor-pointer"
                   >
-                    <span className="font-mono text-xs tracking-[0.2em] text-[#60A5FA]">
+                    <span className="font-mono text-xs tracking-[0.2em] text-[#3B82F6]">
                       {item.num}
                     </span>
-                    <span className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-[#F3F4F6] group-hover:translate-x-2 group-hover:text-[#60A5FA] transition-all">
+                    <span className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-[#F1F5F9] group-hover:translate-x-2 group-hover:text-[#3B82F6] transition-all">
                       {item.label}
                     </span>
                   </motion.button>
                 ))}
               </nav>
 
-              <nav className="flex flex-col gap-4 sm:gap-6 md:mt-16">
+              <nav className="flex flex-col gap-4 sm:gap-6 md:border-l md:border-[#1E293B] md:pl-14 md:justify-center">
                 {RIGHT_LINKS.map((item, idx) =>
                   item.isRoute ? (
                     <motion.div
@@ -211,10 +208,10 @@ export function VensaCornerHud() {
                         onClick={() => setNavOpen(false)}
                         className="group flex items-baseline gap-4 text-left"
                       >
-                        <span className="font-mono text-xs tracking-[0.2em] text-[#60A5FA]">
+                        <span className="font-mono text-xs tracking-[0.2em] text-[#3B82F6]">
                           {item.num}
                         </span>
-                        <span className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F3F4F6] group-hover:translate-x-2 group-hover:text-[#60A5FA] transition-all">
+                        <span className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F1F5F9] group-hover:translate-x-2 group-hover:text-[#3B82F6] transition-all">
                           {item.target === "/login" && !loading && user
                             ? "Dashboard"
                             : item.label}
@@ -231,10 +228,10 @@ export function VensaCornerHud() {
                       onClick={() => handleAnchor(item.target)}
                       className="group flex items-baseline gap-4 text-left cursor-pointer"
                     >
-                      <span className="font-mono text-xs tracking-[0.2em] text-[#60A5FA]">
+                      <span className="font-mono text-xs tracking-[0.2em] text-[#3B82F6]">
                         {item.num}
                       </span>
-                      <span className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F3F4F6] group-hover:translate-x-2 group-hover:text-[#60A5FA] transition-all">
+                      <span className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F1F5F9] group-hover:translate-x-2 group-hover:text-[#3B82F6] transition-all">
                         {item.label}
                       </span>
                     </motion.button>
