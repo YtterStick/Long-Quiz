@@ -227,7 +227,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors ${isActive ? "text-steel" : "text-text-muted"}`} />
                       <span>{item.label}</span>
                       {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-steel animate-pulse shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-steel shrink-0" />
                       )}
                     </Link>
                   );
@@ -270,7 +270,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <Icon className={`h-3.5 w-3.5 shrink-0 transition-colors ${isActive ? "text-sage" : "text-text-muted"}`} />
                       <span>{item.label}</span>
                       {isActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-sage animate-pulse shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-sage shrink-0" />
                       )}
                     </Link>
                   );

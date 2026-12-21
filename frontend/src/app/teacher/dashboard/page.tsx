@@ -23,7 +23,6 @@ import {
   CheckCircle2,
   ExternalLink,
   ChevronRight,
-  Quote,
   Download,
   Loader2,
 } from "lucide-react";
@@ -33,7 +32,7 @@ import {
   SkeletonStatCards,
   SkeletonDashboardPage,
 } from "@/components/ui/Skeleton";
-import { WelcomeHero, pickDailyQuote } from "@/components/WelcomeHero";
+import { WelcomeHero } from "@/components/WelcomeHero";
 import { StudentAvatar } from "@/components/avatar/StudentAvatar";
 import { CharacterCreatorModal } from "@/components/avatar/CharacterCreatorModal";
 import { toTitleCaseName, formatCourseLabel } from "@/lib/format";
@@ -191,8 +190,6 @@ export default function TeacherDashboard() {
   if (authLoading || !user || user.role !== "TEACHER" || loading) {
     return <SkeletonDashboardPage role="teacher" />;
   }
-
-  const footerQuote = pickDailyQuote("teacher");
 
   return (
     <div className="min-h-screen text-text-primary bg-background">
@@ -583,7 +580,7 @@ export default function TeacherDashboard() {
                         </span>
                         {exam.is_online_active ? (
                           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-sage bg-sage-ghost px-2.5 py-0.5 rounded-full border border-sage-border">
-                            <span className="h-1.5 w-1.5 rounded-full bg-sage animate-pulse shrink-0" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-sage shrink-0" />
                             Online Active
                           </span>
                         ) : (
@@ -668,17 +665,6 @@ export default function TeacherDashboard() {
             </div>
           )}
         </section>
-
-        {/* Subtle Daily Quote Footer */}
-        <footer className="border-t border-border-default/60 pt-4 flex items-center justify-center gap-2 text-[11px] text-text-faint text-center">
-          <Quote className="h-3 w-3 shrink-0 text-steel/70" />
-          <p suppressHydrationWarning className="italic">
-            &ldquo;{footerQuote.text}&rdquo;
-            {footerQuote.author && footerQuote.author.toLowerCase() !== "unknown" && (
-              <span className="not-italic font-semibold text-text-muted ml-1.5">— {footerQuote.author}</span>
-            )}
-          </p>
-        </footer>
       </main>
 
       <PasswordChangeModal

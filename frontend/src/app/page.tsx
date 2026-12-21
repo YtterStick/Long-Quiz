@@ -16,11 +16,6 @@ import { PasswordChangeModal } from "@/components/PasswordChangeModal";
 import { ExamIcon } from "@/components/ui/ExamIcon";
 import { SkeletonDashboardPage } from "@/components/ui/Skeleton";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  StudentDeskIllustration,
-  ExamSheetIllustration,
-  DoodleBackgroundElements,
-} from "@/components/ui/Illustrations";
 
 function MicrosoftLogo({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -119,12 +114,10 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-dvh w-full flex-col justify-between bg-surface-base px-4 py-4 sm:px-8 sm:py-6 text-text-primary overflow-x-hidden selection:bg-steel/20">
-      <DoodleBackgroundElements />
-
       {/* Top Header Bar */}
-      <header className="relative z-20 flex items-center justify-between w-full max-w-7xl mx-auto py-2">
+      <header className="relative z-20 flex items-center justify-between w-full max-w-6xl mx-auto py-2">
         <div className="flex items-center gap-3 group cursor-default">
-          <ExamIcon className="h-8 w-8 transition-transform group-hover:scale-110 duration-200" />
+          <ExamIcon className="h-8 w-8" />
           <span className="text-2xl font-black tracking-tight text-text-primary">
             Evalo
           </span>
@@ -135,16 +128,9 @@ export default function LoginPage() {
         </div>
       </header>
 
-      {/* Main Hero & Auth Section */}
-      <div className="relative z-10 my-auto flex w-full max-w-7xl mx-auto items-center justify-center lg:justify-between py-6 lg:py-10">
-        {/* Left Decorative Column (Desktop) */}
-        <div className="hidden lg:flex flex-col items-center justify-center flex-1 max-w-md pr-8 animate-in fade-in slide-in-from-left-6 duration-700">
-          <ExamSheetIllustration className="w-80 h-80 drop-shadow-xl" />
-        </div>
-
-        {/* Center: Main Elevated Microsoft Sign-In Card */}
-        <div className="relative w-full max-w-md mx-auto">
-          <div className="glass-card rounded-4xl p-6 sm:p-10 shadow-2xl border border-border-emphasis/70 backdrop-blur-2xl bg-surface-raised/95">
+      {/* Main Centered Auth Section */}
+      <div className="relative z-10 my-auto flex w-full max-w-md mx-auto items-center justify-center py-8">
+        <div className="w-full rounded-3xl p-6 sm:p-9 shadow-xl border border-border-default bg-surface-raised">
             {/* Card Title */}
             <div className="text-center mb-7">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-steel-ghost border border-steel-border text-steel">
@@ -196,23 +182,17 @@ export default function LoginPage() {
             </button>
 
             {/* Student Helper Tip */}
-            <div className="mt-6 pt-5 border-t border-border-default/70 text-center space-y-1.5">
+            <div className="mt-6 pt-5 border-t border-border-default/70 text-center">
               <p className="text-xs text-text-muted flex items-center justify-center gap-1.5">
                 <GraduationCap className="h-4 w-4 text-sage shrink-0" />
-                <span>Your Student ID and display name are pulled from Microsoft</span>
+                <span>Faculty and students sign in with their Microsoft account</span>
               </p>
             </div>
-          </div>
-        </div>
-
-        {/* Right Decorative Column (Desktop) */}
-        <div className="hidden lg:flex flex-col items-center justify-center flex-1 max-w-md pl-8 animate-in fade-in slide-in-from-right-6 duration-700">
-          <StudentDeskIllustration className="w-80 h-80 drop-shadow-xl" />
         </div>
       </div>
 
       {/* Clean Single-Line Footer */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto py-4 text-center text-xs text-text-muted border-t border-border-default/40">
+      <footer className="relative z-20 w-full max-w-6xl mx-auto py-4 text-center text-xs text-text-muted border-t border-border-default/40">
         <p>© {new Date().getFullYear()} Evalo. Designed for classroom assessments & student learning.</p>
       </footer>
 

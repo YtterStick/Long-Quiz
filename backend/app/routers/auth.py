@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from sqlalchemy.orm import joinedload
 from app.database import get_db
-from app.models import User, Student, Role, PasswordResetRequest, ResetRequestStatus
+from app.models import User, Student, Teacher, Role, PasswordResetRequest, ResetRequestStatus
 from app.schemas import (
     LoginRequest,
     TokenResponse,
@@ -35,7 +35,7 @@ from app.auth import (
 from app.config import get_settings
 from app.deps import get_current_user
 from app.security import RateLimiter, get_client_ip, mask_name
-from app.utils import clean_student_omr_number, generate_student_username
+from app.utils import clean_student_omr_number, generate_student_username, generate_teacher_username
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 logger = logging.getLogger("app.security.auth")
@@ -459,6 +459,32 @@ def _finalize_ms_user_login(
     )
 
 
+def _is_microsoft_faculty_email(ms_email: str, me: dict) -> bool:
+    """
+    Detect faculty/teacher Microsoft accounts (e.g. andrei.dilag@fairview.sti.edu.ph).
+    Students carry a 6-digit ID in the email local part (e.g. dilag.282222@fairview.sti.edu.ph)
+    or in employeeId. Institutional emails without a student ID resolve to TEACHER.
+    """
+    if not ms_email or "@" not in ms_email:
+        return False
+    local, domain = ms_email.lower().split("@", 1)
+    if re.search(r"\d{6,}", local):
+        return False
+    if (me.get("employeeId") or "").strip():
+        return False
+    return "sti.edu" in domain or domain.endswith(".edu") or ".edu." in domain
+
+
+async def _create_unique_ms_teacher_username(db: AsyncSession, first_name: str, last_name: str) -> str:
+    suffix = 0
+    while True:
+        candidate = generate_teacher_username(first_name, last_name, suffix=suffix)
+        existing = await db.execute(select(User.id).where(func.lower(User.username) == candidate.lower()))
+        if existing.scalar_one_or_none() is None:
+            return candidate
+        suffix += 1
+
+
 async def _create_unique_ms_student_username(db: AsyncSession, last_name: str, student_number: int) -> str:
     base = generate_student_username(last_name, student_number)
     candidate = base
@@ -598,8 +624,34 @@ async def microsoft_auth_callback(
         logger.info("Microsoft login user=%s role=%s ip=%s", user.id, user.role.value, client_ip)
         return token_res
 
-    # 4. No existing user found -> auto-create Student if ID was extracted, else ask for Student ID
+    # 4. No existing user found -> auto-create Student if ID was extracted,
+    #    auto-create Teacher if institutional faculty email (no 6-digit ID), else ask for Student ID
     if extracted_student_num is None:
+        if _is_microsoft_faculty_email(ms_email, me):
+            username = await _create_unique_ms_teacher_username(db, first_name, last_name)
+            user = User(
+                username=username,
+                password_hash=hash_password(secrets.token_urlsafe(32)),
+                role=Role.TEACHER,
+                first_name=first_name,
+                last_name=last_name,
+                must_change_password=False,
+                is_active=True,
+                microsoft_oid=ms_oid,
+                microsoft_email=ms_email or None,
+            )
+            db.add(user)
+            await db.flush()
+
+            teacher = Teacher(user_id=user.id)
+            db.add(teacher)
+            await db.flush()
+
+            token_res = _finalize_ms_user_login(user, request, response)
+            await db.commit()
+            logger.info("Microsoft auto-registered teacher user=%s email=%s ip=%s", user.id, ms_email, client_ip)
+            return token_res
+
         pending_token = create_access_token(
             data={
                 "purpose": "ms_complete",

@@ -1108,7 +1108,7 @@ export default function TeacherExamsPage() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-3.5 w-3.5 text-sage animate-pulse" />
+                      <Sparkles className="h-3.5 w-3.5 text-sage" />
                       Fill from Handout (AI)
                     </>
                   )}
@@ -1652,7 +1652,7 @@ export default function TeacherExamsPage() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4 text-sage animate-pulse" />
+                      <Sparkles className="h-4 w-4 text-sage" />
                       Generate from Handout (AI)
                     </>
                   )}
@@ -1800,7 +1800,7 @@ export default function TeacherExamsPage() {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 text-sage animate-pulse" />
+                        <Sparkles className="h-4 w-4 text-sage" />
                         Generate from Handout (AI)
                       </>
                     )}

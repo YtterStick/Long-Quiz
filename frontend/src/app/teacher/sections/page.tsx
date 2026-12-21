@@ -1600,7 +1600,7 @@ export default function TeacherSectionsPage() {
                                     02000{String(s.student_number).padStart(6, "0")}
                                   </span>
                                   {s.has_pending_reset_request && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30 animate-pulse">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
                                       <KeyRound className="h-2.5 w-2.5" />
                                       Reset Requested
                                     </span>
@@ -1709,7 +1709,7 @@ export default function TeacherSectionsPage() {
                                   {/* Status */}
                                   <td className="py-3.5 px-4 whitespace-nowrap">
                                     {s.has_pending_reset_request ? (
-                                      <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30 animate-pulse">
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
                                         <KeyRound className="h-2.5 w-2.5" />
                                         Reset Requested
                                       </span>
@@ -1806,7 +1806,7 @@ export default function TeacherSectionsPage() {
                             {/* Middle: Reset request badge or enrolled status */}
                             <div className="flex items-center gap-2 shrink-0">
                               {s.has_pending_reset_request ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30 animate-pulse">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
                                   <KeyRound className="h-2.5 w-2.5" />
                                   Reset Requested
                                 </span>
@@ -2926,7 +2926,7 @@ export default function TeacherSectionsPage() {
                                       {/* Status */}
                                       <td className="py-2.5 px-3.5 whitespace-nowrap">
                                         {s.has_pending_reset_request ? (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30 animate-pulse">
+                                          <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
                                             <KeyRound className="h-2.5 w-2.5" />
                                             Reset Requested
                                           </span>
@@ -3098,7 +3098,7 @@ export default function TeacherSectionsPage() {
                                   )}
 
                                   {s.has_pending_reset_request && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30 animate-pulse">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
                                       <KeyRound className="h-2.5 w-2.5" />
                                       Reset
                                     </span>
@@ -3287,7 +3287,7 @@ export default function TeacherSectionsPage() {
               <div className="rounded-2xl border border-tan/40 bg-linear-to-r from-tan/15 via-tan/10 to-transparent p-3.5 flex items-center justify-between gap-3 animate-in fade-in">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tan/20 text-tan border border-tan/30">
-                    <Bell className="h-4 w-4 animate-bounce" />
+                    <Bell className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-text-primary">Password Reset Requested</p>

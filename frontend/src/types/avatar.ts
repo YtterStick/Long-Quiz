@@ -194,7 +194,7 @@ export const DEFAULT_AVATAR_CONFIG: StudentAvatarConfig = {
   outfitColor: "steel",
   outfitAccent: "cream",
   backdrop: "study_glow",
-  bio: "Ready to learn & ace every exam! 📚",
+  bio: "Ready to learn and excel in every exam.",
 };
 
 export const DEFAULT_FEMALE_AVATAR_CONFIG = DEFAULT_AVATAR_CONFIG;
@@ -211,7 +211,7 @@ export const DEFAULT_MALE_AVATAR_CONFIG: StudentAvatarConfig = {
   outfitColor: "steel",
   outfitAccent: "tan",
   backdrop: "study_glow",
-  bio: "Aiming high, learning every day! 🎯",
+  bio: "Aiming high and learning every day.",
 };
 
 export const DEFAULT_TEACHER_AVATAR_CONFIG: StudentAvatarConfig = {
@@ -226,7 +226,7 @@ export const DEFAULT_TEACHER_AVATAR_CONFIG: StudentAvatarConfig = {
   outfitColor: "steel",
   outfitAccent: "gold",
   backdrop: "chalkboard",
-  bio: "Inspiring excellence in every lesson 🎓",
+  bio: "Committed to clear instruction and fair assessment.",
 };
 
 export const DEFAULT_FEMALE_TEACHER_AVATAR_CONFIG = DEFAULT_TEACHER_AVATAR_CONFIG;
@@ -243,7 +243,7 @@ export const DEFAULT_MALE_TEACHER_AVATAR_CONFIG: StudentAvatarConfig = {
   outfitColor: "slate",
   outfitAccent: "steel",
   backdrop: "chalkboard",
-  bio: "Guiding learners to their highest potential 💡",
+  bio: "Guiding learners to their highest potential.",
 };
 
 export interface AvatarPreset {
