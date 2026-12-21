@@ -13,6 +13,7 @@
 @theme inline {
   --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
+  --font-condensed: var(--font-condensed), var(--font-sans), ui-sans-serif, sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -265,6 +266,18 @@ h1, h2, h3 {
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-weight: 400;
+}
+
+.font-condensed {
+  font-family: var(--font-condensed), var(--font-sans), ui-sans-serif, sans-serif;
+}
+
+/* Vensa One-inspired architectural blueprint isometric grid */
+.vensa-iso-grid {
+  background-image:
+    linear-gradient(30deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 /* ── Warm Tactile EdTech Motion & Surface Primitives ─────────── */
