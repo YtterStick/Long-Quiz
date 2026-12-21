@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ThemeProvider } from "@/lib/theme-context";
@@ -11,6 +11,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-display",
   display: "swap",
   weight: ["500", "600", "700", "800"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
 });
 
 const inter = Inter({
@@ -34,7 +42,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Evalo — Assessment & Student Review Portal",
   description:
-    "Modern classroom assessment, automated OMR grading, and interactive study reviewer portal.",
+    "Developed by an STI teacher for STI faculty and students. Modern classroom assessment, automated OMR grading, and interactive study reviewer portal.",
 };
 
 export default function RootLayout({
@@ -45,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body

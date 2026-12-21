@@ -6,46 +6,36 @@ import {
   AnimatePresence,
   motion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import {
+  ArrowDown,
   ArrowRight,
-  BookOpen,
-  Check,
+  ArrowUp,
   CheckCircle2,
-  Clock,
-  FileSpreadsheet,
   Flame,
-  GraduationCap,
-  Layers,
-  Lock,
-  MonitorCheck,
   RotateCcw,
   ScanLine,
   ShieldCheck,
-  Upload,
-  Users,
-  X,
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { PublicFooter, PublicNavbar, MicrosoftLogo } from "@/components/PublicShell";
 import { HomePromoReel } from "@/components/home/HomePromoReel";
 import { ScrollStoryShowcase } from "@/components/home/ScrollStoryShowcase";
-
-const ROTATING_PHRASES = ["Ace every quiz.", "Master every deck.", "Grade in seconds."];
+import { ScrollProgressRail } from "@/components/home/ScrollProgressRail";
+import { ScrollScrubManifesto } from "@/components/home/ScrollScrubManifesto";
+import { SwissFeatureLedger } from "@/components/home/SwissFeatureLedger";
 
 const MARQUEE_ITEMS = [
-  "OMR Bubble Scanning",
-  "Proctored Online Lobbies",
-  "Anti-Tamper Grades",
-  "3D Flip Flashcards",
-  "Excel (.xlsx) Export",
-  "Missed-Item Answer Keys",
-  "Microsoft 365 SSO",
-  "Multi-Select Study Circle",
-  "PDF-to-Quiz Drafting",
+  "OMR BUBBLE SCANNING",
+  "PROCTORED ONLINE LOBBIES",
+  "3D FLIP FLASHCARDS",
+  "ANTI-TAMPER GRADES",
+  "EXCEL (.XLSX) EXPORT",
+  "MISSED-ITEM ANSWER KEYS",
+  "MICROSOFT 365 SSO",
+  "MULTI-SELECT STUDY CIRCLE",
 ];
 
 const DEMO_QUESTIONS = [
@@ -112,76 +102,32 @@ const CONFETTI_DOTS = [
   { tx: "54px", ty: "8px", color: "bg-sage" },
 ];
 
-const COMPARISON_DATA = {
-  evalo: [
-    "Scan bubble sheets in seconds via webcam or upload",
-    "Auto-graded online quizzes with lobby lock & focus logs",
-    "Verified read-only scores with missed & unanswered keys",
-    "Alphabetically sorted Excel (.xlsx) gradebooks in one click",
-    "Single sign-on with your existing STI Microsoft 365 account",
-  ],
-  manual: [
-    "Checking paper answer sheets row by row with a cardboard overlay",
-    "Encoding scores into spreadsheets manually, risking typos",
-    "No easy way for students to review unanswered or missed items",
-    "Re-sorting rosters by surname before submitting class records",
-    "Scattered handouts and reviewers lost inside group chats",
-  ],
-};
-
-const STUDENT_EXPERIENCE = [
+const INVERTED_WORKSPACES = [
   {
-    icon: MonitorCheck,
-    title: "Smooth Online Quizzes",
-    desc: "Take timed exams in a clean focus view with instant submission confirmation and automatic scoring.",
-    tone: "steel",
+    num: "01",
+    title: "For Students",
+    italic: "Learn faster.",
+    description:
+      "Take proctored online quizzes in a calm focus view, inspect every missed and unanswered question beside its official answer key, turn PDF handouts into 3D flashcards, and share decks with your Study Circle.",
+    tags: ["ONLINE QUIZZES", "3D FLASHCARDS", "STUDY CIRCLE"],
   },
   {
-    icon: CheckCircle2,
-    title: "See Every Missed Item",
-    desc: "Review right, wrong, and unanswered questions side-by-side with the official answer key after release.",
-    tone: "sage",
+    num: "02",
+    title: "For Faculty",
+    italic: "Grade in seconds.",
+    description:
+      "Scan stacks of paper bubble sheets via webcam or upload, launch locked online exam lobbies with focus-loss alerts, draft questionnaires from handouts, and export alphabetically sorted Excel gradebooks in one click.",
+    tags: ["OMR SCANNER", "LIVE PROCTORING", "XLSX EXPORT"],
   },
   {
-    icon: Layers,
-    title: "3D Flip Flashcards",
-    desc: "Upload PDF handouts or lecture notes and turn them into interactive decks, pointers, and practice quizzes.",
-    tone: "tan",
+    num: "03",
+    title: "Built for STI",
+    italic: "One sign-in.",
+    description:
+      "Developed by an STI teacher specifically for STI faculty and students. Institutional @fairview.sti.edu.ph Microsoft accounts automatically detect your role and sync your account name and Student ID.",
+    tags: ["STI TEACHER BUILT", "MICROSOFT 365 SSO", "AUTO ROLE ROUTING"],
   },
-  {
-    icon: Users,
-    title: "Study Circle Sharing",
-    desc: "Connect with classmates and send your custom reviewer decks in one click to prepare together.",
-    tone: "steel",
-  },
-] as const;
-
-const FACULTY_EXPERIENCE = [
-  {
-    icon: ScanLine,
-    title: "Scan Bubble Sheets Fast",
-    desc: "Grade paper exams via webcam, phone camera, or upload with automatic bubble detection and quick overrides.",
-    tone: "steel",
-  },
-  {
-    icon: Lock,
-    title: "Proctored Exam Lobbies",
-    desc: "Launch synchronized online quizzes with lobby locking, fullscreen checks, and real-time attendance status.",
-    tone: "sage",
-  },
-  {
-    icon: Upload,
-    title: "Draft from Handouts",
-    desc: "Turn PDF modules or notes into multiple-choice questionnaires and answer keys in minutes.",
-    tone: "tan",
-  },
-  {
-    icon: FileSpreadsheet,
-    title: "Ready-to-Submit Gradebooks",
-    desc: "Export alphabetically sorted Excel (.xlsx) sheets complete with attendance, scores, and percentages.",
-    tone: "sage",
-  },
-] as const;
+];
 
 function ScoreRing({ percentage }: { percentage: number }) {
   const radius = 38;
@@ -222,26 +168,15 @@ function ScoreRing({ percentage }: { percentage: number }) {
 export default function HomePage() {
   const { user, loading } = useAuth();
   const [msError, setMsError] = useState<string | null>(null);
-  const reelRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
 
-  // Scroll Progress Bar & Hero Parallax
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 });
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const bgY = useTransform(heroScroll, [0, 1], [0, 70]);
-
-  // Rotating Headline
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => {
-      setPhraseIdx((i) => (i + 1) % ROTATING_PHRASES.length);
-    }, 2800);
-    return () => clearInterval(id);
-  }, []);
+  const bgY = useTransform(heroScroll, [0, 1], [0, 90]);
+  const heroOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.25]);
+  const heroScale = useTransform(heroScroll, [0, 0.85], [1, 0.97]);
 
   // Playground Mode
   const [playgroundTab, setPlaygroundTab] = useState<"quiz" | "flashcards" | "omr">("quiz");
@@ -263,10 +198,6 @@ export default function HomePage() {
   const [omrState, setOmrState] = useState<"idle" | "scanning" | "done">("idle");
   const [scanRunId, setScanRunId] = useState(0);
   const [revealedRows, setRevealedRows] = useState(0);
-
-  // Comparison & Role Switchers
-  const [compareMode, setCompareMode] = useState<"evalo" | "manual">("evalo");
-  const [roleView, setRoleView] = useState<"students" | "faculty">("students");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -342,10 +273,6 @@ export default function HomePage() {
     setOmrState("scanning");
   };
 
-  const scrollToReel = () => {
-    reelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
   const dashboardHref =
     user?.role === "ADMIN"
       ? "/admin/dashboard"
@@ -353,18 +280,11 @@ export default function HomePage() {
       ? "/teacher/dashboard"
       : "/student/dashboard";
 
-  const roleCards = roleView === "students" ? STUDENT_EXPERIENCE : FACULTY_EXPERIENCE;
   const omrCorrectCount = OMR_ROWS.filter((r) => r.shaded === r.key).length;
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface-base text-text-primary overflow-x-clip">
-      {/* Scroll Progress Bar */}
-      <motion.div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-50 h-0.5 origin-left bg-steel"
-        style={{ scaleX }}
-      />
-
+      <ScrollProgressRail />
       <PublicNavbar />
 
       <main className="flex-1">
@@ -376,73 +296,61 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* ── Scroll 1: Parallax Animated Hero + 3-Mode Playground ── */}
+        {/* ── (00) HERO: Editorial Metadata HUD + Scroll-Transform Stage ── */}
         <section
+          id="top"
           ref={heroRef}
           className="relative border-b border-border-default overflow-x-clip"
         >
-          {/* Soft Animated Editorial Backdrop */}
           <motion.div
             aria-hidden="true"
             style={{ y: bgY }}
             className="pointer-events-none absolute inset-0 -z-10 bg-study-dots"
           >
-            <div className="animate-drift-a absolute -top-24 -left-20 h-96 w-96 rounded-full bg-steel/10 blur-3xl" />
-            <div className="animate-drift-b absolute top-10 right-0 h-80 w-80 rounded-full bg-sage/10 blur-3xl" />
-            <div className="animate-drift-a absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-tan/10 blur-3xl" />
+            <div className="animate-drift-a absolute -top-24 -left-20 h-96 w-96 rounded-full bg-steel/8 blur-3xl" />
+            <div className="animate-drift-b absolute top-16 right-0 h-80 w-80 rounded-full bg-sage/8 blur-3xl" />
           </motion.div>
 
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-              {/* Left Column */}
-              <div className="lg:col-span-5 space-y-6">
-                <motion.span
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="inline-flex items-center gap-2 rounded-full border border-steel-border bg-surface-raised/90 px-3.5 py-1.5 text-[11px] font-semibold text-steel shadow-xs"
-                >
-                  <GraduationCap className="h-3.5 w-3.5 shrink-0" />
-                  <span>Developed by an STI Teacher · For STI Faculty &amp; Students</span>
-                </motion.span>
+          <motion.div
+            style={{ opacity: heroOpacity, scale: heroScale }}
+            className="mx-auto max-w-6xl px-4 pt-6 pb-14 sm:px-6 sm:pt-8 sm:pb-20"
+          >
+            {/* Top 3-Column Swiss Mono HUD */}
+            <div className="mb-10 sm:mb-14 grid grid-cols-1 gap-1.5 sm:grid-cols-3 border-b border-border-default pb-3 font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-widest text-text-muted">
+              <span>Developed by an STI Teacher</span>
+              <span className="sm:text-center">For STI Faculty &amp; Students</span>
+              <span className="sm:text-right text-steel">Microsoft 365 SSO</span>
+            </div>
 
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Left Mixed-Type Display Headline */}
+              <div className="lg:col-span-5 space-y-6">
                 <motion.h1
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: 0.06 }}
-                  className="text-4xl sm:text-5xl font-extrabold tracking-tight text-text-primary leading-[1.08]"
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-text-primary leading-[1.06]"
                 >
-                  Study smarter.
-                  <span className="block relative h-[1.22em] overflow-hidden text-steel my-0.5">
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={ROTATING_PHRASES[phraseIdx]}
-                        initial={{ y: 28, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -28, opacity: 0 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-x-0 top-0"
-                      >
-                        {ROTATING_PHRASES[phraseIdx]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                  All in one place.
+                  Study smarter,{" "}
+                  <span className="font-editorial text-[1.14em] text-steel block sm:inline">
+                    ace every quiz
+                  </span>{" "}
+                  — grade in seconds.
                 </motion.h1>
 
                 <motion.p
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: 0.12 }}
-                  className="text-base leading-relaxed text-text-secondary"
+                  transition={{ duration: 0.5, delay: 0.08 }}
+                  className="text-sm sm:text-base leading-relaxed text-text-secondary max-w-md"
                 >
-                  Built exclusively for STI campuses — uniting OMR bubble-sheet scanning, proctored online quizzes, 3D flashcards, and verified answer-key reviews with Microsoft 365.
+                  Evalo brings automated OMR bubble-sheet grading, proctored online exam lobbies, and 3D study flashcards into one editorial workspace built for STI classrooms.
                 </motion.p>
 
                 <motion.div
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: 0.18 }}
+                  transition={{ duration: 0.5, delay: 0.14 }}
                   className="flex flex-wrap items-center gap-3 pt-1"
                 >
                   {!loading && user ? (
@@ -462,35 +370,29 @@ export default function HomePage() {
                       <span>Continue with Microsoft</span>
                     </Link>
                   )}
-                  <button
-                    type="button"
-                    onClick={scrollToReel}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-raised px-4 py-3 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+                  <a
+                    href="#mission"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-raised px-4 py-3 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition-colors"
                   >
-                    <span>Watch Preview</span>
-                    <ArrowRight className="h-4 w-4 text-text-muted" />
-                  </button>
+                    <span>Explore Demo</span>
+                    <ArrowDown className="h-4 w-4 text-text-muted" />
+                  </a>
                 </motion.div>
               </div>
 
               {/* Right Column — 3-Mode Interactive Playground */}
               <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                initial={{ opacity: 0, y: 24, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="relative lg:col-span-7"
               >
-                <div className="hidden xl:flex animate-float-slow pointer-events-none absolute -top-4 -right-4 z-10 items-center gap-1.5 rounded-full border border-sage-border bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-sage shadow-sm">
+                <div className="hidden 2xl:flex animate-float-slow pointer-events-none absolute -top-4 -right-4 z-10 items-center gap-1.5 rounded-full border border-sage-border bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-sage shadow-sm">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Auto-Graded
                 </div>
-                <div className="hidden xl:flex animate-float-delayed pointer-events-none absolute -bottom-4 -left-4 z-10 items-center gap-1.5 rounded-full border border-border-emphasis bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-text-secondary shadow-sm">
-                  <MicrosoftLogo className="h-3.5 w-3.5" />
-                  Microsoft 365 SSO
-                </div>
 
                 <div className="overflow-hidden rounded-2xl border border-border-emphasis bg-surface-raised shadow-md">
-                  {/* Gliding layoutId Tab Bar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-surface-subtle/75 px-4 py-2.5">
                     <div className="inline-flex rounded-xl border border-border-default bg-surface-raised p-0.5">
                       {(
@@ -515,7 +417,9 @@ export default function HomePage() {
                           )}
                           <span
                             className={`relative z-10 ${
-                              playgroundTab === tab.id ? "text-steel" : "text-text-muted hover:text-text-primary"
+                              playgroundTab === tab.id
+                                ? "text-steel"
+                                : "text-text-muted hover:text-text-primary"
                             }`}
                           >
                             {tab.label}
@@ -537,15 +441,15 @@ export default function HomePage() {
                     )}
                     {playgroundTab === "omr" && (
                       <span className="font-mono text-[11px] font-medium text-text-muted">
-                        Sample Sheet · 5 Items
+                        Sample · 5 Items
                       </span>
                     )}
                   </div>
 
                   {/* TAB 1: MINI QUIZ */}
                   {playgroundTab === "quiz" && (
-                    <div className="relative p-5 sm:p-6 space-y-4 min-h-[310px] flex flex-col justify-between">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                    <div className="relative p-5 sm:p-6 space-y-4 min-h-[305px] flex flex-col justify-between">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
                         <div
                           className="h-full rounded-full bg-steel transition-all duration-300 ease-out"
                           style={{ width: `${quizProgressPct}%` }}
@@ -564,7 +468,7 @@ export default function HomePage() {
                                 : "Solid warm-up!"}
                             </h3>
                             <p className="mt-1 text-xs text-text-muted">
-                              You scored {score} out of {DEMO_QUESTIONS.length} on this interactive preview.
+                              You scored {score} out of {DEMO_QUESTIONS.length} on this preview quiz.
                             </p>
                           </div>
                           <div className="flex items-center justify-center gap-2.5">
@@ -593,7 +497,7 @@ export default function HomePage() {
                                 {currentQ.topic}
                               </span>
                               <span className="font-mono text-text-muted tabular-nums">
-                                Question {qIndex + 1} / {DEMO_QUESTIONS.length}
+                                Q{qIndex + 1} / {DEMO_QUESTIONS.length}
                               </span>
                             </div>
 
@@ -645,7 +549,7 @@ export default function HomePage() {
                                     type="button"
                                     onClick={() => handleSelectChoice(idx)}
                                     disabled={selectedChoice !== null}
-                                    className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left text-xs font-semibold transition-all cursor-pointer disabled:cursor-default ${cls}`}
+                                    className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-all cursor-pointer disabled:cursor-default ${cls}`}
                                   >
                                     <span className="flex items-center gap-2.5 min-w-0">
                                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-[10px]">
@@ -702,8 +606,8 @@ export default function HomePage() {
 
                   {/* TAB 2: 3D FLIP FLASHCARDS */}
                   {playgroundTab === "flashcards" && (
-                    <div className="p-5 sm:p-6 space-y-4 min-h-[310px] flex flex-col justify-between">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                    <div className="p-5 sm:p-6 space-y-4 min-h-[305px] flex flex-col justify-between">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
                         <div
                           className="h-full rounded-full bg-sage transition-all duration-300 ease-out"
                           style={{ width: `${masteryPct}%` }}
@@ -736,7 +640,7 @@ export default function HomePage() {
                                 {currentCard.hint}
                               </p>
                             </div>
-                            <div className="h-3" />
+                            <div className="h-2" />
                           </div>
 
                           <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border border-sage-border bg-sage-ghost p-5 shadow-sm">
@@ -760,7 +664,7 @@ export default function HomePage() {
                         <button
                           type="button"
                           onClick={() => handleCardResponse(false)}
-                          className="rounded-xl border border-border-emphasis bg-surface-base py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer active:translate-y-0.5"
+                          className="rounded-xl border border-border-emphasis bg-surface-base py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
                         >
                           Still Learning
                         </button>
@@ -775,9 +679,9 @@ export default function HomePage() {
                     </div>
                   )}
 
-                  {/* TAB 3: ANIMATED OMR BUBBLE SHEET SCANNER */}
+                  {/* TAB 3: ANIMATED OMR SCANNER */}
                   {playgroundTab === "omr" && (
-                    <div className="p-5 sm:p-6 space-y-4 min-h-[310px] flex flex-col justify-between">
+                    <div className="p-5 sm:p-6 space-y-4 min-h-[305px] flex flex-col justify-between">
                       <div className="relative overflow-hidden rounded-xl border border-border-default bg-surface-base p-4">
                         {omrState === "scanning" && (
                           <div
@@ -786,7 +690,6 @@ export default function HomePage() {
                             className="animate-scan-sweep pointer-events-none absolute left-0 right-0 z-10 h-1 bg-steel shadow-[0_0_12px_var(--color-steel)]"
                           />
                         )}
-
                         <div className="space-y-2.5">
                           {OMR_ROWS.map((row, rIdx) => {
                             const isChecked = omrState === "done" || rIdx < revealedRows;
@@ -866,276 +769,169 @@ export default function HomePage() {
                 </div>
               </motion.div>
             </div>
-          </div>
+          </motion.div>
         </section>
 
-        {/* ── Scroll 2: Infinite Kinetic Marquee ───────────────── */}
+        {/* Infinite Kinetic Marquee */}
         <div className="overflow-hidden border-b border-border-default bg-surface-raised py-3.5">
-          <div className="animate-marquee flex w-max items-center gap-8 whitespace-nowrap px-4">
+          <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap px-4">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
               <span
                 key={`${item}-${idx}`}
-                className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-text-muted"
+                className="inline-flex items-center gap-3 font-mono text-[11px] font-medium tracking-widest text-text-muted"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-steel/60" />
+                <span className="h-1 w-1 rounded-full bg-steel" />
                 {item}
               </span>
             ))}
           </div>
         </div>
 
-        {/* ── Scroll 3: Auto-Playing Product Promo Reel ────────── */}
-        <section ref={reelRef} id="preview" className="bg-surface-base">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 space-y-8"
-          >
-            <div className="max-w-2xl">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-steel mb-2">
-                Showcase Reel
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
-                See Evalo in action
-              </h2>
-              <p className="mt-2 text-sm text-text-muted">
-                An animated walkthrough of how STI teachers and students run quizzes, scan bubble sheets, and review missed items.
-              </p>
-            </div>
-
-            <HomePromoReel />
-          </motion.div>
+        {/* ── (01) MISSION: Scroll-Scrubbed Word Illumination ──── */}
+        <section id="mission" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <ScrollScrubManifesto />
         </section>
 
-        {/* ── Scroll 4: Sticky 4-Chapter Interactive Story Showcase ── */}
-        <section id="features" className="border-t border-border-default bg-surface-raised">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 space-y-10">
+        {/* ── (02) SHOWCASE: Promo Reel + Swiss Feature Ledger ─── */}
+        <section id="showcase" className="border-t border-border-default bg-surface-raised">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 space-y-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-default pb-4 font-mono text-[11px] uppercase tracking-widest text-text-muted">
+              <span>(02) Showcase</span>
+              <span>Auto-Playing Reel &amp; System Index</span>
+            </div>
+
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45 }}
-              className="max-w-2xl"
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-steel mb-2">
-                Interactive Tour
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
-                Scroll &amp; test every workflow yourself
-              </h2>
-              <p className="mt-2 text-sm text-text-muted">
-                Every chapter below updates the live panel on the right — click bubbles, lock lobbies, filter missed items, and share sample decks.
-              </p>
+              <HomePromoReel />
             </motion.div>
+
+            <div className="pt-4">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint mb-4">
+                Hover a row to spotlight
+              </p>
+              <SwissFeatureLedger />
+            </div>
+          </div>
+        </section>
+
+        {/* ── (03) INTERACTIVE TOUR: Sticky 4-Chapter Showcase ─── */}
+        <section id="tour" className="border-t border-border-default bg-surface-base">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-default pb-4 font-mono text-[11px] uppercase tracking-widest text-text-muted">
+              <span>(03) Interactive Tour</span>
+              <span>Click &amp; Test Every Workflow</span>
+            </div>
 
             <ScrollStoryShowcase />
           </div>
         </section>
 
-        {/* ── Scroll 5: Old Way vs. With Evalo + Highlights ─────── */}
-        <section className="border-t border-border-default bg-study-dots">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-steel mb-2">
-                  Why STI switched
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
-                  Compare the workflow
-                </h2>
-              </div>
-
-              <div className="inline-flex rounded-xl border border-border-emphasis bg-surface-raised p-1 self-start sm:self-auto shadow-xs">
-                {(
-                  [
-                    { id: "evalo", label: "With Evalo" },
-                    { id: "manual", label: "Traditional Way" },
-                  ] as const
-                ).map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setCompareMode(mode.id)}
-                    className="relative rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    {compareMode === mode.id && (
-                      <motion.span
-                        layoutId="compare-mode-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-steel-ghost border border-steel-border/50"
-                      />
-                    )}
-                    <span className={`relative z-10 ${compareMode === mode.id ? "text-steel" : "text-text-muted"}`}>
-                      {mode.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
+        {/* ── (04) TWO WORKSPACES: Full-Section Polarity Inversion ─ */}
+        <section
+          id="workspaces"
+          className="bg-[#0c0f14] text-[#f3f4f6] dark:bg-[#f3f1ec] dark:text-[#141414] transition-colors duration-300"
+        >
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 space-y-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 dark:border-black/15 pb-4 font-mono text-[11px] uppercase tracking-widest text-white/60 dark:text-black/60">
+              <span>(04) Workspaces</span>
+              <span>Built for Real Classrooms</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7 rounded-2xl border border-border-emphasis bg-surface-raised p-6 shadow-sm">
-                <AnimatePresence mode="wait">
-                  <motion.ul
-                    key={compareMode}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-3.5 text-sm"
-                  >
-                    {COMPARISON_DATA[compareMode].map((line) => (
-                      <li key={line} className="flex items-start gap-3">
-                        {compareMode === "evalo" ? (
-                          <Check className="h-4 w-4 shrink-0 text-sage mt-0.5" />
-                        ) : (
-                          <X className="h-4 w-4 shrink-0 text-burgundy-light mt-0.5" />
-                        )}
-                        <span className={compareMode === "evalo" ? "text-text-primary font-medium" : "text-text-muted"}>
-                          {line}
+            <div className="divide-y divide-white/15 dark:divide-black/15 border-b border-white/15 dark:border-black/15">
+              {INVERTED_WORKSPACES.map((item, idx) => (
+                <motion.div
+                  key={item.num}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  className="grid grid-cols-1 gap-6 py-10 sm:py-12 md:grid-cols-12 md:items-start"
+                >
+                  <div className="md:col-span-1 font-mono text-xs font-semibold text-white/50 dark:text-black/50 pt-2">
+                    {item.num}
+                  </div>
+                  <div className="md:col-span-5">
+                    <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
+                      {item.title}{" "}
+                      <span className="font-editorial text-[1.12em] block text-[#60a5fa] dark:text-[#2563eb]">
+                        {item.italic}
+                      </span>
+                    </h2>
+                  </div>
+                  <div className="md:col-span-6 space-y-4">
+                    <p className="text-sm sm:text-base leading-relaxed text-white/75 dark:text-black/75">
+                      {item.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md border border-white/15 dark:border-black/15 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-white/70 dark:text-black/70"
+                        >
+                          {tag}
                         </span>
-                      </li>
-                    ))}
-                  </motion.ul>
-                </AnimatePresence>
-              </div>
-
-              <div className="lg:col-span-5 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
-                {[
-                  { icon: Clock, stat: "< 2s", label: "Average paper bubble-sheet scan", tone: "text-steel" },
-                  { icon: FileSpreadsheet, stat: "1-Click", label: "Sorted Excel (.xlsx) class gradebook", tone: "text-sage" },
-                  { icon: BookOpen, stat: "100%", label: "Missed & unanswered items visible with keys", tone: "text-tan" },
-                ].map((m) => (
-                  <div
-                    key={m.label}
-                    className="card-interactive flex items-center gap-4 rounded-2xl border border-border-default bg-surface-raised p-4"
-                  >
-                    <m.icon className={`h-5 w-5 shrink-0 ${m.tone}`} />
-                    <div>
-                      <p className="font-mono text-xl font-bold text-text-primary">{m.stat}</p>
-                      <p className="text-xs text-text-muted">{m.label}</p>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </div>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* ── Scroll 6: Interactive Role Switcher ───────────────── */}
-        <section id="how-it-works" className="border-t border-border-default bg-surface-raised">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-steel mb-2">
-                  Two dedicated workspaces
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
-                  Tailored for STI learners &amp; educators
-                </h2>
-              </div>
-
-              <div className="inline-flex rounded-xl border border-border-emphasis bg-surface-base p-1 self-start sm:self-auto shadow-xs">
-                {(
-                  [
-                    { id: "students", label: "For Students" },
-                    { id: "faculty", label: "For Faculty" },
-                  ] as const
-                ).map((role) => (
-                  <button
-                    key={role.id}
-                    type="button"
-                    onClick={() => setRoleView(role.id)}
-                    className="relative rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    {roleView === role.id && (
-                      <motion.span
-                        layoutId="role-switcher-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-steel-ghost border border-steel-border/50"
-                      />
-                    )}
-                    <span className={`relative z-10 ${roleView === role.id ? "text-steel" : "text-text-muted"}`}>
-                      {role.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
+        {/* ── (05) GET STARTED: Return to Base Polarity ─────────── */}
+        <section id="start" className="bg-surface-base bg-study-dots">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-default pb-4 mb-12 font-mono text-[11px] uppercase tracking-widest text-text-muted">
+              <span>(05) Get Started</span>
+              <span>@fairview.sti.edu.ph</span>
             </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={roleView}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.25 }}
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-              >
-                {roleCards.map((item) => {
-                  const Icon = item.icon;
-                  const badgeCls =
-                    item.tone === "sage"
-                      ? "bg-sage-ghost text-sage border-sage-border"
-                      : item.tone === "tan"
-                      ? "bg-tan-ghost text-tan border-tan-border"
-                      : "bg-steel-ghost text-steel border-steel-border";
-
-                  return (
-                    <div
-                      key={item.title}
-                      className="card-interactive rounded-2xl border border-border-default bg-surface-base p-5 space-y-3"
-                    >
-                      <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${badgeCls}`}>
-                        <Icon className="h-4.5 w-4.5" />
-                      </div>
-                      <h3 className="text-sm font-bold text-text-primary">{item.title}</h3>
-                      <p className="text-xs leading-relaxed text-text-muted">{item.desc}</p>
-                    </div>
-                  );
-                })}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </section>
-
-        {/* ── Scroll 7: Closing CTA Band ────────────────────────── */}
-        <section className="border-t border-border-default bg-study-dots">
-          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45 }}
-              className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-border-emphasis bg-surface-raised p-6 sm:p-8 shadow-sm"
+              transition={{ duration: 0.5 }}
+              className="space-y-8"
             >
-              <div className="space-y-1">
-                <h2 className="text-xl font-bold tracking-tight text-text-primary">
-                  Ready to jump into your STI portal?
-                </h2>
-                <p className="text-sm text-text-muted">
-                  Developed by an STI teacher for STI faculty and students — sign in with your{" "}
-                  <span className="font-mono text-xs text-text-secondary">@fairview.sti.edu.ph</span>{" "}
-                  Microsoft account.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-text-primary leading-[1.06] max-w-3xl">
+                Ready for your next quiz?{" "}
+                <span className="font-editorial text-[1.12em] text-steel block sm:inline">
+                  Let&apos;s get started.
+                </span>
+              </h2>
+
+              <p className="max-w-xl text-sm sm:text-base text-text-secondary leading-relaxed">
+                Developed by an STI teacher for STI faculty and students. Sign in once with your Microsoft 365 account to open your workspace automatically.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={!loading && user ? dashboardHref : "/login"}
+                  className="btn-tactile inline-flex items-center gap-2.5 rounded-xl gradient-bg-primary px-6 py-3.5 text-sm font-semibold text-white"
+                >
+                  <MicrosoftLogo className="h-4 w-4" />
+                  <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-base px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-raised px-5 py-3.5 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition-colors"
                 >
                   <ShieldCheck className="h-4 w-4 text-steel" />
                   About Evalo
                 </Link>
-                <Link
-                  href={!loading && user ? dashboardHref : "/login"}
-                  className="btn-tactile inline-flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2.5 text-sm font-semibold text-white"
+                <a
+                  href="#top"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border-default bg-surface-subtle/60 px-4 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-text-muted hover:text-text-primary transition-colors"
                 >
-                  <span>{!loading && user ? "Open Dashboard" : "Sign In"}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                  Back to top
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </a>
               </div>
             </motion.div>
           </div>
