@@ -1,95 +1,223 @@
+"use client";
+
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, FileSpreadsheet, KeyRound, ShieldCheck, Users } from "lucide-react";
-import { PublicFooter, PublicNavbar } from "@/components/PublicShell";
+import Lenis from "lenis";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, FileSpreadsheet, GraduationCap, KeyRound, Lock, ShieldCheck, Users } from "lucide-react";
+import { VensaComputerScene } from "@/components/home/VensaComputerScene";
+import { VensaCornerHud } from "@/components/home/VensaCornerHud";
+import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 
 const PRINCIPLES = [
   {
+    code: "01",
     icon: KeyRound,
     title: "Microsoft Entra ID SSO",
     description:
       "Faculty and students authenticate through their institutional Microsoft 365 account. Evalo syncs account names and Student IDs without storing separate user passwords.",
   },
   {
-    icon: Users,
-    title: "Role-Aware Routing",
-    description:
-      "Institutional email patterns automatically distinguish faculty accounts from student accounts, routing each user directly to the appropriate workspace.",
-  },
-  {
+    code: "02",
     icon: ShieldCheck,
-    title: "Verified Academic Integrity",
+    title: "Anti-Tamper Score Verification",
     description:
-      "Online exam lobbies support fullscreen enforcement, focus-loss tracking, and locked entry. Graded scores are read-only on student views and verified server-side.",
+      "Scores are calculated and verified strictly server-side. Student grade views are read-only so displayed scores always match official faculty records.",
   },
   {
+    code: "03",
+    icon: Lock,
+    title: "Proctored Lobby Integrity",
+    description:
+      "Live online exam lobbies support lobby locking against latecomers, fullscreen monitoring, alt-tab strike logs, and real-time attendance tracking.",
+  },
+  {
+    code: "04",
     icon: FileSpreadsheet,
-    title: "Clean Data Portability",
+    title: "Alphabetical Excel Portability",
     description:
       "Import class rosters from standard .xlsx or .csv files and export alphabetically sorted Excel gradebooks with attendance and scores ready for submission.",
   },
 ];
 
 export default function AboutPage() {
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
   return (
-    <div className="min-h-dvh flex flex-col bg-surface-base text-text-primary">
-      <PublicNavbar />
+    <div className="relative min-h-screen bg-[#0D0C0E] text-[#F2F2F2] vensa-iso-grid overflow-x-clip selection:bg-[#E52521] selection:text-white">
+      <VensaComputerScene />
+      <VensaCornerHud />
 
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 py-14 sm:px-6 sm:py-20 space-y-14">
-        <section className="space-y-4">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-steel">
-            About Evalo
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            One system for paper exams, online quizzes, and student review.
-          </h1>
-          <p className="text-base leading-relaxed text-text-secondary">
-            Developed by an STI teacher specifically for STI faculty and students, Evalo removes the manual friction around classroom assessments. Instructors often switch between printed bubble sheets, spreadsheets, and chat tools just to grade a single long quiz and share feedback. Evalo unifies roster management, OMR scanning, proctored online exams, and answer-key review into one structured workspace.
-          </p>
-        </section>
-
-        <section className="space-y-5">
-          <h2 className="text-xl font-bold tracking-tight text-text-primary">
-            Architecture &amp; Security Principles
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {PRINCIPLES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-xl border border-border-default bg-surface-raised p-5 space-y-2.5"
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-default bg-surface-subtle text-steel">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-sm font-semibold text-text-primary">{item.title}</h3>
-                  <p className="text-xs leading-relaxed text-text-muted">{item.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-border-default bg-surface-raised p-6 space-y-4">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-text-primary">Access Portal</h2>
-            <p className="mt-1 text-xs text-text-muted">
-              Sign in with your school Microsoft account to open your workspace.
+      <main className="relative z-10 px-6 sm:px-12 lg:px-20 pt-28 pb-28">
+        <div className="mx-auto w-full max-w-6xl space-y-24">
+          {/* 01 · Origin & Purpose */}
+          <section className="space-y-6 pt-6">
+            <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+              01 — About Evalo
+            </span>
+            <h1 className="font-sans text-[clamp(2.6rem,6vw,5.2rem)] font-medium tracking-[-0.035em] leading-[1.02] text-[#F2F2F2] max-w-4xl">
+              Built Inside The Classroom.
+            </h1>
+            <p className="font-condensed text-lg sm:text-xl leading-relaxed text-[#C2C2C2] max-w-2xl">
+              Developed by an STI teacher specifically for STI faculty and students, Evalo removes the manual friction around classroom assessments — uniting OMR bubble-sheet grading, proctored online quizzes, and guided answer-key review into one fast workspace.
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-lg gradient-bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors"
-            >
-              <span>Faculty &amp; Student Sign In</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
-      </main>
+          </section>
 
-      <PublicFooter />
+          {/* 02 · Vision & Mission */}
+          <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              className="bg-[#1A0B0B]/92 border border-white/15 border-l-2 border-l-[#E52521] p-8 space-y-3"
+            >
+              <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
+                Vision
+              </p>
+              <p className="font-condensed text-xl leading-snug text-[#F2F2F2]">
+                A transparent, paperless-ready STI classroom where every student understands every missed question and every teacher spends more time mentoring than encoding scores.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ delay: 0.08 }}
+              className="bg-[#0D0C0E]/85 border border-white/15 border-l-2 border-l-white/40 p-8 space-y-3"
+            >
+              <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/75">
+                Mission
+              </p>
+              <p className="font-condensed text-xl leading-snug text-[#D4D4D4]">
+                Equip STI faculty and students with automated OMR bubble-sheet scanning, fair proctored online exam lobbies, and engaging 3D study reviewers under one Microsoft 365 sign-in.
+              </p>
+            </motion.div>
+          </section>
+
+          {/* 03 · How Microsoft 365 Auto-Routing Works */}
+          <section className="space-y-8 border-t border-white/10 pt-16">
+            <div>
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                03 — Automatic Role Routing
+              </span>
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-2">
+                One Microsoft Account. Right Portal.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="bg-[#1B0E0D]/90 border border-white/15 p-7 space-y-3">
+                <div className="flex items-center gap-2.5 text-[#E52521]">
+                  <Users className="h-5 w-5" />
+                  <span className="font-condensed text-xs font-bold uppercase tracking-[0.22em]">
+                    Faculty Accounts
+                  </span>
+                </div>
+                <p className="font-mono text-sm text-[#F2F2F2] bg-[#0D0C0E]/80 border border-white/10 px-3 py-2">
+                  firstname.lastname@fairview.sti.edu.ph
+                </p>
+                <p className="font-condensed text-sm text-[#A8A8A8] leading-relaxed">
+                  Automatically detected as a Faculty account and routed straight to the Teacher Dashboard, Sections, OMR Scanner, and Exam Builder.
+                </p>
+              </div>
+
+              <div className="bg-[#111014]/90 border border-white/15 p-7 space-y-3">
+                <div className="flex items-center gap-2.5 text-[#E52521]">
+                  <GraduationCap className="h-5 w-5" />
+                  <span className="font-condensed text-xs font-bold uppercase tracking-[0.22em]">
+                    Student Accounts
+                  </span>
+                </div>
+                <p className="font-mono text-sm text-[#F2F2F2] bg-[#0D0C0E]/80 border border-white/10 px-3 py-2">
+                  lastname.100001@fairview.sti.edu.ph
+                </p>
+                <p className="font-condensed text-sm text-[#A8A8A8] leading-relaxed">
+                  Automatically extracts the 6-digit Student ID, links your official account name, and opens the Student Dashboard &amp; Study Reviewer Studio.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 04 · Architecture & Security Principles */}
+          <section className="space-y-6 border-t border-white/10 pt-16">
+            <div>
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                04 — Architecture &amp; Integrity
+              </span>
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-2">
+                Engineering Principles
+              </h2>
+            </div>
+
+            <div className="divide-y divide-white/12 border-t border-b border-white/12">
+              {PRINCIPLES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.code}
+                    className="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:items-center"
+                  >
+                    <div className="md:col-span-1 font-mono text-xs text-[#E52521]">
+                      {item.code}
+                    </div>
+                    <div className="md:col-span-4 flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-[#E52521] shrink-0" />
+                      <h3 className="font-sans text-lg font-medium text-[#F2F2F2]">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="md:col-span-7 font-condensed text-sm sm:text-base text-[#A8A8A8] leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 05 · Keep Exploring */}
+          <section className="border-t border-white/10 pt-16 space-y-6">
+            <h2 className="font-sans text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#F2F2F2]">
+              Ready to open your portal?
+            </h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2.5 bg-[#E52521] hover:bg-[#c91e1a] text-white px-6 py-3.5 font-condensed text-xs font-bold uppercase tracking-[0.2em] transition-colors"
+              >
+                <MicrosoftLogo className="h-4 w-4" />
+                <span>Continue with Microsoft</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 border border-white/25 hover:border-[#F2F2F2] text-[#F2F2F2] px-6 py-3.5 font-condensed text-xs font-bold uppercase tracking-[0.2em] transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to Home</span>
+              </Link>
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }

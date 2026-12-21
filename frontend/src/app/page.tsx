@@ -25,7 +25,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { MicrosoftLogo } from "@/components/PublicShell";
+import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 import { VensaComputerScene } from "@/components/home/VensaComputerScene";
 import { VensaCornerHud } from "@/components/home/VensaCornerHud";
 
@@ -759,7 +759,89 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 07. CLOSING TRANSITION BLOCK ──────────────────────── */}
+        {/* ── 07. TWO DEDICATED PORTALS: STUDENT VS. FACULTY ─────── */}
+        <section className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10">
+          <div className="mx-auto w-full max-w-6xl space-y-12">
+            <div>
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                07 — Dedicated Portals
+              </span>
+              <h2 className="font-sans text-[clamp(2rem,4vw,3.4rem)] font-medium tracking-[-0.03em] leading-[1.06] text-[#F2F2F2] mt-2">
+                Two Workspaces. One Sign-In.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="bg-[#111014]/92 border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-9 space-y-5">
+                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-[#E52521]">
+                  Student Portal
+                </p>
+                <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                  Take exams, review every mistake, and study smarter.
+                </p>
+                <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live online quizzes with instant submission receipts</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Verified read-only grades synced from faculty records</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Missed and unanswered items visible alongside official keys</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> PDF-to-3D flashcards, pointers, and practice quizzes</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Multi-select Study Circle sharing with classmates</li>
+                </ul>
+              </div>
+
+              <div className="bg-[#1B0E0D]/92 border border-white/15 border-t-2 border-t-white/40 p-7 sm:p-9 space-y-5">
+                <p className="font-condensed text-xs font-bold uppercase tracking-[0.24em] text-white/80">
+                  Faculty Portal
+                </p>
+                <p className="font-sans text-2xl font-medium text-[#F2F2F2]">
+                  Manage sections, scan sheets, and export gradebooks.
+                </p>
+                <ul className="space-y-3 font-condensed text-sm sm:text-base text-[#C2C2C2]">
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Complete section rosters &amp; batch Excel/CSV enrollment</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> OMR bubble-sheet scanning via webcam or photo upload</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Manual answer overrides directly inside the gradebook</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Live proctored lobbies with lock &amp; alt-tab strike logs</li>
+                  <li className="flex items-start gap-2.5"><span className="text-[#E52521]">_</span> Alphabetically sorted Excel (.xlsx) class exports</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 08. SYSTEM SPECIFICATIONS TABLE ───────────────────── */}
+        <section className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/10">
+          <div className="mx-auto w-full max-w-6xl space-y-8">
+            <div>
+              <span className="font-condensed text-[11px] uppercase tracking-[0.26em] text-[#E52521]">
+                08 — System Specifications
+              </span>
+              <h2 className="font-sans text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#F2F2F2] mt-2">
+                Technical Architecture
+              </h2>
+            </div>
+
+            <div className="divide-y divide-white/12 border-t border-b border-white/12 font-condensed text-sm sm:text-base">
+              {[
+                ["Authentication", "Microsoft Entra ID OAuth 2.0 (@fairview.sti.edu.ph auto role routing)"],
+                ["Grading Pipeline", "Server-side key evaluation + OpenCV OMR bubble-sheet alignment"],
+                ["Proctoring Controls", "Lobby locking, fullscreen detection, focus-loss & exit strike logs"],
+                ["Gradebook Exports", "Alphabetically sorted .xlsx workbooks with attendance & remarks"],
+                ["Study Engine", "PDF handout extraction into pointers, 3D flashcards & practice quizzes"],
+                ["Data Privacy", "Strictly institutional — zero third-party ads or public student data"],
+              ].map(([spec, value]) => (
+                <div key={spec} className="grid grid-cols-1 sm:grid-cols-12 gap-2 py-5">
+                  <span className="sm:col-span-4 font-bold uppercase tracking-[0.14em] text-[#F2F2F2]">
+                    {spec}
+                  </span>
+                  <span className="sm:col-span-8 text-[#B5B5B5] font-mono text-xs sm:text-sm">
+                    {value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── 09. CLOSING TRANSITION BLOCK ──────────────────────── */}
         <section className="relative px-6 sm:px-12 lg:px-20 py-28 sm:py-36 border-t border-white/10">
           <div className="mx-auto w-full max-w-6xl space-y-10">
             <div className="flex items-end gap-6">
