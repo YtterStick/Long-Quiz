@@ -45,6 +45,43 @@ interface PcAssemblyRigProps {
 }
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Generates a lightweight radial glow texture (hot white center -> soft ice-blue halo)
+ * for pinpoint contact light sprites at the base of the vertical laser guide beams.
+ */
+function createPinpointGlowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2
+  );
+  grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+  grad.addColorStop(0.18, "rgba(219, 234, 254, 0.85)");
+  grad.addColorStop(0.45, "rgba(96, 165, 250, 0.25)");
+  grad.addColorStop(1.0, "rgba(59, 130, 246, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function detectQualityTier(renderer: THREE.WebGLRenderer): QualityTier {
   if (typeof window === "undefined") return "high";
@@ -74,9 +111,13 @@ function detectQualityTier(renderer: THREE.WebGLRenderer): QualityTier {
 }
 
 /**
- * Close-up macro PC-building 3D rig driven directly by BUILD_STAGES.
- * Each subsystem starts as a crisp white architectural draft/wireframe silhouette
- * and sweeps into full PBR + restrained Evalo Cobalt emissive color as it seats into place.
+ * Architectural 3D PC assembly rig with:
+ * - Stage 01 staggered double-line white perspective bezel frames
+ * - 6 double-strand vertical white laser guide beams + glowing pinpoint contact sprites
+ * - Active subsystem 3D neon Cobalt contour cage + glowing 3-axis coordinate gizmo
+ * - Ghost CAD wireframe silhouette across all PC internals
+ * - Scroll-driven white-to-color PBR reveal shader + selective HDR bloom
+ * - Visceral continuous mouse-move gimbal & multi-plane depth parallax
  */
 export function PcAssemblyRig({
   progressRef,
@@ -117,9 +158,9 @@ export function PcAssemblyRig({
     renderer.setPixelRatio(dpr);
     renderer.setSize(getWidth(), getHeight());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.08;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x0e1117, 1);
+    renderer.setClearColor(0x080b11, 1);
 
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -127,14 +168,13 @@ export function PcAssemblyRig({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0e1117);
+    scene.background = new THREE.Color(0x080b11);
 
-    // Slightly tighter architectural FOV (34deg) enhances macro hardware depth
-    const camera = new THREE.PerspectiveCamera(34, getWidth() / getHeight(), 0.1, 80);
+    const camera = new THREE.PerspectiveCamera(35, getWidth() / getHeight(), 0.1, 80);
 
-    // 1. Studio HDRI Environment & Evalo Midnight Slate Lighting
+    // 1. Deep Midnight Obsidian Studio HDRI Lighting
     const lighting = createSceneLighting(scene, renderer, quality);
-    onLoadProgress?.(40);
+    onLoadProgress?.(36);
 
     // 2. Track all GPU disposables for deterministic cleanup on unmount
     const disposables: Array<{ dispose: () => void }> = [];
@@ -143,24 +183,23 @@ export function PcAssemblyRig({
       return item;
     };
 
-    // Helper: create a RevealMaterialHandle per subsystem so each part sweeps white -> PBR color independently
     const makeRevealSet = (yBounds: [number, number]) => {
       const frame = createRevealMaterial({
-        color: 0x202736,
+        color: 0x1f2735,
         metalness: 0.78,
         roughness: 0.34,
         yBounds,
       });
       const panel = createRevealMaterial({
-        color: 0x151a24,
-        metalness: 0.14,
-        roughness: 0.74,
+        color: 0x131924,
+        metalness: 0.16,
+        roughness: 0.72,
         yBounds,
       });
       const pcb = createRevealMaterial({
-        color: 0x121822,
-        metalness: 0.28,
-        roughness: 0.62,
+        color: 0x101722,
+        metalness: 0.3,
+        roughness: 0.6,
         yBounds,
       });
       const copper = createRevealMaterial({
@@ -170,19 +209,19 @@ export function PcAssemblyRig({
         yBounds,
       });
       const accent = createRevealMaterial({
-        color: 0x162b4d,
+        color: 0x1d3f75,
         emissive: new THREE.Color(0x3b82f6),
-        emissiveIntensity: 2.15,
-        roughness: 0.24,
+        emissiveIntensity: 2.35,
+        roughness: 0.22,
         metalness: 0.12,
         toneMapped: false,
         yBounds,
       });
       const wire = track(
         new THREE.LineBasicMaterial({
-          color: 0xf1f5f9,
+          color: 0xe2e8f0,
           transparent: true,
-          opacity: 0.56,
+          opacity: 0.22,
         })
       );
 
@@ -205,14 +244,65 @@ export function PcAssemblyRig({
     const gpuMats = makeRevealSet([-0.75, 0.2]);
     const fanMats = makeRevealSet([-1.4, 1.7]);
 
+    // HDR Glowing Emissive Materials for Architectural Beams, Contour Cage, Frames & Gizmo
+    const whiteBeamMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: new THREE.Color(0xe2e8f0),
+        emissiveIntensity: 2.5,
+        roughness: 0.1,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.9,
+        toneMapped: false,
+      })
+    );
+
+    const heroFrameMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: new THREE.Color(0xf1f5f9),
+        emissiveIntensity: 2.4,
+        roughness: 0.12,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.92,
+        toneMapped: false,
+      })
+    );
+
+    const neonCageMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x93c5fd,
+        emissive: new THREE.Color(0x3b82f6),
+        emissiveIntensity: 3.4,
+        roughness: 0.1,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.95,
+        toneMapped: false,
+      })
+    );
+
+    const gizmoRodMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xbfdbfe,
+        emissive: new THREE.Color(0x60a5fa),
+        emissiveIntensity: 3.6,
+        roughness: 0.1,
+        metalness: 0.0,
+        toneMapped: false,
+      })
+    );
+
     const glassMat: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial = isLow
       ? track(
           new THREE.MeshStandardMaterial({
             color: 0x1e293b,
             roughness: 0.14,
-            metalness: 0.38,
+            metalness: 0.4,
             transparent: true,
-            opacity: 0.32,
+            opacity: 0.3,
           })
         )
       : track(
@@ -220,14 +310,14 @@ export function PcAssemblyRig({
             color: 0x1e293b,
             transmission: 0.86,
             roughness: 0.08,
-            metalness: 0.06,
+            metalness: 0.08,
             thickness: 0.32,
             ior: 1.52,
             transparent: true,
             opacity: 1,
           })
         );
-    const glassBaseOpacity = isLow ? 0.32 : 1;
+    const glassBaseOpacity = isLow ? 0.3 : 1;
 
     const glassTrimReveal = createRevealMaterial({
       color: 0x263144,
@@ -241,21 +331,13 @@ export function PcAssemblyRig({
       new THREE.LineBasicMaterial({
         color: 0x60a5fa,
         transparent: true,
-        opacity: 0.52,
-      })
-    );
-
-    const guideLineMat = track(
-      new THREE.LineBasicMaterial({
-        color: 0x93c5fd,
-        transparent: true,
-        opacity: 0.34,
+        opacity: 0.45,
       })
     );
 
     const cobaltTraceMat = track(
       new THREE.LineBasicMaterial({
-        color: 0x3b82f6,
+        color: 0x60a5fa,
         transparent: true,
         opacity: 0.85,
       })
@@ -318,7 +400,46 @@ export function PcAssemblyRig({
     const root = new THREE.Group();
     scene.add(root);
 
-    // ── A. CHASSIS FRAME & VERTICAL ALIGNMENT GUIDES ──
+    // ── A. STAGE 01: 4 STAGGERED DOUBLE-LINE WHITE ARCHITECTURAL FRAMES ──
+    const heroFramesGroup = new THREE.Group();
+    root.add(heroFramesGroup);
+
+    const frameThickness = 0.013;
+    const heroFrameItems: Array<{ group: THREE.Group; baseZ: number; baseY: number; baseRotY: number }> = [];
+    const buildDoubleRectFrame = (w: number, h: number) => {
+      const g = new THREE.Group();
+      [0, 0.075].forEach((inset) => {
+        const fw = w - inset * 2;
+        const fh = h - inset * 2;
+        const topGeo = track(new THREE.BoxGeometry(fw, frameThickness, frameThickness));
+        const sideGeo = track(new THREE.BoxGeometry(frameThickness, fh, frameThickness));
+        const top = new THREE.Mesh(topGeo, heroFrameMat);
+        top.position.y = fh / 2;
+        const bot = new THREE.Mesh(topGeo, heroFrameMat);
+        bot.position.y = -fh / 2;
+        const left = new THREE.Mesh(sideGeo, heroFrameMat);
+        left.position.x = -fw / 2;
+        const right = new THREE.Mesh(sideGeo, heroFrameMat);
+        right.position.x = fw / 2;
+        g.add(top, bot, left, right);
+      });
+      return g;
+    };
+
+    [
+      { w: 2.08, h: 3.12, z: 1.85, y: 0.25, rotY: -0.14 },
+      { w: 2.02, h: 3.04, z: 1.48, y: 0.34, rotY: -0.14 },
+      { w: 1.96, h: 2.96, z: 1.11, y: 0.43, rotY: -0.14 },
+      { w: 1.9, h: 2.88, z: 0.74, y: 0.52, rotY: -0.14 },
+    ].forEach((spec) => {
+      const fg = buildDoubleRectFrame(spec.w, spec.h);
+      fg.position.set(0, spec.y, spec.z);
+      fg.rotation.y = spec.rotY;
+      heroFramesGroup.add(fg);
+      heroFrameItems.push({ group: fg, baseZ: spec.z, baseY: spec.y, baseRotY: spec.rotY });
+    });
+
+    // ── B. CHASSIS FRAME & PSU PODIUM ──
     const chassisGroup = new THREE.Group();
     root.add(chassisGroup);
 
@@ -377,28 +498,7 @@ export function PcAssemblyRig({
       chassisGroup.add(slat);
     }
 
-    // Architectural vertical alignment guides (Vensa-inspired vertical precision hairlines)
-    const guideTipGeo = track(new THREE.SphereGeometry(0.03, 10, 10));
-    const guideTipMat = track(new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
-    [
-      [-1.35, 4.3, -1.52],
-      [-1.02, 4.3, -1.52],
-      [-0.68, 4.3, -1.52],
-      [1.12, 4.3, 1.68],
-    ].forEach(([x, yTop, z]) => {
-      const geo = track(
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(x, yTop, z),
-          new THREE.Vector3(x, -1.85, z),
-        ])
-      );
-      chassisGroup.add(new THREE.Line(geo, guideLineMat));
-      const tip = new THREE.Mesh(guideTipGeo, guideTipMat);
-      tip.position.set(x, -1.85, z);
-      chassisGroup.add(tip);
-    });
-
-    // ── B. MOTHERBOARD, REAR I/O ARMOR & CIRCUIT BUS ──
+    // ── C. MOTHERBOARD, REAR I/O ARMOR & CIRCUIT BUS ──
     const moboGroup = new THREE.Group();
     root.add(moboGroup);
 
@@ -471,11 +571,10 @@ export function PcAssemblyRig({
       }
     });
 
-    // ── C. CPU SOCKET, 12-FIN VRM HEATSINKS & LIQUID COOLING BLOCK ──
+    // ── D. CPU SOCKET, 12-FIN VRM HEATSINKS & LIQUID COOLING BLOCK ──
     const cpuAssemblyGroup = new THREE.Group();
     root.add(cpuAssemblyGroup);
 
-    // 12x Chamfered VRM Heatsink Fins
     const vrmFinGeo = track(new RoundedBoxGeometry(0.24, 0.2, 0.036, smallBevelSegs, 0.008));
     for (let i = 0; i < 12; i++) {
       const fin = new THREE.Mesh(vrmFinGeo, cpuMats.frame.material);
@@ -483,7 +582,6 @@ export function PcAssemblyRig({
       cpuAssemblyGroup.add(fin);
     }
 
-    // CPU Socket + Exposed Cobalt-Lit Silicon Die
     const socketPlate = makeRounded(0.07, 0.68, 0.68, 0.015, cpuMats.frame.material, cpuMats.wire);
     socketPlate.position.set(-0.64, 0.48, -0.18);
     cpuAssemblyGroup.add(socketPlate);
@@ -492,7 +590,6 @@ export function PcAssemblyRig({
     cpuDie.position.set(-0.59, 0.48, -0.18);
     cpuAssemblyGroup.add(cpuDie);
 
-    // Liquid-cooled circular pump block seating onto the CPU socket
     const pumpBlock = new THREE.Group();
     cpuAssemblyGroup.add(pumpBlock);
 
@@ -506,7 +603,6 @@ export function PcAssemblyRig({
     pumpRing.position.x = 0.135;
     pumpBlock.add(pumpRing);
 
-    // Top 240mm Radiator + Curved Coolant Tubes
     const radBody = makeRounded(1.12, 0.22, 2.28, 0.03, cpuMats.panel.material, cpuMats.wire);
     radBody.position.set(0, 1.58, 0.05);
     cpuAssemblyGroup.add(radBody);
@@ -530,7 +626,7 @@ export function PcAssemblyRig({
       cpuAssemblyGroup.add(new THREE.Mesh(geo, cpuMats.panel.material));
     });
 
-    // ── D. 4x RAM STICKS & ARMORED NVMe HEATSINK (SNAP-IN + HIGHLIGHT) ──
+    // ── E. 4x RAM STICKS & ARMORED NVMe HEATSINK ──
     const ramBodyGeo = track(new RoundedBoxGeometry(0.38, 1.08, 0.052, smallBevelSegs, 0.01));
     const ramLedGeo = track(new RoundedBoxGeometry(0.036, 1.06, 0.054, smallBevelSegs, 0.008));
     const ramSticks: THREE.Group[] = [];
@@ -554,7 +650,7 @@ export function PcAssemblyRig({
     nvmeStripe.position.set(0.085, 0.03, 0);
     nvmeGroup.add(nvmeStripe);
 
-    // ── E. GPU SHROUD, COPPER HEATPIPES & TRIPLE FANS ──
+    // ── F. GPU SHROUD, COPPER HEATPIPES & TRIPLE FANS ──
     const gpuGroup = new THREE.Group();
     root.add(gpuGroup);
 
@@ -580,7 +676,7 @@ export function PcAssemblyRig({
       gpuFans.push(fan);
     });
 
-    // ── F. FRONT INTAKE, TOP RADIATOR & REAR EXHAUST FANS ──
+    // ── G. FRONT INTAKE, TOP RADIATOR & REAR EXHAUST FANS ──
     const frontFans: Array<{ group: THREE.Group; rotor: THREE.Group }> = [];
     [0.98, 0.06, -0.86].forEach((yPos) => {
       const fan = makeFan(0.43, true, fanMats.wire);
@@ -603,7 +699,7 @@ export function PcAssemblyRig({
     rearFan.group.position.set(0, 0.65, -1.58);
     chassisGroup.add(rearFan.group);
 
-    // ── G. TEMPERED GLASS SIDE PANEL (CLOSES + EDGE REFLECTION) ──
+    // ── H. TEMPERED GLASS SIDE PANEL ──
     const glassGroup = new THREE.Group();
     root.add(glassGroup);
 
@@ -626,7 +722,122 @@ export function PcAssemblyRig({
     trimBack.position.set(0, 0, -1.62);
     glassGroup.add(trimBack);
 
-    onLoadProgress?.(75);
+    // ── I. ARCHITECTURAL 12-EDGE GLOWING NEON CONTOUR CAGE ──
+    const contourCage = new THREE.Group();
+    root.add(contourCage);
+
+    const unitRodXGeo = track(new THREE.BoxGeometry(1, 0.018, 0.018));
+    const unitRodYGeo = track(new THREE.BoxGeometry(0.018, 1, 0.018));
+    const unitRodZGeo = track(new THREE.BoxGeometry(0.018, 0.018, 1));
+
+    const cageEdgesX: THREE.Mesh[] = [];
+    const cageEdgesY: THREE.Mesh[] = [];
+    const cageEdgesZ: THREE.Mesh[] = [];
+
+    [
+      [-0.5, -0.5],
+      [-0.5, 0.5],
+      [0.5, -0.5],
+      [0.5, 0.5],
+    ].forEach(([a, b]) => {
+      const rx = new THREE.Mesh(unitRodXGeo, neonCageMat);
+      rx.position.set(0, a, b);
+      contourCage.add(rx);
+      cageEdgesX.push(rx);
+
+      const ry = new THREE.Mesh(unitRodYGeo, neonCageMat);
+      ry.position.set(a, 0, b);
+      contourCage.add(ry);
+      cageEdgesY.push(ry);
+
+      const rz = new THREE.Mesh(unitRodZGeo, neonCageMat);
+      rz.position.set(a, b, 0);
+      contourCage.add(rz);
+      cageEdgesZ.push(rz);
+    });
+
+    // ── J. SIGNATURE GLOWING 3-AXIS COORDINATE GIZMO ──
+    const gizmoGroup = new THREE.Group();
+    root.add(gizmoGroup);
+
+    const gLen = 0.34;
+    const gRad = 0.012;
+    const gXGeo = track(new THREE.CylinderGeometry(gRad, gRad, gLen, 8));
+    gXGeo.rotateZ(Math.PI / 2);
+    const gX = new THREE.Mesh(gXGeo, gizmoRodMat);
+    gX.position.x = gLen / 2;
+
+    const gYGeo = track(new THREE.CylinderGeometry(gRad, gRad, gLen, 8));
+    const gY = new THREE.Mesh(gYGeo, gizmoRodMat);
+    gY.position.y = gLen / 2;
+
+    const gZGeo = track(new THREE.CylinderGeometry(gRad, gRad, gLen, 8));
+    gZGeo.rotateX(Math.PI / 2);
+    const gZ = new THREE.Mesh(gZGeo, gizmoRodMat);
+    gZ.position.z = gLen / 2;
+
+    const gNodeGeo = track(new THREE.SphereGeometry(0.032, 12, 12));
+    const gNode = new THREE.Mesh(gNodeGeo, gizmoRodMat);
+    gizmoGroup.add(gX, gY, gZ, gNode);
+
+    // ── K. 6 DOUBLE-STRAND VERTICAL WHITE LASER GUIDE BEAMS + PINPOINT CONTACT SPRITES ──
+    const beamGroup = new THREE.Group();
+    root.add(beamGroup);
+
+    const glowTex = createPinpointGlowTexture();
+    if (glowTex) track(glowTex);
+
+    const beamRodGeo = track(new THREE.CylinderGeometry(0.009, 0.009, 1, 6));
+    const contactNodeGeo = track(new THREE.SphereGeometry(0.03, 10, 10));
+    const spriteMat = track(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: 0xeef6ff,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.92,
+      })
+    );
+
+    const beamTopY = 9.5;
+    interface BeamItem {
+      wrapper: THREE.Group;
+      strandA: THREE.Mesh;
+      strandB: THREE.Mesh;
+      node: THREE.Mesh;
+      sprite: THREE.Sprite;
+      tAlong: number;
+      currentPos: THREE.Vector3;
+    }
+
+    const beams: BeamItem[] = [];
+    for (let i = 0; i < 6; i++) {
+      const wrapper = new THREE.Group();
+      const strandA = new THREE.Mesh(beamRodGeo, whiteBeamMat);
+      const strandB = new THREE.Mesh(beamRodGeo, whiteBeamMat);
+      strandA.position.x = -0.022;
+      strandB.position.x = 0.022;
+
+      const node = new THREE.Mesh(contactNodeGeo, whiteBeamMat);
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(0.46, 0.46, 1);
+
+      wrapper.add(strandA, strandB, node, sprite);
+      beamGroup.add(wrapper);
+
+      beams.push({
+        wrapper,
+        strandA,
+        strandB,
+        node,
+        sprite,
+        tAlong: i / 5,
+        currentPos: new THREE.Vector3(-0.8 + i * 0.32, -1.85, 1.4),
+      });
+    }
+
+    onLoadProgress?.(74);
 
     // 3. Spline Camera Rig generated directly from BUILD_STAGES manifest
     const posCurve = new THREE.CatmullRomCurve3(
@@ -649,6 +860,16 @@ export function PcAssemblyRig({
     const forwardVec = new THREE.Vector3();
     const rightVec = new THREE.Vector3();
     const worldUp = new THREE.Vector3(0, 1, 0);
+
+    // Smoothly interpolated focus cage & gizmo state
+    const curFocusCenter = new THREE.Vector3(...BUILD_STAGES[0].focusCenter);
+    const tgtFocusCenter = new THREE.Vector3(...BUILD_STAGES[0].focusCenter);
+    const curFocusSize = new THREE.Vector3(...BUILD_STAGES[0].focusSize);
+    const tgtFocusSize = new THREE.Vector3(...BUILD_STAGES[0].focusSize);
+    const curGizmoPos = new THREE.Vector3(0.95, 1.4, 1.75);
+    const tgtGizmoPos = new THREE.Vector3(0.95, 1.4, 1.75);
+    const beamTarget = new THREE.Vector3();
+
     let smoothPointerX = 0;
     let smoothPointerY = 0;
     let camInitialized = false;
@@ -656,7 +877,7 @@ export function PcAssemblyRig({
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
 
-    // 4. Selective Bloom Post-Processing (high tier only; low tier renders directly)
+    // 4. Selective HDR Bloom Post-Processing (high tier only; low tier renders directly)
     let renderTarget: THREE.WebGLRenderTarget | null = null;
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
@@ -675,9 +896,9 @@ export function PcAssemblyRig({
       composer.addPass(new RenderPass(scene, camera));
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(getWidth(), getHeight()),
-        0.36,
-        0.35,
-        1.05
+        0.58,
+        0.42,
+        1.02
       );
       outputPass = new OutputPass();
       composer.addPass(bloomPass);
@@ -686,7 +907,7 @@ export function PcAssemblyRig({
 
     onLoadProgress?.(92);
 
-    // 5. Preferences, Pointer Parallax & Tab Throttling
+    // 5. Preferences, Continuous Pointer Parallax & Tab Throttling
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarseQuery = window.matchMedia("(pointer: coarse)");
     let reducedMotion = reducedQuery.matches;
@@ -756,73 +977,89 @@ export function PcAssemblyRig({
       }
 
       const p = clamp(progressRef.current, 0, 1);
+      const activeIdx = getActiveStageIndex(p);
+      const activeStage = BUILD_STAGES[activeIdx];
       const state = evaluateAssemblyState(p);
       pulseTime += reducedMotion ? 0 : dt;
 
-      // ── Update White-to-Color Reveal Shader Uniforms + Blueprint Wireframes ──
+      // ── Continuous Damped Mouse Parallax (Visceral, Multi-Plane) ──
+      const targetPX = isCoarsePointer || reducedMotion ? 0 : pointerX;
+      const targetPY = isCoarsePointer || reducedMotion ? 0 : pointerY;
+      smoothPointerX += (targetPX - smoothPointerX) * 0.085;
+      smoothPointerY += (targetPY - smoothPointerY) * 0.085;
+
+      // ── Stage 01 Staggered Double-Line White Frames ──
+      const heroFade = 1 - smoothstep(0.11, 0.22, p);
+      heroFrameMat.opacity = heroFade * 0.92;
+      heroFramesGroup.visible = heroFade > 0.01;
+      if (heroFramesGroup.visible) {
+        const seatT = smoothstep(0.06, 0.22, p);
+        heroFrameItems.forEach((item, idx) => {
+          item.group.position.z = item.baseZ + (1.72 - item.baseZ) * seatT;
+          item.group.position.y = item.baseY * (1 - seatT * 0.55);
+          item.group.rotation.y =
+            item.baseRotY * (1 - seatT) + smoothPointerX * (0.04 + idx * 0.028);
+          item.group.position.x = smoothPointerX * (idx - 1.5) * 0.07;
+        });
+      }
+
+      // ── White-to-Color Reveal Shader + Ghost CAD Wireframes (always subtly visible) ──
       setRevealGroup(chassisMats.handles, state.reveal.chassis);
-      chassisMats.wire.opacity = 0.56 - state.reveal.chassis * 0.44;
-      guideLineMat.opacity = 0.48 - state.reveal.chassis * 0.24;
+      chassisMats.wire.opacity = 0.24 - state.reveal.chassis * 0.08;
 
       setRevealGroup(moboMats.handles, state.reveal.motherboard);
-      moboMats.wire.opacity = 0.58 - state.reveal.motherboard * 0.46;
+      moboMats.wire.opacity = 0.26 - state.reveal.motherboard * 0.09;
 
       setRevealGroup(cpuMats.handles, state.reveal.cpuCooler);
-      cpuMats.wire.opacity = 0.58 - state.reveal.cpuCooler * 0.46;
+      cpuMats.wire.opacity = 0.26 - state.reveal.cpuCooler * 0.09;
 
       setRevealGroup(ramMats.handles, state.reveal.ramNvme);
-      ramMats.wire.opacity = 0.6 - state.reveal.ramNvme * 0.48;
+      ramMats.wire.opacity = 0.28 - state.reveal.ramNvme * 0.1;
 
       setRevealGroup(gpuMats.handles, state.reveal.gpu);
-      gpuMats.wire.opacity = 0.6 - state.reveal.gpu * 0.48;
+      gpuMats.wire.opacity = 0.28 - state.reveal.gpu * 0.1;
 
       setRevealGroup(fanMats.handles, state.reveal.fans);
-      fanMats.wire.opacity = 0.55 - state.reveal.fans * 0.44;
+      fanMats.wire.opacity = 0.24 - state.reveal.fans * 0.08;
 
       glassTrimReveal.uniforms.uReveal.value = state.reveal.glass;
-      glassWireMat.opacity = 0.58 - state.reveal.glass * 0.44;
+      glassWireMat.opacity = 0.45 - state.reveal.glass * 0.18;
 
-      // ── Update Realistic PC Assembly Seating Offsets ──
-      // 1. Chassis settles down cleanly onto floor grid
-      chassisGroup.position.y = (1 - state.seated.chassis) * 0.42;
+      // ── PC Assembly Seating Offsets (Ghost silhouettes remain visible inside chassis) ──
+      chassisGroup.position.y = (1 - state.seated.chassis) * 0.28;
 
-      // 2. Motherboard slides into chassis standoffs from staged +X
       const moboOffset = 1 - state.seated.motherboard;
-      moboGroup.position.set(-0.77 + moboOffset * 2.15, 0.2, -0.18 + moboOffset * 0.35);
-      moboGroup.visible = p > 0.08;
+      moboGroup.position.set(-0.77 + moboOffset * 1.15, 0.2, -0.18 + moboOffset * 0.18);
 
-      // 3. CPU socket, VRM fins & liquid-cooled pump block seat onto motherboard
       const cpuOffset = 1 - state.seated.cpuCooler;
-      cpuAssemblyGroup.position.set(cpuOffset * 1.4, cpuOffset * 0.45, 0);
-      pumpBlock.position.set(-0.42 + cpuOffset * 0.72, 0.48 + cpuOffset * 0.16, -0.18);
-      cpuAssemblyGroup.visible = p > 0.2;
+      cpuAssemblyGroup.position.set(cpuOffset * 0.9, cpuOffset * 0.28, 0);
+      pumpBlock.position.set(-0.42 + cpuOffset * 0.45, 0.48 + cpuOffset * 0.12, -0.18);
 
-      // 4. 4x RAM sticks & NVMe armor snap in sequentially along +X
       const ramBaseOffset = 1 - state.seated.ramNvme;
       ramSticks.forEach((stick, i) => {
-        const stagger = clamp(ramBaseOffset * 1.35 - i * 0.1, 0, 1);
-        stick.position.set(-0.52 + stagger * 1.35, 0.56 + stagger * 0.12, 0.42 + i * 0.13);
-        stick.visible = p > 0.32;
+        const stagger = clamp(ramBaseOffset * 1.3 - i * 0.08, 0, 1);
+        stick.position.set(-0.52 + stagger * 0.95, 0.56 + stagger * 0.09, 0.42 + i * 0.13);
       });
-      nvmeGroup.position.set(-0.62 + ramBaseOffset * 1.25, 0.06, 0.16 + ramBaseOffset * 0.35);
-      nvmeGroup.visible = p > 0.32;
+      nvmeGroup.position.set(-0.62 + ramBaseOffset * 0.85, 0.06, 0.16 + ramBaseOffset * 0.22);
 
-      // 5. Triple-fan GPU slides smoothly into primary PCIe x16 slot
       const gpuOffset = 1 - state.seated.gpu;
-      gpuGroup.position.set(-0.14 + gpuOffset * 2.1, -0.26 - gpuOffset * 0.12, -0.02 + gpuOffset * 0.25);
-      gpuGroup.visible = p > 0.44;
+      gpuGroup.position.set(
+        -0.14 + gpuOffset * 1.45,
+        -0.26 - gpuOffset * 0.08,
+        -0.02 + gpuOffset * 0.16
+      );
 
-      // 6. Tempered glass panel slides shut with crisp studio edge reflections
       const glassOffset = 1 - state.seated.glass;
-      glassGroup.position.set(0.95 + glassOffset * 2.35, 0, glassOffset * 0.4);
+      glassGroup.position.set(0.95 + glassOffset * 2.15, 0, glassOffset * 0.35);
       glassGroup.rotation.y = glassOffset * 0.14;
       const glassVis = clamp(state.seated.glass * 1.4, 0, 1);
       glassMat.opacity = glassVis * glassBaseOpacity;
-      glassGroup.visible = p > 0.68 && glassVis > 0.02;
+      glassGroup.visible = p > 0.62 && glassVis > 0.02;
 
-      // 7. Fan spin-up & animated cobalt data pulses
-      if (!reducedMotion && state.fanSpin > 0.005) {
-        const fanDelta = dt * 5.2 * state.fanSpin;
+      // ── Fan Spin-Up & Cobalt Bus Data Pulses ──
+      if (!reducedMotion) {
+        const spinMult = Math.max(0.18, state.fanSpin);
+        const fanDelta = dt * 5.0 * spinMult;
         frontFans.forEach((f) => {
           f.rotor.rotation.z -= fanDelta;
         });
@@ -837,30 +1074,105 @@ export function PcAssemblyRig({
       dataPulses.forEach((pulse) => {
         const t = (pulseTime * pulse.speed + pulse.phase) % 1;
         pulse.curve.getPointAt(t, pulse.mesh.position);
-        pulse.mesh.visible = state.reveal.motherboard > 0.35;
+        pulse.mesh.visible = state.reveal.motherboard > 0.2;
       });
 
-      // Gentle sculptural yaw keeping macro silhouettes dynamic
-      root.rotation.y = Math.sin(p * Math.PI * 1.15) * 0.08;
+      // ── Active Subsystem 3D Neon Cobalt Contour Cage (Smoothly Lerps Between Stages) ──
+      tgtFocusCenter.set(...activeStage.focusCenter);
+      tgtFocusSize.set(...activeStage.focusSize);
+      const cageLerp = reducedMotion ? 1 : 0.1;
+      curFocusCenter.lerp(tgtFocusCenter, cageLerp);
+      curFocusSize.lerp(tgtFocusSize, cageLerp);
 
-      // ── Update Macro Camera Rig + Damped Pointer Parallax ──
+      const cageActive = smoothstep(0.09, 0.15, p);
+      contourCage.visible = cageActive > 0.02;
+      contourCage.position.copy(curFocusCenter);
+      const pulseGlow = 1 + Math.sin(pulseTime * 2.4) * 0.14;
+      neonCageMat.emissiveIntensity = 3.2 * pulseGlow * cageActive;
+      neonCageMat.opacity = cageActive * 0.96;
+
+      cageEdgesX.forEach((rod, idx) => {
+        rod.scale.x = curFocusSize.x;
+        rod.position.y = (idx < 2 ? -0.5 : 0.5) * curFocusSize.y;
+        rod.position.z = (idx % 2 === 0 ? -0.5 : 0.5) * curFocusSize.z;
+      });
+      cageEdgesY.forEach((rod, idx) => {
+        rod.scale.y = curFocusSize.y;
+        rod.position.x = (idx < 2 ? -0.5 : 0.5) * curFocusSize.x;
+        rod.position.z = (idx % 2 === 0 ? -0.5 : 0.5) * curFocusSize.z;
+      });
+      cageEdgesZ.forEach((rod, idx) => {
+        rod.scale.z = curFocusSize.z;
+        rod.position.x = (idx < 2 ? -0.5 : 0.5) * curFocusSize.x;
+        rod.position.y = (idx % 2 === 0 ? -0.5 : 0.5) * curFocusSize.y;
+      });
+
+      // ── Floating Glowing 3-Axis Coordinate Gizmo at Front-Top Corner of Active Cage ──
+      tgtGizmoPos.set(
+        curFocusCenter.x + curFocusSize.x * 0.5,
+        curFocusCenter.y + curFocusSize.y * 0.5,
+        curFocusCenter.z + curFocusSize.z * 0.5
+      );
+      curGizmoPos.lerp(tgtGizmoPos, cageLerp);
+      gizmoGroup.position.copy(curGizmoPos);
+      gizmoGroup.visible = cageActive > 0.05;
+      gizmoGroup.rotation.y = smoothPointerX * 0.45 + pulseTime * 0.35;
+      gizmoGroup.rotation.x = smoothPointerY * 0.25;
+
+      // ── 6 Double-Strand Vertical White Laser Guide Beams + Pinpoint Contact Lights ──
+      const beamAlpha = smoothstep(0.08, 0.16, p);
+      whiteBeamMat.opacity = beamAlpha * 0.9;
+      spriteMat.opacity = beamAlpha * 0.92;
+      beamGroup.visible = beamAlpha > 0.02;
+
+      const landY = activeStage.beamLandingY;
+      const spreadX = Math.max(0.32, curFocusSize.x * 0.92);
+      const frontZ = curFocusCenter.z + curFocusSize.z * 0.5;
+      const backZ = curFocusCenter.z - curFocusSize.z * 0.5;
+
+      beams.forEach((beam, idx) => {
+        const bx = curFocusCenter.x + (beam.tAlong - 0.5) * spreadX * 1.15;
+        const bz = idx % 2 === 0 ? frontZ : backZ;
+        beamTarget.set(bx, landY, bz);
+        beam.currentPos.lerp(beamTarget, reducedMotion ? 1 : 0.09);
+
+        beam.wrapper.position.set(beam.currentPos.x, 0, beam.currentPos.z);
+        const len = Math.max(0.5, beamTopY - beam.currentPos.y);
+        const midY = beam.currentPos.y + len / 2;
+
+        beam.strandA.scale.y = len;
+        beam.strandB.scale.y = len;
+        beam.strandA.position.y = midY;
+        beam.strandB.position.y = midY;
+        beam.node.position.y = beam.currentPos.y;
+        beam.sprite.position.y = beam.currentPos.y;
+        const haloPulse = 0.42 + Math.sin(pulseTime * 3.0 + idx * 0.9) * 0.08;
+        beam.sprite.scale.set(haloPulse, haloPulse, 1);
+      });
+
+      // Subtle counter-tilt on vertical laser beams responding to cursor
+      beamGroup.rotation.z = -smoothPointerX * 0.025;
+      beamGroup.rotation.x = smoothPointerY * 0.02;
+
+      // ── Visceral 3D PC Assembly Gimbal Pivot Responding to Mouse Movement ──
+      const baseScrollYaw = Math.sin(p * Math.PI * 1.15) * 0.08;
+      root.rotation.y = baseScrollYaw + smoothPointerX * 0.3;
+      root.rotation.x = smoothPointerY * 0.15;
+
+      // ── Camera Spline + Local Right/Up Parallax ──
       if (reducedMotion) {
-        const stage = BUILD_STAGES[getActiveStageIndex(p)];
-        currentPos.set(...stage.cameraPos);
-        currentLook.set(...stage.lookAt);
+        currentPos.set(...activeStage.cameraPos);
+        currentLook.set(...activeStage.lookAt);
         camera.position.copy(currentPos);
         camera.lookAt(currentLook);
       } else {
         posCurve.getPointAt(p, targetPos);
         lookCurve.getPointAt(p, targetLook);
 
-        smoothPointerX += ((isCoarsePointer ? 0 : pointerX) - smoothPointerX) * 0.055;
-        smoothPointerY += ((isCoarsePointer ? 0 : pointerY) - smoothPointerY) * 0.055;
-
         forwardVec.subVectors(targetLook, targetPos).normalize();
         rightVec.crossVectors(forwardVec, worldUp).normalize();
-        targetPos.addScaledVector(rightVec, smoothPointerX * 0.22);
-        targetPos.y += -smoothPointerY * 0.14;
+        targetPos.addScaledVector(rightVec, smoothPointerX * 0.58);
+        targetPos.y += -smoothPointerY * 0.36;
 
         if (!camInitialized) {
           currentPos.copy(targetPos);
@@ -884,7 +1196,6 @@ export function PcAssemblyRig({
       }
 
       if (telemetryRef) {
-        const activeStage = BUILD_STAGES[getActiveStageIndex(p)];
         const activeReveal =
           activeStage.revealTarget === "complete"
             ? 1
