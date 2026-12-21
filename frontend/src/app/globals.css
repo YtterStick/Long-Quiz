@@ -11,6 +11,7 @@
    ───────────────────────────────────────────────────────────── */
 
 @theme inline {
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -64,132 +65,134 @@
   :root {
     color-scheme: light;
 
-    /* Surface palette — Crisp Modern Neutral Slate (Light) */
-    --color-surface-base: #f8fafc;
+    /* Surface palette — Warm Tactile Paper (Light) */
+    --color-surface-base: #faf9f6;
     --color-surface-raised: #ffffff;
     --color-surface-overlay: #ffffff;
-    --color-surface-subtle: #f1f5f9;
-    --color-surface-muted: #e2e8f0;
+    --color-surface-subtle: #f3f1ec;
+    --color-surface-muted: #e7e4dc;
 
-    /* Border palette — Subtle Hairlines */
-    --color-border-default: #e2e8f0;
-    --color-border-subtle: #eef2f6;
-    --color-border-emphasis: #cbd5e1;
+    /* Border palette — Warm Subtle Hairlines */
+    --color-border-default: #e6e2d8;
+    --color-border-subtle: #f0ede6;
+    --color-border-emphasis: #d1cbc0;
 
-    /* Text palette — Crisp Slate Charcoal */
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #475569;
-    --color-text-muted: #64748b;
-    --color-text-faint: #94a3b8;
+    /* Text palette — Rich Warm Ink */
+    --color-text-primary: #1c1917;
+    --color-text-secondary: #57534e;
+    --color-text-muted: #78716c;
+    --color-text-faint: #a8a29e;
 
-    /* Accent: Steel Blue (#9BB4C0 calibrated for light mode) */
-    --color-steel: #3d6b84;
-    --color-steel-light: #52839e;
-    --color-steel-dim: #2b4f63;
-    --color-steel-ghost: rgba(61, 107, 132, 0.10);
-    --color-steel-border: rgba(61, 107, 132, 0.25);
+    /* Accent: Cobalt (crisp, lively EdTech primary) */
+    --color-steel: #2563eb;
+    --color-steel-light: #3b82f6;
+    --color-steel-dim: #1d4ed8;
+    --color-steel-ghost: rgba(37, 99, 235, 0.08);
+    --color-steel-border: rgba(37, 99, 235, 0.22);
 
-    /* Accent: Cream (#E1D0B3 calibrated for light mode) */
-    --color-cream: #8a6c3e;
-    --color-cream-light: #a68652;
-    --color-cream-dim: #6e542d;
-    --color-cream-ghost: rgba(225, 208, 179, 0.28);
-    --color-cream-border: rgba(138, 108, 62, 0.26);
+    /* Accent: Warm Honey Cream */
+    --color-cream: #92400e;
+    --color-cream-light: #b45309;
+    --color-cream-dim: #78350f;
+    --color-cream-ghost: rgba(245, 158, 11, 0.12);
+    --color-cream-border: rgba(180, 83, 9, 0.24);
 
-    /* Accent: Tan (#A18D6D calibrated for light mode) */
-    --color-tan: #766346;
-    --color-tan-light: #917c5b;
-    --color-tan-dim: #5a4b33;
-    --color-tan-ghost: rgba(161, 141, 109, 0.20);
-    --color-tan-border: rgba(118, 99, 70, 0.26);
+    /* Accent: Amber */
+    --color-tan: #b45309;
+    --color-tan-light: #d97706;
+    --color-tan-dim: #92400e;
+    --color-tan-ghost: rgba(217, 119, 6, 0.10);
+    --color-tan-border: rgba(180, 83, 9, 0.24);
 
-    /* Accent: Burgundy (#703B3B exact palette anchor) */
-    --color-burgundy: #703b3b;
-    --color-burgundy-light: #8d4c4c;
-    --color-burgundy-dim: #542828;
-    --color-burgundy-ghost: rgba(112, 59, 59, 0.12);
-    --color-burgundy-border: rgba(112, 59, 59, 0.25);
+    /* Accent: Coral Red */
+    --color-burgundy: #dc2626;
+    --color-burgundy-light: #ef4444;
+    --color-burgundy-dim: #b91c1c;
+    --color-burgundy-ghost: rgba(220, 38, 38, 0.08);
+    --color-burgundy-border: rgba(220, 38, 38, 0.24);
 
-    /* Semantic: Sage Green */
-    --color-sage: #2d6b44;
-    --color-sage-light: #42845c;
-    --color-sage-dim: #1e4e2f;
-    --color-sage-ghost: rgba(45, 107, 68, 0.12);
-    --color-sage-border: rgba(45, 107, 68, 0.25);
+    /* Semantic: Fresh Emerald */
+    --color-sage: #15803d;
+    --color-sage-light: #16a34a;
+    --color-sage-dim: #166534;
+    --color-sage-ghost: rgba(21, 128, 61, 0.09);
+    --color-sage-border: rgba(21, 128, 61, 0.24);
 
     --card-bg-glass: #ffffff;
-    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --card-hover-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --card-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+    --card-hover-shadow: 0 10px 24px -8px rgba(28, 25, 23, 0.10);
 
-    /* Primary solid button tokens (high contrast in both modes) */
-    --btn-primary-bg: #1e4e6c;
-    --btn-primary-hover: #173d55;
+    /* Primary tactile button tokens (high contrast in both modes) */
+    --btn-primary-bg: #2563eb;
+    --btn-primary-hover: #1d4ed8;
+    --btn-primary-edge: #1e40af;
     --btn-primary-text: #ffffff;
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Surface palette — Clean Charcoal-Slate (Linear/GitHub/Vercel aesthetic) */
-    --color-surface-base: #0b0f14;
-    --color-surface-raised: #11161d;
-    --color-surface-overlay: #171e27;
-    --color-surface-subtle: #1c2430;
-    --color-surface-muted: #263140;
+    /* Surface palette — Rich Midnight Slate (Dark) */
+    --color-surface-base: #0e1117;
+    --color-surface-raised: #161b24;
+    --color-surface-overlay: #1d2430;
+    --color-surface-subtle: #202836;
+    --color-surface-muted: #2a3446;
 
-    /* Border palette — Crisp Charcoal Hairlines */
-    --color-border-default: #202a36;
-    --color-border-subtle: #17202b;
-    --color-border-emphasis: #334254;
+    /* Border palette — Crisp Slate Hairlines */
+    --color-border-default: #263040;
+    --color-border-subtle: #1c2432;
+    --color-border-emphasis: #37455c;
 
-    /* Text palette — Crisp Legible Neutral Whites */
-    --color-text-primary: #f1f5f9;
+    /* Text palette — Crisp Legible Light */
+    --color-text-primary: #f3f4f6;
     --color-text-secondary: #cbd5e1;
-    --color-text-muted: #8b9bb0;
-    --color-text-faint: #5b6b7f;
+    --color-text-muted: #94a3b8;
+    --color-text-faint: #64748b;
 
-    /* Accent: Steel Blue (#9BB4C0 exact palette anchor) */
-    --color-steel: #9bb4c0;
-    --color-steel-light: #b7cbda;
-    --color-steel-dim: #7796a8;
-    --color-steel-ghost: rgba(155, 180, 192, 0.12);
-    --color-steel-border: rgba(155, 180, 192, 0.25);
+    /* Accent: Cobalt (dark mode legible) */
+    --color-steel: #60a5fa;
+    --color-steel-light: #93c5fd;
+    --color-steel-dim: #3b82f6;
+    --color-steel-ghost: rgba(96, 165, 250, 0.12);
+    --color-steel-border: rgba(96, 165, 250, 0.28);
 
-    /* Accent: Cream (#E1D0B3 exact palette anchor) */
-    --color-cream: #e1d0b3;
-    --color-cream-light: #eee3d1;
-    --color-cream-dim: #c5b293;
-    --color-cream-ghost: rgba(225, 208, 179, 0.12);
-    --color-cream-border: rgba(225, 208, 179, 0.25);
+    /* Accent: Honey */
+    --color-cream: #fcd34d;
+    --color-cream-light: #fde68a;
+    --color-cream-dim: #f59e0b;
+    --color-cream-ghost: rgba(251, 191, 36, 0.12);
+    --color-cream-border: rgba(251, 191, 36, 0.28);
 
-    /* Accent: Tan (#A18D6D exact palette anchor) */
-    --color-tan: #a18d6d;
-    --color-tan-light: #baa888;
-    --color-tan-dim: #8a7858;
-    --color-tan-ghost: rgba(161, 141, 109, 0.12);
-    --color-tan-border: rgba(161, 141, 109, 0.25);
+    /* Accent: Amber */
+    --color-tan: #fbbf24;
+    --color-tan-light: #fcd34d;
+    --color-tan-dim: #d97706;
+    --color-tan-ghost: rgba(251, 191, 36, 0.12);
+    --color-tan-border: rgba(251, 191, 36, 0.28);
 
-    /* Accent: Burgundy (#703B3B exact palette anchor with dark-mode legibility) */
-    --color-burgundy: #a85858;
-    --color-burgundy-light: #c26f6f;
-    --color-burgundy-dim: #703b3b;
-    --color-burgundy-ghost: rgba(168, 88, 88, 0.15);
-    --color-burgundy-border: rgba(168, 88, 88, 0.30);
+    /* Accent: Coral Red */
+    --color-burgundy: #f87171;
+    --color-burgundy-light: #fca5a5;
+    --color-burgundy-dim: #ef4444;
+    --color-burgundy-ghost: rgba(248, 113, 113, 0.12);
+    --color-burgundy-border: rgba(248, 113, 113, 0.28);
 
-    /* Semantic: Success Sage */
-    --color-sage: #75a383;
-    --color-sage-light: #94bba0;
-    --color-sage-dim: #568063;
-    --color-sage-ghost: rgba(117, 163, 131, 0.12);
-    --color-sage-border: rgba(117, 163, 131, 0.25);
+    /* Semantic: Fresh Emerald */
+    --color-sage: #4ade80;
+    --color-sage-light: #86efac;
+    --color-sage-dim: #22c55e;
+    --color-sage-ghost: rgba(74, 222, 128, 0.11);
+    --color-sage-border: rgba(74, 222, 128, 0.26);
 
-    --card-bg-glass: #141d26;
-    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --card-bg-glass: #161b24;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --card-hover-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
 
-    /* Primary solid button tokens (high contrast in both modes) */
-    --btn-primary-bg: #2b6485;
-    --btn-primary-hover: #35779d;
+    /* Primary tactile button tokens (high contrast in both modes) */
+    --btn-primary-bg: #3b82f6;
+    --btn-primary-hover: #2563eb;
+    --btn-primary-edge: #1d4ed8;
     --btn-primary-text: #ffffff;
   }
 }
@@ -251,6 +254,76 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Warm Tactile EdTech Motion & Surface Primitives ─────────── */
+.btn-tactile {
+  box-shadow: 0 3px 0 var(--btn-primary-edge);
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease, background-color 150ms ease;
+}
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--btn-primary-edge);
+}
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--btn-primary-edge);
+}
+
+.card-interactive {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 180ms ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+  border-color: var(--color-border-emphasis);
+}
+
+.bg-study-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-border-emphasis) 75%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  70% {
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-up {
+    animation: fadeUpIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-pop {
+    animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .stagger-1 { animation-delay: 50ms; }
+  .stagger-2 { animation-delay: 110ms; }
+  .stagger-3 { animation-delay: 170ms; }
+  .stagger-4 { animation-delay: 230ms; }
 }
 
 /* Ensure all clickable buttons and interactive elements show the correct mouse cursor */

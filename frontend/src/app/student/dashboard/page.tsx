@@ -1691,7 +1691,7 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => router.push("/student/reviewer")}
-                  className="inline-flex items-center gap-2 rounded-lg gradient-bg-primary text-white px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                  className="btn-tactile inline-flex items-center gap-2 rounded-xl gradient-bg-primary text-white px-4 py-2.5 text-xs font-semibold cursor-pointer"
                 >
                   <BookOpen className="h-4 w-4 shrink-0" />
                   <span>Open Reviewer Studio</span>
@@ -1707,18 +1707,23 @@ export default function StudentDashboard() {
           const validGradedExams = grades.filter(
             (g) => g.total_score > 0 || Boolean(g.scanned_image_url)
           );
-          const averageScoreDisplay =
+          const averageScoreValue =
             validGradedExams.length > 0
-              ? `${Math.round(
+              ? Math.round(
                   validGradedExams.reduce(
                     (sum, g) =>
                       sum + (g.percentage ?? (g.max_score > 0 ? (g.total_score / g.max_score) * 100 : 0)),
                     0
                   ) / validGradedExams.length
-                )}%`
+                )
               : info?.average_percentage != null && info.average_percentage > 0
-              ? `${info.average_percentage}%`
-              : "—";
+              ? Math.round(info.average_percentage)
+              : null;
+          const averageScoreDisplay = averageScoreValue !== null ? `${averageScoreValue}%` : "—";
+          const ringRadius = 17;
+          const ringCircumference = 2 * Math.PI * ringRadius;
+          const ringOffset =
+            ringCircumference - ((averageScoreValue ?? 0) / 100) * ringCircumference;
 
           return (
           <div className="space-y-6">
@@ -1726,16 +1731,16 @@ export default function StudentDashboard() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div
                 onClick={() => handleTabSelect("available")}
-                className="rounded-2xl border border-border-default bg-surface-raised p-4 sm:p-5 hover:border-sage/40 transition-all cursor-pointer shadow-xs group"
+                className="card-interactive animate-fade-up stagger-1 rounded-2xl border border-border-default border-t-2 border-t-sage bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Available Exams</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage group-hover:scale-105 transition-transform">
-                    <PenTool className="h-4.5 w-4.5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border/50 group-hover:scale-105 transition-transform">
+                    <PenTool className="h-4 w-4" />
                   </div>
                 </div>
                 <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold text-text-primary font-mono leading-none">{availableExams.length}</span>
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{availableExams.length}</span>
                   <span className="text-[11px] font-bold text-sage inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                     Take now <ArrowRight className="h-3 w-3 shrink-0" />
                   </span>
@@ -1744,13 +1749,32 @@ export default function StudentDashboard() {
 
               <div
                 onClick={() => handleTabSelect("grades")}
-                className="rounded-2xl border border-border-default bg-surface-raised p-4 sm:p-5 hover:border-steel/40 transition-all cursor-pointer shadow-xs group"
+                className="card-interactive animate-fade-up stagger-2 rounded-2xl border border-border-default border-t-2 border-t-steel bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Average Score</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel group-hover:scale-105 transition-transform">
-                    <Award className="h-4.5 w-4.5" />
-                  </div>
+                  <svg className="h-10 w-10 -rotate-90 shrink-0" viewBox="0 0 44 44" aria-hidden="true">
+                    <circle
+                      cx="22"
+                      cy="22"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="var(--color-border-default)"
+                      strokeWidth="4"
+                    />
+                    <circle
+                      cx="22"
+                      cy="22"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="var(--color-steel)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringOffset}
+                      style={{ transition: "stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+                    />
+                  </svg>
                 </div>
                 <div className="mt-3 h-10 flex items-center justify-between gap-2">
                   <AntiTamperScore
@@ -1766,16 +1790,16 @@ export default function StudentDashboard() {
 
               <div
                 onClick={() => handleTabSelect("grades")}
-                className="rounded-2xl border border-border-default bg-surface-raised p-4 sm:p-5 hover:border-cream-border/60 transition-all cursor-pointer shadow-xs group"
+                className="card-interactive animate-fade-up stagger-3 rounded-2xl border border-border-default border-t-2 border-t-cream bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Graded Exams</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-ghost text-cream group-hover:scale-105 transition-transform">
-                    <CheckCircle2 className="h-4.5 w-4.5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-ghost text-cream border border-cream-border/50 group-hover:scale-105 transition-transform">
+                    <CheckCircle2 className="h-4 w-4" />
                   </div>
                 </div>
                 <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold text-text-primary font-mono leading-none">{grades.length}</span>
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{grades.length}</span>
                   <span className="text-[11px] font-bold text-cream inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                     History <ArrowRight className="h-3 w-3 shrink-0" />
                   </span>
@@ -1784,16 +1808,16 @@ export default function StudentDashboard() {
 
               <div
                 onClick={() => handleTabSelect("friends")}
-                className="rounded-2xl border border-border-default bg-surface-raised p-4 sm:p-5 hover:border-tan-border/60 transition-all cursor-pointer shadow-xs group"
+                className="card-interactive animate-fade-up stagger-4 rounded-2xl border border-border-default border-t-2 border-t-tan bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Study Circle</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan group-hover:scale-105 transition-transform">
-                    <Users className="h-4.5 w-4.5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border/50 group-hover:scale-105 transition-transform">
+                    <Users className="h-4 w-4" />
                   </div>
                 </div>
                 <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold text-text-primary font-mono leading-none">{friendCount}</span>
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{friendCount}</span>
                   <span className="text-[11px] font-bold text-tan inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                     Circle <ArrowRight className="h-3 w-3 shrink-0" />
                   </span>
@@ -2012,13 +2036,13 @@ export default function StudentDashboard() {
             {/* Section 3: Dual Spotlight Hub (Reviewer & Study Circle) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Reviewer Spotlight Card */}
-              <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="card-interactive rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted font-mono">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-steel font-mono">
                       Study Engine
                     </span>
                     <h3 className="text-base font-bold text-text-primary mt-0.5">
@@ -2034,7 +2058,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer")}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-lg gradient-bg-primary text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="btn-tactile flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl gradient-bg-primary text-white text-xs font-semibold cursor-pointer"
                   >
                     <BookOpen className="h-4 w-4 shrink-0" />
                     <span>Open Reviewer Studio</span>
@@ -2043,7 +2067,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer?upload=true")}
-                    className="inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer shrink-0"
                   >
                     <Upload className="h-4 w-4 shrink-0" />
                     <span>Upload Handout</span>
@@ -2052,13 +2076,13 @@ export default function StudentDashboard() {
               </div>
 
               {/* Study Circle Spotlight Card */}
-              <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="card-interactive rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted font-mono">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-sage font-mono">
                       Classmate Circle
                     </span>
                     <h3 className="text-base font-bold text-text-primary mt-0.5">
@@ -2074,7 +2098,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => handleTabSelect("friends")}
-                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3.5 rounded-xl border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Users className="h-4 w-4" />
                     <span>View Study Circle</span>

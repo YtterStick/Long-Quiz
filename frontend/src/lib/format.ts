@@ -1,5 +1,5 @@
 /**
- * Format a person's display name into clean title case (e.g., "Andrei DIlag" -> "Andrei Dilag").
+ * Format a person's display name into clean title case (e.g., "Alex SAntos" -> "Alex Santos").
  */
 export function toTitleCaseName(name?: string | null): string {
   if (!name) return "";

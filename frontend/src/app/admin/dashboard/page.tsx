@@ -1059,7 +1059,7 @@ export default function AdminDashboard() {
                   Upload any official Excel or CSV file. Evalo will automatically detect IDs like{" "}
                   <code className="text-emerald-400 font-mono">02000XXXXXX</code> or{" "}
                   <code className="text-emerald-400 font-mono">2000XXXXXX</code> and split names like{" "}
-                  <code className="text-emerald-400 font-mono">&quot;AGLUBA, MARK JAMES BONGCARAS&quot;</code>.
+                  <code className="text-emerald-400 font-mono">&quot;DELA CRUZ, JUAN SANTOS&quot;</code>.
                 </p>
               </div>
               <button
@@ -1121,13 +1121,13 @@ export default function AdminDashboard() {
                   </p>
                   <ul className="text-[11px] text-text-secondary space-y-1 list-disc list-inside">
                     <li>
-                      <strong>Student IDs:</strong> Any column containing numbers starting with 02000 or 2000 (e.g. 2000361208) is automatically mapped to full ID <span className="font-mono text-emerald-400">02000361208</span> and 6-digit OMR code <span className="font-mono text-emerald-400">361208</span>.
+                      <strong>Student IDs:</strong> Any column containing numbers starting with 02000 or 2000 (e.g. 2000100001) is automatically mapped to full ID <span className="font-mono text-emerald-400">02000100001</span> and 6-digit OMR code <span className="font-mono text-emerald-400">100001</span>.
                     </li>
                     <li>
-                      <strong>Full Names:</strong> Values like <span className="font-mono text-emerald-400">&quot;AGLUBA, MARK JAMES BONGCARAS&quot;</span> are cleanly separated into Surname (<span className="text-emerald-400">Agluba</span>) and Given Names (<span className="text-emerald-400">Mark James Bongcaras</span>).
+                      <strong>Full Names:</strong> Values like <span className="font-mono text-emerald-400">&quot;DELA CRUZ, JUAN SANTOS&quot;</span> are cleanly separated into Surname (<span className="text-emerald-400">Dela Cruz</span>) and Given Names (<span className="text-emerald-400">Juan Santos</span>).
                     </li>
                     <li>
-                      <strong>Guaranteed Unique Usernames:</strong> Automatically generates <span className="font-mono text-emerald-400">agluba.361208</span> and temporary passwords.
+                      <strong>Guaranteed Unique Usernames:</strong> Automatically generates <span className="font-mono text-emerald-400">delacruz.100001</span> and temporary passwords.
                     </li>
                   </ul>
                 </div>
@@ -1336,7 +1336,7 @@ export default function AdminDashboard() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Agluba"
+                      placeholder="e.g. Dela Cruz"
                       value={studentLastName}
                       onChange={(e) => setStudentLastName(e.target.value)}
                       className="w-full rounded-xl border border-border-emphasis bg-surface-base px-3.5 py-2.5 text-sm text-text-primary placeholder-text-faint focus:border-steel focus:outline-none"
@@ -1350,7 +1350,7 @@ export default function AdminDashboard() {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. 02000361208 or 2000361208 (Auto-generates if blank)"
+                    placeholder="e.g. 02000100001 or 2000100001 (Auto-generates if blank)"
                     value={studentNumberInput}
                     onChange={(e) => setStudentNumberInput(e.target.value)}
                     className="w-full rounded-xl border border-border-emphasis bg-surface-base px-3.5 py-2.5 text-sm text-text-primary placeholder-text-faint focus:border-steel focus:outline-none font-mono"
@@ -1689,7 +1689,7 @@ export default function AdminDashboard() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Dilag"
+                      placeholder="e.g. Santos"
                       value={newTeacherLastName}
                       onChange={(e) => {
                         setNewTeacherLastName(e.target.value);
@@ -1708,7 +1708,7 @@ export default function AdminDashboard() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. andrei.dilag"
+                    placeholder="e.g. jane.santos"
                     value={newTeacherUsername}
                     onChange={(e) => {
                       setNewTeacherUsername(e.target.value);

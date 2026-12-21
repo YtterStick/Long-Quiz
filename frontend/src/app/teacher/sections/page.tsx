@@ -3915,14 +3915,14 @@ export default function TeacherSectionsPage() {
                   </thead>
                   <tbody className="text-text-secondary divide-y divide-border-default/40">
                     <tr>
-                      <td className="py-1 pr-3 text-tan">2000361208</td>
-                      <td className="py-1 pr-3">BONGCARAS</td>
-                      <td className="py-1 text-text-faint">SGB, Plan, 3y1...</td>
+                      <td className="py-1 pr-3 text-tan">2000100001</td>
+                      <td className="py-1 pr-3">DELA CRUZ</td>
+                      <td className="py-1 text-text-faint">Section, Plan, Year...</td>
                     </tr>
                     <tr>
-                      <td className="py-1 pr-3 text-tan">2000357470</td>
-                      <td className="py-1 pr-3">AGUILAR,CHRISTIAN BARIAS</td>
-                      <td className="py-1 text-text-faint">SGB, Plan, 4y1...</td>
+                      <td className="py-1 pr-3 text-tan">2000100002</td>
+                      <td className="py-1 pr-3">SANTOS, ALEX REYES</td>
+                      <td className="py-1 text-text-faint">Section, Plan, Year...</td>
                     </tr>
                   </tbody>
                 </table>

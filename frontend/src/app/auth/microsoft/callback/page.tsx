@@ -170,7 +170,7 @@ export default function MicrosoftCallbackPage() {
                   required
                   value={studentIdInput}
                   onChange={(e) => setStudentIdInput(e.target.value)}
-                  placeholder="e.g. 02000227872 or 227872"
+                  placeholder="e.g. 02000100001 or 100001"
                   className="w-full rounded-2xl border border-border-default bg-surface-base pl-10 pr-4 py-3 text-sm font-mono text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none"
                 />
                 <IdCard className="absolute left-3.5 top-3.5 h-4 w-4 text-text-muted" />
