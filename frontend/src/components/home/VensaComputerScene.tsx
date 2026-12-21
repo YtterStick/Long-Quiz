@@ -1,18 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { WorkstationCanvas } from "./workstation/WorkstationCanvas";
+import { PcAssemblyRig } from "./workstation/PcAssemblyRig";
 
 interface VensaComputerSceneProps {
-  /** Base normalized progress [0..1] when the page has no vertical scroll */
+  /** Base normalized progress [0..1] when the page has minimal vertical scroll */
   initialProgress?: number;
 }
 
 /**
- * Drop-in 3D workstation background wrapper for secondary routes.
- * Maps page scroll smoothly into the beveled PBR WorkstationCanvas choreography.
+ * Drop-in 3D assembly backdrop wrapper for secondary public routes.
+ * Maps page scroll smoothly across the macro white-to-color PcAssemblyRig.
  */
-export function VensaComputerScene({ initialProgress = 0.28 }: VensaComputerSceneProps) {
+export function VensaComputerScene({ initialProgress = 0.88 }: VensaComputerSceneProps) {
   const progressRef = useRef<number>(initialProgress);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function VensaComputerScene({ initialProgress = 0.28 }: VensaComputerScen
         return;
       }
       const raw = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      progressRef.current = initialProgress + raw * (0.92 - initialProgress);
+      progressRef.current = 0.18 + raw * 0.78;
     };
 
     updateScroll();
@@ -35,5 +35,5 @@ export function VensaComputerScene({ initialProgress = 0.28 }: VensaComputerScen
     };
   }, [initialProgress]);
 
-  return <WorkstationCanvas progressRef={progressRef} />;
+  return <PcAssemblyRig progressRef={progressRef} />;
 }

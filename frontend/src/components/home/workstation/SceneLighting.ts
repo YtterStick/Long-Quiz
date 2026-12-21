@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { QualityTier } from "./scrollConfig";
+import type { QualityTier } from "./buildStages";
 
 export interface SceneLightingController {
   update: (progress: number) => void;
@@ -8,14 +8,14 @@ export interface SceneLightingController {
 
 /**
  * Generates a lightweight procedural studio HDRI environment map using PMREMGenerator
- * and minimalist lightformer panels (overhead softbox, cool-white back rim, subtle crimson floor bounce).
+ * and minimalist lightformers tuned to Evalo's Midnight Slate & Cobalt brand palette.
  */
 function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x09090b);
+  envScene.background = new THREE.Color(0x0b0f16);
 
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.Material[] = [];
@@ -42,14 +42,14 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Overhead cool studio softbox — highlights chamfered anodized edges
-  addLightformer(12, 5, 0xf1f5f9, 2.2, [0, 8, 1], [0, 0, 0]);
-  // Crisp cool-white rear rim strip — separates dark silhouette from obsidian background
-  addLightformer(10, 6, 0xe2e8f0, 2.6, [-5, 3, -7], [0, 0, 0]);
-  // Right-side fill softbox — reveals glass panel reflections & interior depth
-  addLightformer(7, 5, 0xcbd5e1, 1.4, [8, 2, 3], [0, 0, 0]);
-  // Restrained crimson lower bounce — hardware-inspired warmth without muddy wash
-  addLightformer(6, 3, 0xe52521, 0.9, [-3, -3.5, 4], [0, 0, 0]);
+  // Overhead cool studio softbox — highlights beveled anodized edges
+  addLightformer(12, 5, 0xf8fafc, 2.25, [0, 8, 1.5], [0, 0, 0]);
+  // Crisp cool-white rear rim strip — separates dark slate chassis from midnight backdrop
+  addLightformer(10, 6, 0xe2e8f0, 2.75, [-5, 3.2, -7], [0, 0, 0]);
+  // Right-side specular softbox — creates refined edge reflections on tempered glass
+  addLightformer(7, 5, 0xcbd5e1, 1.45, [8, 2, 3.5], [0, 0, 0]);
+  // Restrained Evalo Cobalt lower studio accent
+  addLightformer(6, 3, 0x3b82f6, 0.95, [-3, -3.4, 4], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.04);
 
@@ -61,7 +61,7 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
 }
 
 /**
- * Generates a soft radial contact shadow texture to ground the workstation on the floor grid.
+ * Generates a soft radial contact shadow texture to ground the assembly on the slate grid.
  */
 function createContactShadowTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -80,9 +80,9 @@ function createContactShadowTexture(): THREE.CanvasTexture | null {
     size / 2,
     size * 0.5
   );
-  grad.addColorStop(0, "rgba(0, 0, 0, 0.78)");
-  grad.addColorStop(0.5, "rgba(0, 0, 0, 0.36)");
-  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  grad.addColorStop(0, "rgba(4, 7, 12, 0.82)");
+  grad.addColorStop(0.5, "rgba(4, 7, 12, 0.36)");
+  grad.addColorStop(1, "rgba(4, 7, 12, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -96,42 +96,42 @@ export function createSceneLighting(
   renderer: THREE.WebGLRenderer,
   quality: QualityTier = "high"
 ): SceneLightingController {
-  // Subtle distance fog grounding the floor grid into obsidian charcoal
-  scene.fog = new THREE.FogExp2(0x0b0b0d, 0.052);
+  // Subtle Midnight Slate distance fog grounding the floor grid
+  scene.fog = new THREE.FogExp2(0x0e1117, 0.056);
 
-  // High tier: Procedural PMREM studio HDRI lightformers; Low tier: lightweight baked-style hemisphere fill
+  // High tier: Procedural PMREM studio HDRI; Low tier: lightweight baked-style hemisphere fill
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = 0.88;
   } else {
-    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1a0b0b, 0.85);
+    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x161b24, 0.9);
     scene.add(hemi);
   }
 
-  // Low ambient fill so shadow crevices remain deep and high-contrast
-  const ambient = new THREE.AmbientLight(0xd4d4d8, quality === "high" ? 0.28 : 0.42);
+  // Low ambient fill so shadow crevices remain deep and crisp
+  const ambient = new THREE.AmbientLight(0xdbeafe, quality === "high" ? 0.28 : 0.45);
   scene.add(ambient);
 
   // Clean overhead studio key light
-  const keyLight = new THREE.DirectionalLight(0xf8fafc, quality === "high" ? 1.35 : 1.65);
+  const keyLight = new THREE.DirectionalLight(0xf8fafc, quality === "high" ? 1.4 : 1.7);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  // Soft cool-white back rim light — separates matte dark silhouette from dark backdrop
-  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 2.2 : 2.5);
+  // Soft cool-white back rim light separating matte hardware from Midnight Slate background
+  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 2.35 : 2.6);
   backRim.position.set(-5.5, 4.2, -6.5);
   scene.add(backRim);
 
-  // Restrained crimson hardware accent light
-  const crimsonAccent = new THREE.PointLight(0xe52521, 9, 14, 1.8);
-  crimsonAccent.position.set(-1.6, 0.6, 2.6);
-  scene.add(crimsonAccent);
+  // Restrained Evalo Cobalt accent light
+  const cobaltAccent = new THREE.PointLight(0x3b82f6, 8.5, 14, 1.8);
+  cobaltAccent.position.set(-1.6, 0.6, 2.6);
+  scene.add(cobaltAccent);
 
-  // Grounded blueprint floor grid + soft contact shadow
+  // Grounded architectural blueprint floor grid + soft contact shadow
   const gridDivisions = quality === "high" ? 32 : 20;
-  const floorGrid = new THREE.GridHelper(32, gridDivisions, 0x2d1b1b, 0x1a1a1e);
+  const floorGrid = new THREE.GridHelper(32, gridDivisions, 0x26354d, 0x171e2b);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 
@@ -150,9 +150,9 @@ export function createSceneLighting(
 
   return {
     update: (progress: number) => {
-      const insideBoost = Math.sin(Math.max(0, Math.min(1, (progress - 0.18) / 0.65)) * Math.PI);
-      crimsonAccent.intensity = 7 + insideBoost * 6;
-      crimsonAccent.position.x = -1.6 + progress * 2.2;
+      const insideBoost = Math.sin(Math.max(0, Math.min(1, (progress - 0.14) / 0.7)) * Math.PI);
+      cobaltAccent.intensity = 6.5 + insideBoost * 6.5;
+      cobaltAccent.position.x = -1.6 + progress * 2.4;
     },
     dispose: () => {
       scene.environment = null;
