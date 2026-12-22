@@ -69,7 +69,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         toneMapped: false,
       })
     );
-    const wire = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.2 }));
+    const wire = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.34 }));
     [frame, brushed, panel, pcb, copper].forEach((h) => track(h.material));
     return {
       frame,
@@ -84,6 +84,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   };
 
   const chassisMats = makeZoneMaterials([-2.0, 2.0]);
+  chassisMats.wire.opacity = 0.52;
   const moboMats = makeZoneMaterials([-1.2, 1.6]);
   const cpuMats = makeZoneMaterials([-0.1, 1.85]);
   const ramMats = makeZoneMaterials([-0.25, 1.3]);
@@ -118,16 +119,16 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     })
   );
 
-  // Subtle monochrome graphite architectural frames on 01 / OVERVIEW (zero glow)
+  // Crisp Vensa One-style white perspective corner frames on 01 / OVERVIEW (zero neon glow)
   const heroFrameMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x475569,
+      color: 0xf1f5f9,
       emissive: new THREE.Color(0x000000),
       emissiveIntensity: 0,
-      roughness: 0.55,
-      metalness: 0.25,
+      roughness: 0.4,
+      metalness: 0.1,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.42,
     })
   );
 
@@ -166,7 +167,8 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     })
   );
 
-  const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.24 }));
+  const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.55 }));
+  const chassisCornerEdgeMat = track(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.65 }));
   const traceMat = track(new THREE.LineBasicMaterial({ color: 0x2a364a, transparent: true, opacity: 0.55 }));
   const combMat = track(new THREE.MeshStandardMaterial({ color: 0x0e131c, metalness: 0.28, roughness: 0.6 }));
 
@@ -334,6 +336,14 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   const frontBotRail = new THREE.Mesh(frontRailGeo, chassisMats.brushed.material);
   frontBotRail.position.set(0, -1.76, 1.71);
   chassisGroup.add(frontTopRail, frontBotRail);
+
+  // Crisp Vensa One-style white silhouette lines tracing all 12 outer edges of the PC tower
+  const chassisOuterEdges = new THREE.LineSegments(
+    track(new THREE.EdgesGeometry(track(new THREE.BoxGeometry(1.96, 3.88, 3.54)))),
+    chassisCornerEdgeMat
+  );
+  chassisOuterEdges.position.set(0, 0.01, 0);
+  chassisGroup.add(chassisOuterEdges);
 
   const psuShroud = makeRounded(1.76, 0.72, 3.28, 0.03, chassisMats.panel.material, chassisMats.wire);
   psuShroud.position.set(0, -1.44, 0);
@@ -734,7 +744,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   screenHolder.position.set(0, 1.28, 0);
   monitorGroup.add(screenHolder);
 
-  const monFrame = makeRounded(2.38, 1.4, 0.08, 0.022, monStandMat, chassisMats.wire);
+  const monFrame = makeRounded(2.38, 1.4, 0.08, 0.022, monStandMat, chassisCornerEdgeMat);
   const monScreen = new THREE.Mesh(track(new THREE.PlaneGeometry(2.24, 1.26)), monitorCanvas.material);
   monScreen.position.z = 0.044;
   // Thin bottom status chin strip that illuminates subtly with active story accent
@@ -770,9 +780,9 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         "monitor-sort",
       ]);
 
-      // Keep hero monochrome frames quiet and vanish after overview
+      // Keep hero crisp white architectural frames visible on 01 / OVERVIEW and vanish after
       const heroFade = 1 - smoothstep(0.06, 0.14, p);
-      heroFrameMat.opacity = heroFade * 0.14;
+      heroFrameMat.opacity = heroFade * 0.42;
       heroFramesGroup.visible = heroFade > 0.01;
       heroFrameItems.forEach((item, idx) => {
         item.group.position.y = item.baseY + Math.sin(pulseTime * 0.6 + idx) * 0.015;
@@ -843,9 +853,8 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       glassGroup.rotation.y = 0;
       glassMat.opacity = glassVis * glassBaseOpacity;
       glassTrimMat.opacity = glassVis;
-      tmpColor.setHex(activeChapter.activeZone === "none" ? 0x475569 : accentHex);
-      glassEdgeMat.color.copy(tmpColor);
-      glassEdgeMat.opacity = glassVis * (activeChapter.activeZone === "none" ? 0.18 : 0.3);
+      glassEdgeMat.color.setHex(0xf1f5f9);
+      glassEdgeMat.opacity = glassVis * 0.55;
       glassGroup.visible = glassOpen < 0.96;
 
       // Companion OMR Scanner Wing (appears cleanly for steps 05–06)

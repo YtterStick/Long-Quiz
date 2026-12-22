@@ -130,7 +130,7 @@ export function createSceneLighting(
   const targetAccentColor = new THREE.Color(0x3b82f6);
 
   const gridDivisions = quality === "high" ? 36 : 20;
-  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x2a3b54, 0x162032);
+  const floorGrid = new THREE.GridHelper(36, gridDivisions, 0x334155, 0x1c2536);
   floorGrid.position.y = -2.02;
   scene.add(floorGrid);
 

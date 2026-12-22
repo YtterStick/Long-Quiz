@@ -58,7 +58,7 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
   const emeraldLed = makeLed();
   const amberLed = makeLed();
 
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.26 }));
+  const wireMat = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.5 }));
   const cobaltLineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.48 }));
 
   const root = new THREE.Group();

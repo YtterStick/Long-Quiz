@@ -62,7 +62,7 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   const coralLed = makeLed();
   const emeraldLed = makeLed();
 
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.2 }));
+  const wireMat = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 }));
 
   const makeRounded = (w: number, h: number, d: number, r: number, mat: THREE.Material, addWire = false) => {
     const geo = track(new RoundedBoxGeometry(w, h, d, bevelSegs, r));

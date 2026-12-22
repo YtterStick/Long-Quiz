@@ -305,10 +305,10 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0x93c5fd,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 0.52,
+      emissiveIntensity: 0.72,
       roughness: 0.28,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.72,
       toneMapped: false,
     })
   );
@@ -362,17 +362,18 @@ export function createSceneDirector(options: {
   gZ.position.z = gLen / 2;
   gizmoGroup.add(gX, gY, gZ, new THREE.Mesh(trackHud(new THREE.SphereGeometry(0.02, 10, 10)), gizmoMat));
 
-  const guideLineMat = trackHud(new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.15 }));
+  // Crisp Vensa One-style white vertical corner drop-lines & pinpoint landing stars
+  const guideLineMat = trackHud(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.45 }));
   const glowTex = createPinpointGlowTexture();
   if (glowTex) trackHud(glowTex);
   const pipSpriteMat = trackHud(
     new THREE.SpriteMaterial({
       map: glowTex,
-      color: 0xbfdbfe,
+      color: 0xffffff,
       blending: THREE.AdditiveBlending,
       transparent: true,
       depthWrite: false,
-      opacity: 0.4,
+      opacity: 0.78,
     })
   );
   const beamGroup = new THREE.Group();
@@ -533,7 +534,8 @@ export function createSceneDirector(options: {
 
     const activeReveal = currentArtifact.update(p, dt, reducedMotion, activeChapter);
 
-    // Smoothly tint shared corner brackets, gizmo & hairlines to active chapter semantic color
+    // Smoothly tint focus brackets & gizmo to active chapter semantic color
+    // (keep vertical corner drop-lines & pinpoint stars crisp architectural white like Vensa One)
     targetAccent.setHex(activeChapter.accentColor);
     const colorLerp = reducedMotion ? 1 : 0.12;
     bracketMat.color.lerp(targetAccent, colorLerp);
@@ -541,8 +543,6 @@ export function createSceneDirector(options: {
     gizmoMat.color.lerp(targetAccent, colorLerp);
     gizmoMat.emissive.lerp(targetAccent, colorLerp);
     cageHairlineMat.color.lerp(targetAccent, colorLerp);
-    guideLineMat.color.lerp(targetAccent, colorLerp);
-    pipSpriteMat.color.lerp(targetAccent, colorLerp);
 
     // Damped mouse parallax
     smoothPX += ((isCoarsePointer || reducedMotion ? 0 : pointerX) - smoothPX) * 0.08;
@@ -560,9 +560,9 @@ export function createSceneDirector(options: {
     focusHud.visible = cageActive > 0.02;
     focusHud.position.copy(curFocusCenter);
     focusHairline.scale.copy(curFocusSize);
-    cageHairlineMat.opacity = cageActive * 0.16;
-    bracketMat.opacity = cageActive * 0.58;
-    bracketMat.emissiveIntensity = (0.52 + Math.sin(pulseTime * 2.0) * 0.05) * cageActive;
+    cageHairlineMat.opacity = cageActive * 0.22;
+    bracketMat.opacity = cageActive * 0.72;
+    bracketMat.emissiveIntensity = (0.72 + Math.sin(pulseTime * 2.0) * 0.06) * cageActive;
 
     const hx = curFocusSize.x * 0.5;
     const hy = curFocusSize.y * 0.5;
@@ -576,10 +576,10 @@ export function createSceneDirector(options: {
     gizmoGroup.rotation.y = smoothPX * 0.4 + pulseTime * 0.3;
     gizmoGroup.rotation.x = smoothPY * 0.22;
 
-    // Hairline vertical guides
-    beamGroup.visible = cageActive > 0.02;
-    guideLineMat.opacity = cageActive * 0.15;
-    pipSpriteMat.opacity = cageActive * 0.4;
+    // Crisp white vertical corner guide lines stay visible on 01 / OVERVIEW as well as active chapters
+    beamGroup.visible = true;
+    guideLineMat.opacity = hasActiveFocus ? 0.48 : 0.32;
+    pipSpriteMat.opacity = hasActiveFocus ? 0.8 : 0.58;
     const spreadX = Math.max(0.32, curFocusSize.x * 0.92);
     guides.forEach((g, idx) => {
       guideTarget.set(

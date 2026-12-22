@@ -115,7 +115,7 @@ export function createOmrScannerUnit(
     })
   );
 
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.22 }));
+  const wireMat = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 }));
 
   const offBaseColor = new THREE.Color(0x222c3c);
   const blackColor = new THREE.Color(0x000000);
