@@ -304,7 +304,10 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   frontBotRail.position.set(0, -1.76, 1.71);
   chassisGroup.add(frontTopRail, frontBotRail);
 
-  const psuShroud = makeRounded(1.76, 0.72, 3.28, 0.03, chassisMats.panel.material, chassisMats.wire);
+  const psuBodyMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75 })
+  );
+  const psuShroud = makeRounded(1.76, 0.72, 3.28, 0.03, psuBodyMat, chassisMats.wire);
   psuShroud.position.set(0, -1.44, 0);
   const psuDiffuser = makeRounded(0.024, 0.026, 2.75, 0.006, chassisMats.led);
   psuDiffuser.position.set(0.888, -1.12, 0.05);
@@ -436,7 +439,10 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     pumpBlock.add(fit);
   });
 
-  const radFrame = makeRounded(1.12, 0.22, 2.32, 0.028, cpuMats.frame.material, cpuMats.wire);
+  const radBodyMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32 })
+  );
+  const radFrame = makeRounded(1.12, 0.22, 2.32, 0.028, radBodyMat, cpuMats.wire);
   radFrame.position.set(0, 1.62, 0.05);
   cpuAssemblyGroup.add(radFrame);
   const radFinGeo = track(new THREE.BoxGeometry(1.04, 0.18, 0.014));
@@ -749,14 +755,17 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       setRevealGroup(fanMats.handles, baseRev, accentHex);
       setRevealGroup(scannerUnit.revealHandles, smoothstep(0.26, 0.36, p), accentHex);
 
-      // Focus-only satin color tint on each focused hardware unit's actual 3D body (zero glow at idle!)
-      applyUnitBodyTint(chassisMats.handles, HARDWARE_ACCENTS.cobalt.num, psuH);
+      // Focus-only satin color tint on each focused hardware unit's actual 3D body (outer PC case stays monochrome!)
+      tmpColor.setHex(HARDWARE_ACCENTS.cobalt.num);
+      psuBodyMat.emissive.copy(blackColor).lerp(tmpColor, psuH);
+      psuBodyMat.emissiveIntensity = psuH * 0.22;
+
+      tmpColor.setHex(HARDWARE_ACCENTS.cobalt.num);
+      radBodyMat.emissive.copy(blackColor).lerp(tmpColor, radH);
+      radBodyMat.emissiveIntensity = radH * 0.24;
+
       applyUnitBodyTint(moboMats.handles, HARDWARE_ACCENTS.emerald.num, moboH);
-      applyUnitBodyTint(
-        cpuMats.handles,
-        radH > cpuH ? HARDWARE_ACCENTS.cobalt.num : HARDWARE_ACCENTS.emerald.num,
-        Math.max(cpuH, radH)
-      );
+      applyUnitBodyTint(cpuMats.handles, HARDWARE_ACCENTS.emerald.num, cpuH);
       applyUnitBodyTint(ramMats.handles, HARDWARE_ACCENTS.amber.num, ramH);
       applyUnitBodyTint(gpuMats.handles, HARDWARE_ACCENTS.coral.num, gpuH);
       applyUnitBodyTint(fanMats.handles, HARDWARE_ACCENTS.emerald.num, fanH);
