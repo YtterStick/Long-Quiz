@@ -729,12 +729,16 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       // Per-part monochrome-to-focus highlight factors (ALL 0 on 01 / OVERVIEW!)
       const routingLeadIn = smoothstep(0.03, 0.09, p) * (1 - smoothstep(0.16, 0.21, p));
       const routingH = Math.max(computeZoneHighlight("intro", p, ["routing-sso"]), routingLeadIn);
-      const psuH = computeZoneHighlight("intro", p, ["psu", "routing-sso"]);
+      const psuH = computeZoneHighlight("intro", p, ["psu"]);
       const moboH = computeZoneHighlight("intro", p, ["mobo"]);
       const cpuH = computeZoneHighlight("intro", p, ["cpu"]);
       const radH = computeZoneHighlight("intro", p, ["radiator"]);
       const ramH = computeZoneHighlight("intro", p, ["ram"]);
-      const gpuH = computeZoneHighlight("intro", p, ["gpu-lobby"]);
+      const gpuRoutingH = computeZoneHighlight("intro", p, ["routing-sso"]);
+      const gpuLobbyH = computeZoneHighlight("intro", p, ["gpu-lobby"]);
+      const gpuH = Math.max(gpuRoutingH, gpuLobbyH);
+      const gpuAccentHex =
+        gpuRoutingH >= gpuLobbyH ? HARDWARE_ACCENTS.cobalt.num : HARDWARE_ACCENTS.coral.num;
       const fanH = computeZoneHighlight("intro", p, ["fans-keys"]);
       const scannerH = computeZoneHighlight("intro", p, ["scanner", "scanner-override"]);
       const overrideH = computeZoneHighlight("intro", p, ["scanner-override"]);
@@ -767,7 +771,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       applyUnitBodyTint(moboMats.handles, HARDWARE_ACCENTS.emerald.num, moboH);
       applyUnitBodyTint(cpuMats.handles, HARDWARE_ACCENTS.emerald.num, cpuH);
       applyUnitBodyTint(ramMats.handles, HARDWARE_ACCENTS.amber.num, ramH);
-      applyUnitBodyTint(gpuMats.handles, HARDWARE_ACCENTS.coral.num, gpuH);
+      applyUnitBodyTint(gpuMats.handles, gpuAccentHex, gpuH);
       applyUnitBodyTint(fanMats.handles, HARDWARE_ACCENTS.emerald.num, fanH);
 
       // Focus-only satin LED strips (~0.88–0.95 — clearly colored, still under 1.28 bloom threshold!)
@@ -776,7 +780,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 0.94 * subtleBreath);
       applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 0.94 * subtleBreath);
       applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 0.9 * subtleBreath);
-      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 0.94 * subtleBreath);
+      applyFocusLed(gpuMats.led, gpuAccentHex, gpuH, 0.94 * subtleBreath);
 
       applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.9 * subtleBreath);
       applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.88 * subtleBreath);
