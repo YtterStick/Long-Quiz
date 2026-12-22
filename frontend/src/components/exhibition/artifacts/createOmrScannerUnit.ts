@@ -102,7 +102,7 @@ export function createOmrScannerUnit(
 
   const bedFrame = createRevealMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36, yBounds: [-1.0, 1.8] });
   const matteGlass = createRevealMaterial({ color: 0x0c111a, metalness: 0.16, roughness: 0.34, yBounds: [-1.0, 1.8] });
-  const brushed = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds: [-1.0, 1.8] });
+  const brushed = createRevealMaterial({ color: 0x303b4d, metalness: 0.64, roughness: 0.48, yBounds: [-1.0, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [bedFrame, matteGlass, brushed];
   revealHandles.forEach((h) => track(h.material));
 
@@ -288,15 +288,15 @@ export function createOmrScannerUnit(
       const gantryZ = -0.95 + clamp(sp + idleBreath, 0, 1) * 1.9;
       gantry.position.z = gantryZ;
 
-      // Scan bar color & intensity (ZERO glow when unfocused)
+      // Scan bar color & intensity (satin low-glare, ZERO glow when unfocused)
       tmpColor.setHex(accentHex);
       scanBarMat.color.copy(offBaseColor).lerp(tmpColor, h);
       scanBarMat.emissive.copy(blackColor).lerp(tmpColor, h);
-      scanBarMat.emissiveIntensity = h * 1.18;
+      scanBarMat.emissiveIntensity = h * 0.68;
       scanPlaneMat.color.copy(tmpColor);
-      scanPlaneMat.opacity = h * 0.14;
+      scanPlaneMat.opacity = h * 0.1;
       scanLight.color.copy(tmpColor);
-      scanLight.intensity = h * 0.8;
+      scanLight.intensity = h * 0.38;
 
       // Sequential 4-corner fiducial lock-on
       fidMats.forEach((fm, idx) => {
@@ -307,19 +307,19 @@ export function createOmrScannerUnit(
         tmpColor.setHex(lockHex);
         fm.color.copy(offBaseColor).lerp(tmpColor, fh);
         fm.emissive.copy(blackColor).lerp(tmpColor, fh);
-        fm.emissiveIntensity = fh * 1.1;
+        fm.emissiveIntensity = fh * 0.65;
       });
 
       // Bubble discs stay monochrome off unless passed by scan bar AND focused
       const emeraldColor = tmpColor.setHex(HARDWARE_ACCENTS.emerald.num);
       bubbleVerifiedMat.color.copy(offBaseColor).lerp(emeraldColor, h);
       bubbleVerifiedMat.emissive.copy(blackColor).lerp(emeraldColor, h);
-      bubbleVerifiedMat.emissiveIntensity = h * 1.0;
+      bubbleVerifiedMat.emissiveIntensity = h * 0.62;
 
       ovColor.setHex(ov > 0.25 ? HARDWARE_ACCENTS.coral.num : HARDWARE_ACCENTS.amber.num);
       bubbleOverrideMat.color.copy(offBaseColor).lerp(ovColor, h);
       bubbleOverrideMat.emissive.copy(blackColor).lerp(ovColor, h);
-      bubbleOverrideMat.emissiveIntensity = h * (ov > 0.25 ? 1.18 : 0.92);
+      bubbleOverrideMat.emissiveIntensity = h * (ov > 0.25 ? 0.72 : 0.58);
 
       shadedBubbles.forEach(({ mesh, zPos, isOverrideDemo }) => {
         if (h > 0.08 && zPos <= gantryZ + 0.06) {

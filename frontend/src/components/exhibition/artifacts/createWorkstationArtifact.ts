@@ -42,7 +42,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     mat: THREE.MeshStandardMaterial,
     accentHex: number,
     highlightFactor: number,
-    maxIntensity = 1.24
+    maxIntensity = 0.64
   ) => {
     const h = clamp(highlightFactor, 0, 1);
     tmpColor.setHex(accentHex);
@@ -52,11 +52,12 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   };
 
   const makeZoneMaterials = (yBounds: [number, number]) => {
-    const frame = createRevealMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36, yBounds });
-    const brushed = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds });
-    const panel = createRevealMaterial({ color: 0x131923, metalness: 0.22, roughness: 0.68, yBounds });
-    const pcb = createRevealMaterial({ color: 0x101722, metalness: 0.32, roughness: 0.58, yBounds });
-    const copper = createRevealMaterial({ color: 0x6e4f2a, metalness: 0.82, roughness: 0.3, yBounds });
+    const frame = createRevealMaterial({ color: 0x1d2432, metalness: 0.68, roughness: 0.42, yBounds });
+    // Satin dark gunmetal (eliminates bright silver specular glare on GPU backplate & fins)
+    const brushed = createRevealMaterial({ color: 0x2b3545, metalness: 0.62, roughness: 0.5, yBounds });
+    const panel = createRevealMaterial({ color: 0x131923, metalness: 0.22, roughness: 0.72, yBounds });
+    const pcb = createRevealMaterial({ color: 0x101722, metalness: 0.3, roughness: 0.6, yBounds });
+    const copper = createRevealMaterial({ color: 0x5c4225, metalness: 0.76, roughness: 0.36, yBounds });
     // Pure monochrome off-state LED material (zero neon glow until focused)
     const led = track(
       new THREE.MeshStandardMaterial({
@@ -154,13 +155,16 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       );
   const glassBaseOpacity = isLow ? 0.14 : 0.62;
 
-  const glassTrimReveal = createRevealMaterial({
-    color: 0x263042,
-    metalness: 0.78,
-    roughness: 0.32,
-    yBounds: [-1.8, 1.8],
-  });
-  track(glassTrimReveal.material);
+  // Dedicated transparent metal trim material so glass frame completely vanishes & never clips monitor
+  const glassTrimMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x222c3c,
+      metalness: 0.7,
+      roughness: 0.42,
+      transparent: true,
+      opacity: 1,
+    })
+  );
 
   const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.24 }));
   const traceMat = track(new THREE.LineBasicMaterial({ color: 0x2a364a, transparent: true, opacity: 0.55 }));
@@ -586,30 +590,124 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   rearFan.group.position.set(0, 0.65, -1.58);
   chassisGroup.add(rearFan.group);
 
-  // Tempered Glass Side Panel
+  // Tempered Glass Side Panel (fades completely to invisible when opened — zero monitor overlap)
   const glassGroup = new THREE.Group();
   root.add(glassGroup);
   glassGroup.add(makeRounded(0.04, 3.46, 3.24, 0.015, glassMat, glassEdgeMat));
-  const trimTop = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimReveal.material);
+  const trimTop = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimMat);
   trimTop.position.set(0, 1.72, 0);
-  const trimBot = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimReveal.material);
+  const trimBot = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimMat);
   trimBot.position.set(0, -1.72, 0);
-  const trimFront = makeRounded(0.05, 3.48, 0.06, 0.01, glassTrimReveal.material);
+  const trimFront = makeRounded(0.05, 3.48, 0.06, 0.01, glassTrimMat);
   trimFront.position.set(0, 0, 1.62);
-  const trimBack = makeRounded(0.05, 3.48, 0.06, 0.01, glassTrimReveal.material);
+  const trimBack = makeRounded(0.05, 3.48, 0.06, 0.01, glassTrimMat);
   trimBack.position.set(0, 0, -1.62);
   glassGroup.add(trimTop, trimBot, trimFront, trimBack);
 
+  // ── 1B. Outer Account-Routing Nodes & Converging Fiber Streams into Middle of PC (Steps 01 -> 02) ──
+  const routingGroup = new THREE.Group();
+  root.add(routingGroup);
+  const rNodeBodyMat = track(new THREE.MeshStandardMaterial({ color: 0x1d2432, metalness: 0.6, roughness: 0.48 }));
+  const rNodeAccentMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.28,
+      toneMapped: false,
+    })
+  );
+  const rFacultyLedMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.28,
+      toneMapped: false,
+    })
+  );
+  const rStudentLedMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+      roughness: 0.28,
+      toneMapped: false,
+    })
+  );
+
+  // Central routing prism inside the middle of the PC
+  const corePrism = new THREE.Mesh(track(new THREE.OctahedronGeometry(0.18, 0)), rNodeAccentMat);
+  corePrism.position.set(0, -0.28, 0);
+  routingGroup.add(corePrism);
+
+  const routingStreams: Array<{
+    curve: THREE.CatmullRomCurve3;
+    lineMat: THREE.LineBasicMaterial;
+    role: "student" | "faculty";
+  }> = [];
+  const rKbGeo = track(new RoundedBoxGeometry(0.36, 0.026, 0.26, 1, 0.006));
+  const rScrGeo = track(new RoundedBoxGeometry(0.34, 0.22, 0.02, 1, 0.005));
+  const rGlowGeo = track(new THREE.BoxGeometry(0.28, 0.16, 0.01));
+  const pcCoreTarget = new THREE.Vector3(0, -0.28, 0);
+
+  const routingNodes: Array<{ x: number; z: number; role: "student" | "faculty" }> = [
+    // Left / front-left Student arc (Emerald packets)
+    { x: -3.25, z: 2.35, role: "student" },
+    { x: -2.05, z: 3.35, role: "student" },
+    { x: -4.15, z: 0.85, role: "student" },
+    { x: -0.95, z: 4.1, role: "student" },
+    // Right / front-right Faculty arc (Cobalt packets)
+    { x: 3.15, z: 2.25, role: "faculty" },
+    { x: 1.95, z: 3.45, role: "faculty" },
+    { x: 4.2, z: 0.75, role: "faculty" },
+    { x: 1.15, z: 4.2, role: "faculty" },
+  ];
+
+  routingNodes.forEach((n) => {
+    const dev = new THREE.Group();
+    dev.position.set(n.x, -1.86, n.z);
+    dev.lookAt(0, -1.86, 0);
+    const kb = new THREE.Mesh(rKbGeo, rNodeBodyMat);
+    const scr = new THREE.Mesh(rScrGeo, rNodeBodyMat);
+    scr.position.set(0, 0.12, -0.12);
+    scr.rotation.x = -0.22;
+    const gl = new THREE.Mesh(rGlowGeo, n.role === "faculty" ? rFacultyLedMat : rStudentLedMat);
+    gl.position.set(0, 0.12, -0.106);
+    dev.add(kb, scr, gl);
+    routingGroup.add(dev);
+
+    const start = new THREE.Vector3(n.x, -1.72, n.z);
+    const mid = new THREE.Vector3(n.x * 0.45, -0.98, n.z * 0.48);
+    const curve = new THREE.CatmullRomCurve3([start, mid, pcCoreTarget]);
+    const lineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.25 }));
+    routingGroup.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(28))), lineMat));
+    routingStreams.push({ curve, lineMat, role: n.role });
+  });
+
+  // 16 satin signal packets streaming inward from the outer account nodes -> middle of PC
+  const rPacketGeo = track(new THREE.SphereGeometry(0.036, 8, 8));
+  const routingPackets: Array<{ mesh: THREE.Mesh; streamIdx: number; speed: number; phase: number }> = [];
+  routingStreams.forEach((s, idx) => {
+    const mat = s.role === "faculty" ? rFacultyLedMat : rStudentLedMat;
+    for (let j = 0; j < 2; j++) {
+      const m = new THREE.Mesh(rPacketGeo, mat);
+      routingGroup.add(m);
+      routingPackets.push({ mesh: m, streamIdx: idx, speed: 0.34 + (idx % 3) * 0.06, phase: j * 0.5 + idx * 0.11 });
+    }
+  });
+
   // ── 2. Companion Dark Matte-Glass OMR Scanner Wing (Steps 05–06) ──
   const scannerUnit = createOmrScannerUnit(quality, 0.78);
-  scannerUnit.group.position.set(-2.55, -1.78, 0.25);
+  scannerUnit.group.position.set(-3.65, -1.78, 0.45);
+  scannerUnit.group.rotation.y = 0.16;
   root.add(scannerUnit.group);
 
   // ── 3. Companion 16:9 3D Monitor with Dark-Mode Story CanvasTexture (Steps 07, 08, 10, 12) ──
   const monitorCanvas = createMonitorCanvas(quality);
   const monitorGroup = new THREE.Group();
-  monitorGroup.position.set(2.55, -1.86, -0.22);
-  monitorGroup.rotation.y = -0.16;
+  monitorGroup.position.set(3.85, -1.86, 0.45);
+  monitorGroup.rotation.y = -0.2;
   root.add(monitorGroup);
 
   const monStandMat = track(
@@ -654,7 +752,9 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       const accentHex = activeChapter.accentColor;
 
       // Per-part monochrome-to-focus highlight factors (ALL 0 on 01 / OVERVIEW!)
-      const psuH = computeZoneHighlight("intro", p, ["psu"]);
+      const routingLeadIn = smoothstep(0.03, 0.09, p) * (1 - smoothstep(0.16, 0.21, p));
+      const routingH = Math.max(computeZoneHighlight("intro", p, ["routing-sso"]), routingLeadIn);
+      const psuH = computeZoneHighlight("intro", p, ["psu", "routing-sso"]);
       const moboH = computeZoneHighlight("intro", p, ["mobo"]);
       const cpuH = computeZoneHighlight("intro", p, ["cpu"]);
       const radH = computeZoneHighlight("intro", p, ["radiator"]);
@@ -687,30 +787,46 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       setRevealGroup(gpuMats.handles, baseRev, accentHex);
       setRevealGroup(fanMats.handles, baseRev, accentHex);
       setRevealGroup(scannerUnit.revealHandles, smoothstep(0.26, 0.36, p), accentHex);
-      glassTrimReveal.uniforms.uReveal.value = baseRev;
 
-      // Focus-only emissives: zero glow on every unfocused part!
+      // Focus-only satin emissives (max ~0.64 — zero harsh glare or neon bloom!)
       const subtleBreath = 0.96 + Math.sin(pulseTime * 2.2) * 0.04;
-      applyFocusLed(chassisMats.led, HARDWARE_ACCENTS.cobalt.num, psuH, 1.24 * subtleBreath);
-      applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 1.26 * subtleBreath);
-      applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 1.28 * subtleBreath);
-      applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 1.22 * subtleBreath);
-      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 1.26 * subtleBreath);
+      applyFocusLed(chassisMats.led, HARDWARE_ACCENTS.cobalt.num, psuH, 0.58 * subtleBreath);
+      applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 0.66 * subtleBreath);
+      applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 0.66 * subtleBreath);
+      applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 0.62 * subtleBreath);
+      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 0.66 * subtleBreath);
 
-      applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 1.18 * subtleBreath);
-      applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 1.14 * subtleBreath);
-      applyFocusLed(topFanHaloMat, HARDWARE_ACCENTS.cobalt.num, radH, 1.2 * subtleBreath);
+      applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.62 * subtleBreath);
+      applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.6 * subtleBreath);
+      applyFocusLed(topFanHaloMat, HARDWARE_ACCENTS.cobalt.num, radH, 0.62 * subtleBreath);
+
+      // Animate outer Account-Routing nodes & converging packets streaming into middle of PC
+      routingGroup.visible = p > 0.02 && p < 0.23;
+      if (routingGroup.visible) {
+        applyFocusLed(rFacultyLedMat, HARDWARE_ACCENTS.cobalt.num, routingH, 0.68 * subtleBreath);
+        applyFocusLed(rStudentLedMat, HARDWARE_ACCENTS.emerald.num, routingH, 0.66 * subtleBreath);
+        applyFocusLed(rNodeAccentMat, HARDWARE_ACCENTS.cobalt.num, routingH, 0.7 * subtleBreath);
+        if (!reducedMotion) {
+          corePrism.rotation.y += dt * 0.9;
+          corePrism.rotation.x += dt * 0.4;
+        }
+        routingStreams.forEach((st) => {
+          tmpColor.setHex(st.role === "faculty" ? HARDWARE_ACCENTS.cobalt.num : HARDWARE_ACCENTS.emerald.num);
+          st.lineMat.color.setHex(0x334155).lerp(tmpColor, routingH);
+          st.lineMat.opacity = 0.14 + routingH * 0.48;
+        });
+        routingPackets.forEach((pk) => {
+          const st = routingStreams[pk.streamIdx];
+          st.curve.getPointAt((pulseTime * pk.speed + pk.phase) % 1, pk.mesh.position);
+        });
+      }
 
       // Tint motherboard trace line & glass edge subtly only when active
       tmpColor.setHex(HARDWARE_ACCENTS.emerald.num);
       traceMat.color.setHex(0x2a364a).lerp(tmpColor, moboH);
-      traceMat.opacity = 0.35 + moboH * 0.55;
-      tmpColor.setHex(activeChapter.activeZone === "none" ? 0x475569 : accentHex);
-      glassEdgeMat.color.copy(tmpColor);
-      glassEdgeMat.opacity = activeChapter.activeZone === "none" ? 0.2 : 0.34;
+      traceMat.opacity = 0.3 + moboH * 0.5;
 
-      // All internal PC components stay seated neatly inside the tower on 01 / OVERVIEW,
-      // with subtle 0.08 micro-pullout ONLY when highlighted.
+      // All internal PC components stay seated neatly inside the tower on 01 / OVERVIEW
       moboGroup.position.set(-0.77 + moboH * 0.06, 0.2, -0.18);
       cpuAssemblyGroup.position.set(0, radH * 0.05, 0);
       pumpBlock.position.set(-0.42 + cpuH * 0.08, 0.48, -0.18);
@@ -720,12 +836,17 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       nvmeGroup.position.set(-0.62 + ramH * 0.06, 0.06, 0.16);
       gpuGroup.position.set(-0.14 + gpuH * 0.1, -0.26, -0.02);
 
-      // Slide/fade tempered glass open during internal chapters, closed on 01 / OVERVIEW
-      const glassOpen = smoothstep(0.08, 0.14, p) * (1 - smoothstep(0.88, 0.94, p));
-      glassGroup.position.set(0.95 + glassOpen * 2.15, 0, glassOpen * 0.32);
-      glassGroup.rotation.y = glassOpen * 0.12;
-      glassMat.opacity = (1 - glassOpen * 0.9) * glassBaseOpacity;
-      glassGroup.visible = glassMat.opacity > 0.03;
+      // Slide/fade tempered glass AND metal trim completely invisible while open (zero monitor clipping!)
+      const glassOpen = smoothstep(0.05, 0.11, p);
+      const glassVis = 1 - glassOpen;
+      glassGroup.position.set(0.95 + glassOpen * 0.43, 0, 0);
+      glassGroup.rotation.y = 0;
+      glassMat.opacity = glassVis * glassBaseOpacity;
+      glassTrimMat.opacity = glassVis;
+      tmpColor.setHex(activeChapter.activeZone === "none" ? 0x475569 : accentHex);
+      glassEdgeMat.color.copy(tmpColor);
+      glassEdgeMat.opacity = glassVis * (activeChapter.activeZone === "none" ? 0.18 : 0.3);
+      glassGroup.visible = glassOpen < 0.96;
 
       // Companion OMR Scanner Wing (appears cleanly for steps 05–06)
       scannerUnit.group.visible = p > 0.24;
@@ -769,7 +890,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         monAccentHex = monOverride ? HARDWARE_ACCENTS.amber.num : HARDWARE_ACCENTS.emerald.num;
       }
       monitorCanvas.update(monMode, storyP, monOverride);
-      applyFocusLed(monAccentMat, monAccentHex, monitorH, 1.05 * subtleBreath);
+      applyFocusLed(monAccentMat, monAccentHex, monitorH, 0.58 * subtleBreath);
 
       // Subtle steady fan rotation (slightly faster only on active fan/gpu chapters)
       if (!reducedMotion) {
@@ -788,7 +909,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         dp.curve.getPointAt(t, dp.mesh.position);
       });
 
-      return Math.max(psuH, moboH, cpuH, radH, ramH, gpuH, fanH, scannerH, monitorH);
+      return Math.max(routingH, psuH, moboH, cpuH, radH, ramH, gpuH, fanH, scannerH, monitorH);
     },
     dispose: () => {
       scannerUnit.dispose();

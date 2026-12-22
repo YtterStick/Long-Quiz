@@ -44,11 +44,11 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Restrained studio softboxes for crisp, stealthy hardware speculars (no blue bottom-left spill)
-  addLightformer(14, 5.5, 0xe2e8f0, 1.45, [0, 8, 2.0], [0, 0, 0]);
-  addLightformer(12, 6, 0xcbd5e1, 1.55, [-5.5, 3.8, -7], [0, 0, 0]);
-  addLightformer(10, 5.5, 0xcbd5e1, 1.1, [8.5, 2.5, 4.5], [0, 0, 0]);
-  addLightformer(8, 3.5, 0x1e293b, 0.18, [-3, -3.2, 4], [0, 0, 0]);
+  // Satin low-glare studio softboxes — sculpt silhouettes cleanly with zero silver blowout
+  addLightformer(14, 5.5, 0xcbd5e1, 0.68, [0, 8, 2.0], [0, 0, 0]);
+  addLightformer(12, 6, 0xcbd5e1, 0.78, [-5.5, 3.8, -7], [0, 0, 0]);
+  addLightformer(10, 5.5, 0x94a3b8, 0.52, [8.5, 2.5, 4.5], [0, 0, 0]);
+  addLightformer(8, 3.5, 0x1e293b, 0.12, [-3, -3.2, 4], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -98,26 +98,26 @@ export function createSceneLighting(
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.56;
+    scene.environmentIntensity = 0.38;
   } else {
-    const hemi = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.7);
+    const hemi = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.52);
     scene.add(hemi);
   }
 
-  const ambient = new THREE.AmbientLight(0xcbd5e1, quality === "high" ? 0.18 : 0.28);
+  const ambient = new THREE.AmbientLight(0xcbd5e1, quality === "high" ? 0.14 : 0.22);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xf1f5f9, quality === "high" ? 1.05 : 1.2);
+  const keyLight = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 0.64 : 0.78);
   keyLight.position.set(5.5, 9, 6);
   scene.add(keyLight);
 
-  // Restrained front-interior fill light so internal geometry reads cleanly without washing out contrast
-  const interiorFill = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 0.68 : 0.8);
+  // Subtle front-interior fill light so internal geometry stays legible without glare
+  const interiorFill = new THREE.DirectionalLight(0xcbd5e1, quality === "high" ? 0.38 : 0.48);
   interiorFill.position.set(3.8, 1.8, 5.2);
   scene.add(interiorFill);
 
-  // Crisp, thin, low-intensity back rim to separate the dark chassis silhouette cleanly
-  const backRim = new THREE.DirectionalLight(0xe2e8f0, quality === "high" ? 1.1 : 1.25);
+  // Thin, low-intensity back rim to separate the dark chassis silhouette
+  const backRim = new THREE.DirectionalLight(0xcbd5e1, quality === "high" ? 0.68 : 0.8);
   backRim.position.set(-5.5, 4.5, -6.5);
   scene.add(backRim);
 
@@ -154,7 +154,7 @@ export function createSceneLighting(
       const t = reducedMotion ? 1 : 0.1;
       focusLight.position.lerp(targetFocusPos, t);
       focusLight.color.lerp(targetAccentColor, t);
-      const targetIntensity = hasActiveFocus ? 1.55 : 0;
+      const targetIntensity = hasActiveFocus ? 0.58 : 0;
       focusLight.intensity += (targetIntensity - focusLight.intensity) * t;
     },
     dispose: () => {

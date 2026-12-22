@@ -165,7 +165,7 @@ export function createMonitorCanvas(quality: QualityTier): MonitorCanvasHandle {
 
   const material = new THREE.MeshBasicMaterial({
     map: texture,
-    color: 0xcbd5e1, // Subtle damping so whites never blow out under ACES + bloom
+    color: 0x94a3b8, // Satin low-glare dimming so dark-mode screen reads crisp with zero glare
     toneMapped: false,
   });
 

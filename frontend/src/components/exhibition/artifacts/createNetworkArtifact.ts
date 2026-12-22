@@ -15,8 +15,10 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 };
 
 /**
- * View 03 Artifact (/network) — Monochrome-Base Campus Topology Grid with Focus-Only Color.
- * All nodes rest in dark brushed charcoal with ZERO glow on 01 / CAMPUS GRID (activeZone: "none").
+ * View 01 Artifact (/network) — Campus Topology Grid converging into a Central Core PC Tower.
+ * - Outer Student & Faculty nodes route live satin packets INWARD into the middle PC tower.
+ * - East conduit routes processed results OUTWARD from the tower into the A–Z .xlsx stack.
+ * - Zero neon glow on 01 / CAMPUS GRID (activeZone: "none"); satin 0.66 highlight on active focus.
  */
 export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact {
   const isLow = quality === "low";
@@ -27,9 +29,9 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     return item;
   };
 
-  const baseMat = createRevealMaterial({ color: 0x131923, metalness: 0.25, roughness: 0.7, yBounds: [-0.8, 1.8] });
-  const frameMat = createRevealMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36, yBounds: [-0.8, 1.8] });
-  const brushedMat = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds: [-0.8, 1.8] });
+  const baseMat = createRevealMaterial({ color: 0x131923, metalness: 0.24, roughness: 0.72, yBounds: [-0.8, 1.8] });
+  const frameMat = createRevealMaterial({ color: 0x1d2432, metalness: 0.68, roughness: 0.42, yBounds: [-0.8, 1.8] });
+  const brushedMat = createRevealMaterial({ color: 0x303b4d, metalness: 0.64, roughness: 0.48, yBounds: [-0.8, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [baseMat, frameMat, brushedMat];
   revealHandles.forEach((h) => track(h.material));
 
@@ -43,7 +45,7 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
         color: 0x1a2230,
         emissive: new THREE.Color(0x000000),
         emissiveIntensity: 0,
-        roughness: 0.24,
+        roughness: 0.28,
         toneMapped: false,
       })
     );
@@ -52,7 +54,7 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     tmpColor.setHex(hex);
     mat.color.copy(offBase).lerp(tmpColor, h);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
-    mat.emissiveIntensity = h * 1.22;
+    mat.emissiveIntensity = h * 0.66;
   };
 
   const cobaltLed = makeLed();
@@ -73,35 +75,53 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
 
   const root = new THREE.Group();
 
-  const plinth = makeRounded(4.2, 0.14, 4.0, 0.03, baseMat.material, true);
+  const plinth = makeRounded(4.6, 0.14, 4.2, 0.03, baseMat.material, true);
   plinth.position.y = -0.58;
   root.add(plinth);
 
-  const subGrid = new THREE.GridHelper(3.8, 12, 0x263245, 0x151d2b);
+  const subGrid = new THREE.GridHelper(4.1, 14, 0x263245, 0x151d2b);
   subGrid.position.y = -0.5;
   track(subGrid.geometry);
   if (Array.isArray(subGrid.material)) subGrid.material.forEach(track);
   else track(subGrid.material);
   root.add(subGrid);
 
-  // Central SSO Core
-  const coreGroup = new THREE.Group();
-  coreGroup.position.set(0, -0.5, 0);
-  root.add(coreGroup);
+  // Central Core Workstation / Server Tower
+  const towerGroup = new THREE.Group();
+  towerGroup.position.set(0, -0.5, 0);
+  root.add(towerGroup);
 
-  const coreBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.55, 0.62, 0.24, 8)), brushedMat.material);
-  coreBase.position.y = 0.12;
-  const coreColumn = new THREE.Mesh(track(new THREE.CylinderGeometry(0.34, 0.34, 1.38, 8)), frameMat.material);
-  coreColumn.position.y = 0.88;
-  const coreBand = new THREE.Mesh(track(new THREE.TorusGeometry(0.42, 0.02, 10, 32)), cobaltLed);
+  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, brushedMat.material, true);
+  towerBase.position.y = 0.05;
+  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, brushedMat.material, true);
+  towerTop.position.y = 1.72;
+  const towerBack = makeRounded(0.08, 1.62, 1.48, 0.015, frameMat.material);
+  towerBack.position.set(-0.46, 0.88, 0);
+  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material, true);
+  towerFront.position.set(0, 0.88, 0.72);
+  const towerRear = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material);
+  towerRear.position.set(0, 0.88, -0.72);
+  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, frameMat.material, true);
+  psuFloor.position.set(0, 0.27, 0);
+  towerGroup.add(towerBase, towerTop, towerBack, towerFront, towerRear, psuFloor);
+
+  // Internal server blade / motherboard core planes & routing prism
+  const bladeGeo = track(new RoundedBoxGeometry(0.62, 0.05, 0.98, 1, 0.01));
+  [0.64, 0.9, 1.16].forEach((by, i) => {
+    const blade = new THREE.Mesh(bladeGeo, i === 1 ? brushedMat.material : frameMat.material);
+    blade.position.set(-0.06, by, 0);
+    towerGroup.add(blade);
+  });
+
+  const coreBand = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.014, 10, 32)), cobaltLed);
   coreBand.rotation.x = Math.PI / 2;
-  coreBand.position.y = 1.02;
-  const coreRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.56, 0.012, 8, 36)), brushedMat.material);
+  coreBand.position.y = 0.88;
+  const coreRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.46, 0.01, 8, 36)), brushedMat.material);
   coreRing.rotation.x = Math.PI / 2;
   coreRing.position.y = 1.48;
-  const coreCap = new THREE.Mesh(track(new THREE.CylinderGeometry(0.18, 0.34, 0.18, 8)), cobaltLed);
-  coreCap.position.y = 1.66;
-  coreGroup.add(coreBase, coreColumn, coreBand, coreRing, coreCap);
+  const frontStrip = makeRounded(0.022, 1.12, 0.022, 0.005, cobaltLed);
+  frontStrip.position.set(0.42, 0.96, 0.755);
+  towerGroup.add(coreBand, coreRing, frontStrip);
 
   const conduits: Array<{
     curve: THREE.CatmullRomCurve3;
@@ -115,25 +135,25 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     to: THREE.Vector3,
     led: THREE.MeshStandardMaterial,
     group: "students" | "faculty" | "excel",
-    arcHeight = 0.42
+    arcHeight = 0.36
   ) => {
     const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
     mid.y += arcHeight;
     const curve = new THREE.CatmullRomCurve3([from, mid, to]);
-    const lineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.35 }));
+    const lineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.32 }));
     conduits.push({ curve, led, lineMat, group });
-    root.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(22))), lineMat));
+    root.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24))), lineMat));
   };
 
-  // West Arc: 6 Student Device Nodes
+  // West Arc: 6 Student Device Nodes -> converge INWARD into the middle PC tower
   const kbGeo = track(new RoundedBoxGeometry(0.42, 0.03, 0.3, 1, 0.006));
   const scrGeo = track(new RoundedBoxGeometry(0.4, 0.26, 0.022, 1, 0.005));
-  const coreAnchor = new THREE.Vector3(0, 0.52, 0);
+  const coreAnchor = new THREE.Vector3(0, 0.38, 0);
 
   for (let i = 0; i < 6; i++) {
     const angle = Math.PI * 0.62 + (i / 5) * (Math.PI * 0.76);
-    const x = Math.cos(angle) * 1.62;
-    const z = Math.sin(angle) * 1.52;
+    const x = Math.cos(angle) * 1.72;
+    const z = Math.sin(angle) * 1.6;
     const dev = new THREE.Group();
     dev.position.set(x, -0.42, z);
     dev.lookAt(0, -0.42, 0);
@@ -145,16 +165,16 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     glow.position.set(0, 0.13, -0.125);
     dev.add(kb, scr, glow);
     root.add(dev);
-    registerConduit(new THREE.Vector3(x, -0.28, z), coreAnchor, amberLed, "students", 0.38);
+    registerConduit(new THREE.Vector3(x, -0.28, z), coreAnchor, amberLed, "students", 0.36);
   }
 
-  // North: 2 Faculty Dual-Monitor Consoles
+  // North: 2 Faculty Dual-Monitor Consoles -> converge INWARD into the middle PC tower
   const deskGeo = track(new RoundedBoxGeometry(0.76, 0.06, 0.42, 1, 0.01));
   const fMonGeo = track(new RoundedBoxGeometry(0.32, 0.22, 0.028, 1, 0.006));
   const fGlowGeo = track(new THREE.BoxGeometry(0.26, 0.15, 0.012));
-  [-0.78, 0.78].forEach((x) => {
+  [-0.86, 0.86].forEach((x) => {
     const fc = new THREE.Group();
-    fc.position.set(x, -0.32, -1.42);
+    fc.position.set(x, -0.32, -1.48);
     const desk = new THREE.Mesh(deskGeo, frameMat.material);
     [-0.18, 0.18].forEach((ox) => {
       const m = new THREE.Mesh(fMonGeo, brushedMat.material);
@@ -167,12 +187,12 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     });
     fc.add(desk);
     root.add(fc);
-    registerConduit(coreAnchor, new THREE.Vector3(x, -0.15, -1.35), coralLed, "faculty", 0.44);
+    registerConduit(new THREE.Vector3(x, -0.15, -1.35), coreAnchor, coralLed, "faculty", 0.42);
   });
 
-  // East: 5-Slab A–Z .xlsx Gradebook Stack
+  // East: 5-Slab A–Z .xlsx Gradebook Stack <- receives routed exports from middle PC tower
   const excelGroup = new THREE.Group();
-  excelGroup.position.set(1.58, -0.22, 0.12);
+  excelGroup.position.set(1.72, -0.22, 0.12);
   root.add(excelGroup);
   const slabGeo = track(new RoundedBoxGeometry(0.92, 0.055, 1.18, bevelSegs, 0.01));
   const slabs: THREE.Mesh[] = [];
@@ -183,13 +203,13 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     excelGroup.add(slab);
     slabs.push(slab);
   }
-  registerConduit(coreAnchor, new THREE.Vector3(1.48, 0.18, 0.12), emeraldLed, "excel", 0.36);
+  registerConduit(coreAnchor, new THREE.Vector3(1.58, 0.18, 0.12), emeraldLed, "excel", 0.36);
 
-  const pulseGeo = track(new THREE.SphereGeometry(0.036, 8, 8));
+  const pulseGeo = track(new THREE.SphereGeometry(0.032, 8, 8));
   const pulses = conduits.map((c, i) => {
     const mesh = new THREE.Mesh(pulseGeo, c.led);
     root.add(mesh);
-    return { mesh, ...c, speed: 0.34 + (i % 3) * 0.08, phase: (i * 0.19) % 1 };
+    return { mesh, ...c, speed: 0.36 + (i % 3) * 0.08, phase: (i * 0.19) % 1 };
   });
 
   let elapsed = 0;
@@ -207,14 +227,15 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
       const facultyH = computeZoneHighlight("network", p, ["faculty"]);
       const excelH = computeZoneHighlight("network", p, ["excel"]);
 
+      // Keep student/faculty inbound streams subtly active during core fly-in too
       applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, coreH);
-      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, studentsH);
-      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, facultyH);
+      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, Math.max(studentsH, coreH * 0.72));
+      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, Math.max(facultyH, coreH * 0.65));
       applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, excelH);
 
       if (!reducedMotion) {
-        coreBand.rotation.z += dt * 0.45;
-        coreRing.rotation.z -= dt * 0.25;
+        coreBand.rotation.z += dt * 0.42;
+        coreRing.rotation.z -= dt * 0.22;
       }
 
       const stackExpand = smoothstep(0.6, 0.92, p);
@@ -224,7 +245,12 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
       });
 
       pulses.forEach((item) => {
-        const h = item.group === "students" ? studentsH : item.group === "faculty" ? facultyH : excelH;
+        const h =
+          item.group === "students"
+            ? Math.max(studentsH, coreH * 0.72)
+            : item.group === "faculty"
+            ? Math.max(facultyH, coreH * 0.65)
+            : excelH;
         const hex =
           item.group === "students"
             ? HARDWARE_ACCENTS.amber.num
@@ -233,8 +259,8 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
             : HARDWARE_ACCENTS.emerald.num;
         tmpColor.setHex(hex);
         item.lineMat.color.setHex(0x334155).lerp(tmpColor, h);
-        item.lineMat.opacity = 0.22 + h * 0.58;
-        item.mesh.visible = h > 0.1;
+        item.lineMat.opacity = 0.2 + h * 0.5;
+        item.mesh.visible = h > 0.08;
         item.curve.getPointAt((elapsed * item.speed + item.phase) % 1, item.mesh.position);
       });
 

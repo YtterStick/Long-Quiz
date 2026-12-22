@@ -1,9 +1,8 @@
 /**
- * Unified manifest driving all 4 views of the Evalo 3D web exhibition:
- *   - View 01 (`intro`,   `/`)        — Core Workstation / Server Node (12 paced chapters, 1680vh)
- *   - View 02 (`system`,  `/system`)  — Optical OMR Scanner Rig & Proctored Terminal (4 chapters, 720vh)
- *   - View 03 (`network`, `/network`) — 3D Campus Microsoft 365 Topology Grid (4 chapters, 720vh)
- *   - View 04 (`purpose`, `/about`)   — Orthographic Blueprint Plate, Developer & Support (4 chapters, 720vh)
+ * Unified manifest driving all 3 views of the Evalo 3D web exhibition:
+ *   - View 00 (`intro`,   `/`)        — Core Workstation, Account Routing Fly-In, OMR Scanner & Proctored Monitor (12 chapters, 1680vh)
+ *   - View 01 (`network`, `/network`) — 3D Campus Microsoft 365 Topology Grid & Routing Fly-In (4 chapters, 720vh)
+ *   - View 02 (`purpose`, `/about`)   — Orthographic Blueprint Plate, Developer & Support (4 chapters, 720vh)
  *
  * Semantic hardware accents (NO purple or cyan gradients):
  *   - Cobalt  (#3B82F6): Identity, Microsoft 365 SSO, Power & System Architecture
@@ -12,7 +11,7 @@
  *   - Coral   (#EF4444): Live Proctored Lobbies, GPU Subsystem & Focus/Alt-Tab Violation Guard
  */
 
-export type ArtifactViewId = "intro" | "system" | "network" | "purpose";
+export type ArtifactViewId = "intro" | "network" | "purpose";
 export type QualityTier = "high" | "low";
 
 export const HARDWARE_ACCENTS = {
@@ -86,17 +85,9 @@ export const VIEW_META: Record<ArtifactViewId, ViewMeta> = {
     label: "Core Workstation",
     scrollHeightClass: "h-[1680vh]",
   },
-  system: {
-    id: "system",
-    code: "01",
-    artifactName: "OMR SCANNER & EXAM TERMINAL",
-    route: "/system",
-    label: "The System",
-    scrollHeightClass: "h-[720vh]",
-  },
   network: {
     id: "network",
-    code: "02",
+    code: "01",
     artifactName: "CAMPUS TOPOLOGY GRID",
     route: "/network",
     label: "The Network",
@@ -104,7 +95,7 @@ export const VIEW_META: Record<ArtifactViewId, ViewMeta> = {
   },
   purpose: {
     id: "purpose",
-    code: "03",
+    code: "02",
     artifactName: "ORTHOGRAPHIC BLUEPRINT PLATE",
     route: "/about",
     label: "Purpose & Developer",
@@ -115,20 +106,13 @@ export const VIEW_META: Record<ArtifactViewId, ViewMeta> = {
 export const KEEP_EXPLORING_LINKS: Record<ArtifactViewId, KeepExploringLink> = {
   intro: {
     indexCode: "01",
-    label: "The System",
-    subtitle: "Optical OMR Scanner Rig & Live Proctored Exam Terminal",
-    href: "/system",
-    targetView: "system",
-  },
-  system: {
-    indexCode: "02",
     label: "The Network",
     subtitle: "3D Campus Microsoft 365 Topology & A–Z Gradebook Pipeline",
     href: "/network",
     targetView: "network",
   },
   network: {
-    indexCode: "03",
+    indexCode: "02",
     label: "Purpose & Developer",
     subtitle: "Vision, Security Guardrails, Creator Portfolio & Support",
     href: "/about",
@@ -182,23 +166,23 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       code: "02",
       anchor: "step-02",
       railLabel: "SIGN-IN",
-      eyebrow: "02 · Institutional Access",
-      title: "Campus Sign-In",
+      eyebrow: "02 · Institutional Routing",
+      title: "Auto-Routed Sign-In",
       tagline:
-        "One STI Microsoft 365 login powers the whole platform, routing faculty and students straight into the exact portal they need.",
+        "Every STI Microsoft 365 account streams straight into the core — routing faculty and students automatically to their exact workspace.",
       specLine: "FACULTY: FIRST.LAST@ · STUDENT: LAST.ID@",
       accentHex: HARDWARE_ACCENTS.cobalt.hex,
       accentColor: HARDWARE_ACCENTS.cobalt.num,
-      activeZone: "psu",
-      statusMetric: "SSO // ACTIVE",
+      activeZone: "routing-sso",
+      statusMetric: "SSO // ROUTING",
       chips: ["Auto Role Detection", "Single-Tab Lock"],
       scrollRange: [0.0833, 0.1667],
       align: "left",
-      cameraPos: [4.65, 0.35, 5.05],
-      lookAt: [-0.35, -1.18, 0.15],
-      focusCenter: [0.0, -1.38, 0.0],
-      focusSize: [1.86, 0.84, 3.32],
-      beamLandingY: -0.96,
+      cameraPos: [2.35, 0.12, 3.38],
+      lookAt: [-0.15, -0.24, 0.0],
+      focusCenter: [0.0, -0.35, 0.0],
+      focusSize: [1.86, 1.45, 2.2],
+      beamLandingY: 0.38,
       revealThreshold: 0.38,
       inspectHeading: "Automatic Role Routing",
       inspectBody:
@@ -290,9 +274,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Auto Perspective Align", "Student ID Matching"],
       scrollRange: [0.3333, 0.4167],
       align: "right",
-      cameraPos: [-0.55, 0.48, 3.75],
-      lookAt: [-2.12, -1.58, 0.26],
-      focusCenter: [-2.55, -1.55, 0.25],
+      cameraPos: [-1.75, 0.42, 3.95],
+      lookAt: [-3.25, -1.58, 0.46],
+      focusCenter: [-3.65, -1.55, 0.45],
       focusSize: [1.86, 0.54, 2.36],
       beamLandingY: -1.28,
       revealThreshold: 0.38,
@@ -322,9 +306,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Side-by-Side Check", "Instant Re-Scoring"],
       scrollRange: [0.4167, 0.5],
       align: "right",
-      cameraPos: [-1.05, 0.14, 3.05],
-      lookAt: [-2.22, -1.62, 0.3],
-      focusCenter: [-2.55, -1.58, 0.25],
+      cameraPos: [-2.25, 0.1, 3.22],
+      lookAt: [-3.35, -1.62, 0.48],
+      focusCenter: [-3.65, -1.58, 0.45],
       focusSize: [1.56, 0.44, 1.72],
       beamLandingY: -1.32,
       revealThreshold: 0.38,
@@ -354,9 +338,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Latecomer Lock", "Real-Time Roster"],
       scrollRange: [0.5, 0.5833],
       align: "left",
-      cameraPos: [3.95, -0.12, 4.25],
-      lookAt: [1.38, -0.58, -0.15],
-      focusCenter: [2.55, -0.58, -0.22],
+      cameraPos: [4.75, -0.15, 4.45],
+      lookAt: [2.55, -0.56, 0.22],
+      focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.42, 1.48, 0.42],
       beamLandingY: 0.16,
       revealThreshold: 0.38,
@@ -386,9 +370,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Alt-Tab Detection", "Filter Violations"],
       scrollRange: [0.5833, 0.6667],
       align: "left",
-      cameraPos: [2.05, -0.46, 2.96],
-      lookAt: [2.34, -0.66, -0.22],
-      focusCenter: [2.55, -0.58, -0.22],
+      cameraPos: [3.22, -0.46, 3.62],
+      lookAt: [3.58, -0.66, 0.45],
+      focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.38, 1.44, 0.28],
       beamLandingY: 0.14,
       revealThreshold: 0.38,
@@ -514,9 +498,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["A–Z Surname Order", "One-Click .xlsx"],
       scrollRange: [0.9167, 1.0],
       align: "left",
-      cameraPos: [2.14, -0.44, 3.16],
-      lookAt: [2.32, -0.66, -0.22],
-      focusCenter: [2.55, -0.58, -0.22],
+      cameraPos: [3.32, -0.44, 3.82],
+      lookAt: [3.56, -0.66, 0.45],
+      focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.38, 1.44, 0.28],
       beamLandingY: 0.14,
       revealThreshold: 0.3,
@@ -527,137 +511,6 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
         { code: "12A", title: "A–Z Surname Sorting", metric: "Auto Ordered", detail: "Guarantees exported gradebooks follow standard alphabetical class sheet ordering every time." },
         { code: "12B", title: "Attendance & Remarks", metric: "Complete Sheet", detail: "Includes Graded/Absent status, Student ID, score, percentage, and timestamps." },
         { code: "12C", title: "Multi-Section Control", metric: "Bulk Workflows", detail: "Filter, reassign, or export across all active class sections from one faculty directory." },
-      ],
-    },
-  ],
-
-  system: [
-    {
-      index: 0,
-      code: "01",
-      anchor: "step-01",
-      railLabel: "OPTICAL BED",
-      eyebrow: "01 · The System",
-      title: "Scanner Architecture",
-      tagline:
-        "A dedicated optical bubble-sheet bed with four-corner fiducial alignment pairs with Evalo's live exam terminal.",
-      specLine: "OPTICAL BED · FIDUCIAL ANCHORS · UPLOAD OR LIVE CAM",
-      accentHex: HARDWARE_ACCENTS.amber.hex,
-      accentColor: HARDWARE_ACCENTS.amber.num,
-      activeZone: "bed",
-      statusMetric: "OPTICS // READY",
-      chips: ["Auto Deskew Anchors", "Webcam or Photo"],
-      scrollRange: [0.0, 0.25],
-      align: "left",
-      cameraPos: [4.95, 2.65, 5.75],
-      lookAt: [-0.35, -0.2, 0.15],
-      focusCenter: [-1.05, -0.35, 0.35],
-      focusSize: [2.5, 0.72, 3.2],
-      beamLandingY: 0.02,
-      revealThreshold: 0.32,
-      inspectHeading: "Dual Paper & Digital Capture Rig",
-      inspectBody:
-        "Evalo unites physical bubble-sheet scanning with real-time digital exam supervision so teachers never have to maintain two separate grading systems.",
-      inspectCards: [
-        { code: "S01A", title: "Corner Fiducials", metric: "Auto Deskew", detail: "Four registration squares anchor every sheet regardless of camera tilt or phone distance." },
-        { code: "S01B", title: "Multi-Source Input", metric: "Cam / Photo / Batch", detail: "Scan live via laptop webcam, snap with a phone, or drop batch images directly into the browser." },
-        { code: "S01C", title: "Unified Exam Key", metric: "Single Source", detail: "The exact same answer key grades both printed OMR bubble sheets and live online quiz attempts." },
-      ],
-    },
-    {
-      index: 1,
-      code: "02",
-      anchor: "step-02",
-      railLabel: "LASER DESKEW",
-      eyebrow: "02 · Optical Sweep",
-      title: "Sub-2s Bubble Read",
-      tagline:
-        "As the glowing Amber gantry sweeps across the sheet, verified bubbles ignite Emerald and flagged rows glow Coral for review.",
-      specLine: "4×10 DEMO MATRIX · < 2S READ · MANUAL OVERRIDE",
-      accentHex: HARDWARE_ACCENTS.emerald.hex,
-      accentColor: HARDWARE_ACCENTS.emerald.num,
-      activeZone: "sheet",
-      statusMetric: "READ // VERIFIED",
-      chips: ["Adaptive Threshold", "1-Click Override"],
-      scrollRange: [0.25, 0.5],
-      align: "right",
-      cameraPos: [2.85, 2.35, 4.15],
-      lookAt: [-0.75, -0.42, 0.28],
-      focusCenter: [-1.05, -0.22, 0.35],
-      focusSize: [2.1, 0.52, 2.65],
-      beamLandingY: 0.06,
-      revealThreshold: 0.36,
-      inspectHeading: "Optical Mark Processing Pipeline",
-      inspectBody:
-        "Each scanned frame passes through grayscale normalization, adaptive thresholding, and bubble density scoring before syncing straight into the section roster.",
-      inspectCards: [
-        { code: "S02A", title: "Adaptive Contrast", metric: "Shadow Tolerant", detail: "Handles uneven classroom fluorescent lighting and faint pencil marks cleanly." },
-        { code: "S02B", title: "Override Inspector", metric: "Side-by-Side", detail: "Flagged ambiguous rows appear immediately so instructors can correct any mark in one click." },
-        { code: "S02C", title: "Blank Item Retention", metric: "Key Preserved", detail: "Unanswered items stay visible with the correct key during student post-exam review." },
-      ],
-    },
-    {
-      index: 2,
-      code: "03",
-      anchor: "step-03",
-      railLabel: "LIVE TERMINAL",
-      eyebrow: "03 · Live Supervision",
-      title: "Proctored Console",
-      tagline:
-        "An elevated live terminal tracks enrolled attendance in Cobalt, lobby lock state, and Emerald completion progress in real time.",
-      specLine: "PRESENT / ACTIVE / SUBMITTED · LOBBY LOCK GATE",
-      accentHex: HARDWARE_ACCENTS.cobalt.hex,
-      accentColor: HARDWARE_ACCENTS.cobalt.num,
-      activeZone: "terminal",
-      statusMetric: "LOBBY // SYNCED",
-      chips: ["Live Attendance Bar", "Latecomer Lock"],
-      scrollRange: [0.5, 0.75],
-      align: "left",
-      cameraPos: [2.65, 0.78, 2.85],
-      lookAt: [1.12, 0.54, -0.68],
-      focusCenter: [1.35, 0.62, -0.75],
-      focusSize: [2.45, 1.52, 0.52],
-      beamLandingY: 1.38,
-      revealThreshold: 0.36,
-      inspectHeading: "Real-Time Exam Lobby Control",
-      inspectBody:
-        "Teachers watch live section participation without refreshing the page. Lock the lobby after grace period ends to stop latecomers from entering mid-quiz.",
-      inspectCards: [
-        { code: "S03A", title: "Lobby Lock Gate", metric: "1-Click Toggle", detail: "Blocks new join attempts instantly while letting active students continue smoothly." },
-        { code: "S03B", title: "Live Completion Bar", metric: "Class Progress", detail: "Shows Present, Active, Submitted, and auto-marked Absent counts at a glance." },
-        { code: "S03C", title: "Retake Authorization", metric: "Supervised Reset", detail: "Grant individual retakes only when approved by faculty — default stays locked to 1 attempt." },
-      ],
-    },
-    {
-      index: 3,
-      code: "04",
-      anchor: "step-04",
-      railLabel: "FOCUS TELEMETRY",
-      eyebrow: "04 · Integrity Telemetry",
-      title: "Integrity Guardrails",
-      tagline:
-        "Fullscreen monitoring, Signal Coral alt-tab strike counters, and direct server-side score verification protect every exam.",
-      specLine: "ALT-TAB STRIKES · EXIT LOG · READ-ONLY SCORES",
-      accentHex: HARDWARE_ACCENTS.coral.hex,
-      accentColor: HARDWARE_ACCENTS.coral.num,
-      activeZone: "monitor-guard",
-      statusMetric: "GUARD // ARMED",
-      chips: ["Alt-Tab Alert Tile", "Backend Verified"],
-      scrollRange: [0.75, 1.0],
-      align: "left",
-      cameraPos: [0.68, 0.68, 1.88],
-      lookAt: [1.18, 0.56, -0.72],
-      focusCenter: [1.35, 0.66, -0.75],
-      focusSize: [2.45, 1.52, 0.42],
-      beamLandingY: 1.42,
-      revealThreshold: 0.34,
-      inspectHeading: "Verified Classroom Integrity",
-      inspectBody:
-        "Every focus switch and fullscreen exit writes directly to the exam audit trail alongside server-computed scores so final grades remain defensible.",
-      inspectCards: [
-        { code: "S04A", title: "Focus Violation Log", metric: "Real-Time Alerts", detail: "Records exact alt-tab switch counts and fullscreen exits per student with quick filtering." },
-        { code: "S04B", title: "Anti-Tamper Scores", metric: "Backend Verified", detail: "Final scores and percentages are computed server-side and exposed read-only to students." },
-        { code: "S04C", title: "Instant Record Sync", metric: "Zero Re-Typing", detail: "Verified online and OMR results flow straight into the A–Z Excel gradebook export." },
       ],
     },
   ],
@@ -680,8 +533,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Verified Campus Graph", "Section Scoped"],
       scrollRange: [0.0, 0.25],
       align: "left",
-      cameraPos: [6.15, 3.65, 6.35],
-      lookAt: [-0.25, 0.05, 0.0],
+      cameraPos: [6.25, 3.45, 6.45],
+      lookAt: [-0.2, 0.05, 0.0],
       focusCenter: [0.0, 0.25, 0.0],
       focusSize: [4.0, 1.4, 4.0],
       beamLandingY: 0.96,
@@ -712,8 +565,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Pattern Detection", "ID Auto-Extract"],
       scrollRange: [0.25, 0.5],
       align: "right",
-      cameraPos: [3.45, 1.75, 4.05],
-      lookAt: [0.25, 0.45, 0.0],
+      cameraPos: [1.55, 0.34, 3.18],
+      lookAt: [0.08, 0.16, 0.0],
       focusCenter: [0.0, 0.65, 0.0],
       focusSize: [1.1, 1.75, 1.1],
       beamLandingY: 1.52,
@@ -744,8 +597,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["Batch Friend Send", "PDF -> 3D Cards"],
       scrollRange: [0.5, 0.75],
       align: "left",
-      cameraPos: [3.95, 1.65, 4.45],
-      lookAt: [-1.05, 0.15, 0.25],
+      cameraPos: [-2.65, 0.68, 3.25],
+      lookAt: [-1.15, -0.08, 0.15],
       focusCenter: [-1.55, 0.28, 0.0],
       focusSize: [1.4, 0.9, 2.9],
       beamLandingY: 0.74,
@@ -776,8 +629,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       chips: ["A–Z Surname Order", "CSV/XLSX Import"],
       scrollRange: [0.75, 1.0],
       align: "right",
-      cameraPos: [4.15, 1.85, 4.35],
-      lookAt: [0.95, 0.45, 0.0],
+      cameraPos: [3.25, 0.92, 3.15],
+      lookAt: [1.18, 0.18, 0.05],
       focusCenter: [1.65, 0.55, 0.0],
       focusSize: [1.4, 1.45, 1.6],
       beamLandingY: 1.28,
@@ -939,7 +792,6 @@ export function resolveViewFromPath(pathname: string | null): ArtifactViewId | n
   }
 
   if (clean === "/") return "intro";
-  if (clean === "/system") return "system";
   if (clean === "/network") return "network";
   if (clean === "/about") return "purpose";
   if (clean === "/login" || clean.startsWith("/admin/")) return "purpose";

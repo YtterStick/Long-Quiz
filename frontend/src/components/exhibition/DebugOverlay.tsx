@@ -12,7 +12,7 @@ interface DebugOverlayProps {
 }
 
 const fmt = (v: number) => v.toFixed(2);
-const VIEW_IDS: ArtifactViewId[] = ["intro", "system", "network", "purpose"];
+const VIEW_IDS: ArtifactViewId[] = ["intro", "network", "purpose"];
 
 /**
  * Dev-only telemetry HUD gated behind ?debug=1 or Shift+D.
@@ -124,7 +124,7 @@ export function DebugOverlay({ telemetryRef, onJumpToStep, onSwitchView }: Debug
 
         <div className="border-t border-[#1E293B] pt-2 mt-2">
           <span className="text-[#64748B] block mb-1.5">SWITCH ARTIFACT VIEW</span>
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-3 gap-1">
             {VIEW_IDS.map((vid) => (
               <button
                 key={vid}

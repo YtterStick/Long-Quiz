@@ -28,7 +28,7 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
   };
 
   const plateMat = createRevealMaterial({ color: 0x131923, metalness: 0.24, roughness: 0.7, yBounds: [-0.8, 1.4] });
-  const clampMat = createRevealMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.28, yBounds: [-0.8, 1.4] });
+  const clampMat = createRevealMaterial({ color: 0x303b4d, metalness: 0.64, roughness: 0.48, yBounds: [-0.8, 1.4] });
   const revealHandles: RevealMaterialHandle[] = [plateMat, clampMat];
   revealHandles.forEach((h) => track(h.material));
 
@@ -51,7 +51,7 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     tmpColor.setHex(hex);
     mat.color.copy(offBase).lerp(tmpColor, h);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
-    mat.emissiveIntensity = h * 1.22;
+    mat.emissiveIntensity = h * 0.66;
   };
 
   const cobaltLed = makeLed();
@@ -144,13 +144,10 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     monolith.add(n);
   });
 
-  let elapsed = 0;
-
   return {
     group: root,
     update: (progress, dt, reducedMotion, activeChapter) => {
       const p = clamp(progress, 0, 1);
-      elapsed += reducedMotion ? 0 : dt;
       const reveal = Math.max(0.92, smoothstep(0.02, 0.2, p));
       setRevealGroup(revealHandles, reveal, activeChapter.accentColor);
 

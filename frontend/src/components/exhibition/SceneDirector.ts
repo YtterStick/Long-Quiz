@@ -13,7 +13,6 @@ import {
 import { createSceneLighting } from "./SceneLighting";
 import type { ExhibitionArtifact } from "./artifacts/artifactTypes";
 import { createWorkstationArtifact } from "./artifacts/createWorkstationArtifact";
-import { createSystemArtifact } from "./artifacts/createSystemArtifact";
 import { createNetworkArtifact } from "./artifacts/createNetworkArtifact";
 import { createBlueprintArtifact } from "./artifacts/createBlueprintArtifact";
 
@@ -86,8 +85,6 @@ function detectQualityTier(renderer: THREE.WebGLRenderer): QualityTier {
 
 function buildArtifact(viewId: ArtifactViewId, quality: QualityTier): ExhibitionArtifact {
   switch (viewId) {
-    case "system":
-      return createSystemArtifact(quality);
     case "network":
       return createNetworkArtifact(quality);
     case "purpose":
@@ -104,7 +101,7 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 const lerpAngle = (a: number, b: number, t: number) => {
-  let diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  const diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   return a + diff * t;
 };
 
@@ -211,6 +208,15 @@ function computeChoreographedCamera(
     chB.lookAt[1] - chA.lookAt[1],
     chB.lookAt[2] - chA.lookAt[2]
   );
+  // Movie-style low fly-in swoop for 01 -> 02 (tracks inward past outer routing nodes into PC core)
+  if (idx === 0) {
+    const theta = lerpAngle(thetaA, thetaB, u) + pullback * 0.24;
+    const r = rA + (rB - rA) * u;
+    const y = _tmpOffA.y + (_tmpOffB.y - _tmpOffA.y) * u - pullback * 0.48;
+    outPos.set(outLook.x + Math.sin(theta) * r, outLook.y + y, outLook.z + Math.cos(theta) * r);
+    return;
+  }
+
   const pullbackDist = clamp(1.85 + targetDist * 0.28, 1.85, 2.75);
   const r = rA + (rB - rA) * u + pullback * pullbackDist;
   const y = _tmpOffA.y + (_tmpOffB.y - _tmpOffA.y) * u + pullback * 0.42;
@@ -260,7 +266,7 @@ export function createSceneDirector(options: {
   const getPortraitFactor = () => clamp((1.18 - getW() / getH()) / 0.72, 0, 1);
   const initPortrait = getPortraitFactor();
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 0.8;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x0c111a, 1);
   renderer.domElement.style.display = "block";
@@ -299,10 +305,10 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0x93c5fd,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 0.95,
-      roughness: 0.24,
+      emissiveIntensity: 0.52,
+      roughness: 0.28,
       transparent: true,
-      opacity: 0.74,
+      opacity: 0.58,
       toneMapped: false,
     })
   );
@@ -336,8 +342,8 @@ export function createSceneDirector(options: {
     new THREE.MeshStandardMaterial({
       color: 0xbfdbfe,
       emissive: new THREE.Color(0x3b82f6),
-      emissiveIntensity: 0.95,
-      roughness: 0.24,
+      emissiveIntensity: 0.55,
+      roughness: 0.28,
       toneMapped: false,
     })
   );
@@ -397,7 +403,7 @@ export function createSceneDirector(options: {
     });
     composer = new EffectComposer(renderer, renderTarget);
     composer.addPass(new RenderPass(scene, camera));
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.25, 0.24, 1.15);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(getW(), getH()), 0.12, 0.2, 1.28);
     outputPass = new OutputPass();
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
@@ -555,8 +561,8 @@ export function createSceneDirector(options: {
     focusHud.position.copy(curFocusCenter);
     focusHairline.scale.copy(curFocusSize);
     cageHairlineMat.opacity = cageActive * 0.16;
-    bracketMat.opacity = cageActive * 0.72;
-    bracketMat.emissiveIntensity = (0.95 + Math.sin(pulseTime * 2.0) * 0.08) * cageActive;
+    bracketMat.opacity = cageActive * 0.58;
+    bracketMat.emissiveIntensity = (0.52 + Math.sin(pulseTime * 2.0) * 0.05) * cageActive;
 
     const hx = curFocusSize.x * 0.5;
     const hy = curFocusSize.y * 0.5;

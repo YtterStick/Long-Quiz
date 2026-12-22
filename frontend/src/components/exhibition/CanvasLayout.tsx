@@ -53,15 +53,14 @@ export function useExhibition(): ExhibitionContextValue {
 
 const NAV_ITEMS = [
   { num: "00", label: "Core Workstation", href: "/", targetView: "intro" as ArtifactViewId },
-  { num: "01", label: "The System", href: "/system", targetView: "system" as ArtifactViewId },
-  { num: "02", label: "The Network", href: "/network", targetView: "network" as ArtifactViewId },
-  { num: "03", label: "Purpose & Developer", href: "/about", targetView: "purpose" as ArtifactViewId },
-  { num: "04", label: "Sign In", href: "/login", targetView: "purpose" as ArtifactViewId },
+  { num: "01", label: "The Network", href: "/network", targetView: "network" as ArtifactViewId },
+  { num: "02", label: "Purpose & Developer", href: "/about", targetView: "purpose" as ArtifactViewId },
+  { num: "03", label: "Sign In", href: "/login", targetView: "purpose" as ArtifactViewId },
 ];
 
 /**
  * Root persistent WebGL canvas layout wrapping the entire Next.js app.
- * - Keeps ONE WebGL canvas mounted across /, /system, /network, /about, and auth screens.
+ * - Keeps ONE WebGL canvas mounted across /, /network, /about, and auth screens.
  * - Disposes the canvas cleanly when navigating into authenticated dashboards (/teacher, /student, /admin/dashboard).
  * - Owns the 00% -> 100% preloader, Corner HUD, bottom baseline bar, SystemTransitionCurtain,
  *   cursor-following CLICK & INSPECT reticle, full-screen Inspect Drawer, and dev DebugOverlay.
@@ -476,7 +475,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
 
               <div className="mx-auto w-full max-w-6xl grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-14 my-auto">
                 <nav className="flex flex-col gap-5 sm:gap-7">
-                  {NAV_ITEMS.slice(0, 3).map((item) => (
+                  {NAV_ITEMS.slice(0, 2).map((item) => (
                     <button
                       key={item.num}
                       type="button"
@@ -495,7 +494,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
                 </nav>
 
                 <nav className="flex flex-col gap-5 sm:gap-7 md:border-l md:border-[#1E293B] md:pl-14 md:justify-center">
-                  {NAV_ITEMS.slice(3).map((item) => {
+                  {NAV_ITEMS.slice(2).map((item) => {
                     const isLogin = item.href === "/login";
                     const href = isLogin && !loading && user ? dashboardHref : item.href;
                     const label = isLogin && !loading && user ? "Open Dashboard" : item.label;
