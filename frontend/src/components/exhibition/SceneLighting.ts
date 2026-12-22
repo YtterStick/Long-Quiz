@@ -44,11 +44,13 @@ function createProceduralStudioEnvironment(renderer: THREE.WebGLRenderer) {
     mats.push(mat);
   };
 
-  // Soft overhead + 45° side cool-white studio softboxes (neutral, zero neon)
-  addLightformer(14, 5.5, 0xe2e8f0, 0.72, [0, 8, 2.0], [0, 0, 0]);
-  addLightformer(12, 6, 0xe2e8f0, 0.8, [-5.5, 4.0, -6.5], [0, 0, 0]);
-  addLightformer(10, 5.5, 0xe2e8f0, 0.68, [7.5, 3.2, 5.5], [0, 0, 0]);
-  addLightformer(8, 3.5, 0x1e293b, 0.14, [-3, -3.2, 4], [0, 0, 0]);
+  // 3 neutral white studio softbox panels (product-render look, zero neon)
+  // Overhead softbox strip: grazes top frame and GPU backplate
+  addLightformer(16, 4.2, 0xffffff, 1.6, [0, 8.2, 1.5], [0, 0, 0]);
+  // 45° front-left key softbox: reveals fans and interior depth
+  addLightformer(10, 7.0, 0xf8fafc, 1.2, [-6.5, 3.2, 6.5], [0, 0, 0]);
+  // Back-right rim strip: traces the silhouette cleanly
+  addLightformer(11, 6.5, 0xf8fafc, 1.4, [6.5, 4.2, -6.5], [0, 0, 0]);
 
   const rt = pmrem.fromScene(envScene, 0.045);
 
@@ -87,20 +89,51 @@ function createContactShadowTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
+function createStudioBackdropTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(
+    size * 0.5,
+    size * 0.46,
+    size * 0.04,
+    size * 0.5,
+    size * 0.5,
+    size * 0.66
+  );
+  grad.addColorStop(0.0, "#141923");
+  grad.addColorStop(0.55, "#0c0f16");
+  grad.addColorStop(1.0, "#06070a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function createSceneLighting(
   scene: THREE.Scene,
   renderer: THREE.WebGLRenderer,
   quality: QualityTier = "high"
 ): SceneLightingController {
-  scene.fog = new THREE.FogExp2(0x0c111a, 0.04);
+  const backdropTex = createStudioBackdropTexture();
+  scene.background = backdropTex ?? new THREE.Color(0x06070a);
+  scene.fog = new THREE.FogExp2(0x06070a, 0.036);
 
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (quality === "high") {
     envRT = createProceduralStudioEnvironment(renderer);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.66;
+    scene.environmentIntensity = 0.85;
   } else {
-    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1a1d24, 0.65);
+    const hemi = new THREE.HemisphereLight(0xf1f5f9, 0x15181e, 0.78);
     scene.add(hemi);
   }
 
@@ -159,6 +192,8 @@ export function createSceneLighting(
     },
     dispose: () => {
       scene.environment = null;
+      scene.background = null;
+      backdropTex?.dispose();
       envRT?.dispose();
       shadowTex?.dispose();
       shadowGeo.dispose();

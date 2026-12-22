@@ -100,9 +100,9 @@ export function createOmrScannerUnit(
     return item;
   };
 
-  const bedFrame = createRevealMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4, yBounds: [-1.0, 1.8] });
-  const matteGlass = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds: [-1.0, 1.8] });
-  const brushed = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds: [-1.0, 1.8] });
+  const bedFrame = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds: [-1.0, 1.8] });
+  const matteGlass = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-1.0, 1.8] });
+  const brushed = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-1.0, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [bedFrame, matteGlass, brushed];
   revealHandles.forEach((h) => track(h.material));
 
@@ -114,8 +114,6 @@ export function createOmrScannerUnit(
       metalness: 0.08,
     })
   );
-
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 }));
 
   const offBaseColor = new THREE.Color(0x222c3c);
   const blackColor = new THREE.Color(0x000000);
@@ -165,20 +163,16 @@ export function createOmrScannerUnit(
     })
   );
 
-  const makeRounded = (w: number, h: number, d: number, r: number, mat: THREE.Material, addWire = false) => {
+  const makeRounded = (w: number, h: number, d: number, r: number, mat: THREE.Material) => {
     const geo = track(new RoundedBoxGeometry(w, h, d, bevelSegs, r));
-    const mesh = new THREE.Mesh(geo, mat);
-    if (addWire) {
-      mesh.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(geo, 30)), wireMat));
-    }
-    return mesh;
+    return new THREE.Mesh(geo, mat);
   };
 
   const group = new THREE.Group();
   group.scale.setScalar(scale);
 
   // Dark anodized chassis + dark matte glass platen
-  group.add(makeRounded(2.4, 0.18, 3.1, 0.03, bedFrame.material, true));
+  group.add(makeRounded(2.4, 0.18, 3.1, 0.03, bedFrame.material));
   const platen = makeRounded(2.12, 0.036, 2.82, 0.012, matteGlass.material);
   platen.position.y = 0.095;
   group.add(platen);
@@ -261,7 +255,7 @@ export function createOmrScannerUnit(
     arm.position.set(x, 0.34, 0);
     gantry.add(arm);
   });
-  const bridge = makeRounded(2.26, 0.1, 0.18, 0.018, bedFrame.material, true);
+  const bridge = makeRounded(2.26, 0.1, 0.18, 0.018, bedFrame.material);
   bridge.position.y = 0.54;
   // Thin precision optical laser bar
   const scanBar = makeRounded(1.92, 0.014, 0.022, 0.004, scanBarMat);

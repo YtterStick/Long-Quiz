@@ -29,9 +29,9 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     return item;
   };
 
-  const baseMat = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds: [-0.8, 1.8] });
-  const frameMat = createRevealMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4, yBounds: [-0.8, 1.8] });
-  const brushedMat = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds: [-0.8, 1.8] });
+  const baseMat = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-0.8, 1.8] });
+  const frameMat = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds: [-0.8, 1.8] });
+  const brushedMat = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-0.8, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [baseMat, frameMat, brushedMat];
   revealHandles.forEach((h) => track(h.material));
 
@@ -62,20 +62,14 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   const coralLed = makeLed();
   const emeraldLed = makeLed();
 
-  const wireMat = track(new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48 }));
-
-  const makeRounded = (w: number, h: number, d: number, r: number, mat: THREE.Material, addWire = false) => {
+  const makeRounded = (w: number, h: number, d: number, r: number, mat: THREE.Material) => {
     const geo = track(new RoundedBoxGeometry(w, h, d, bevelSegs, r));
-    const mesh = new THREE.Mesh(geo, mat);
-    if (addWire) {
-      mesh.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(geo, 30)), wireMat));
-    }
-    return mesh;
+    return new THREE.Mesh(geo, mat);
   };
 
   const root = new THREE.Group();
 
-  const plinth = makeRounded(4.6, 0.14, 4.2, 0.03, baseMat.material, true);
+  const plinth = makeRounded(4.6, 0.14, 4.2, 0.03, baseMat.material);
   plinth.position.y = -0.58;
   root.add(plinth);
 
@@ -91,17 +85,17 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   towerGroup.position.set(0, -0.5, 0);
   root.add(towerGroup);
 
-  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, brushedMat.material, true);
+  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, brushedMat.material);
   towerBase.position.y = 0.05;
-  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, brushedMat.material, true);
+  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, brushedMat.material);
   towerTop.position.y = 1.72;
   const towerBack = makeRounded(0.08, 1.62, 1.48, 0.015, frameMat.material);
   towerBack.position.set(-0.46, 0.88, 0);
-  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material, true);
+  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material);
   towerFront.position.set(0, 0.88, 0.72);
   const towerRear = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material);
   towerRear.position.set(0, 0.88, -0.72);
-  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, frameMat.material, true);
+  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, frameMat.material);
   psuFloor.position.set(0, 0.27, 0);
   towerGroup.add(towerBase, towerTop, towerBack, towerFront, towerRear, psuFloor);
 
@@ -198,7 +192,6 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   const slabs: THREE.Mesh[] = [];
   for (let i = 0; i < 5; i++) {
     const slab = new THREE.Mesh(slabGeo, i >= 3 ? emeraldLed : frameMat.material);
-    slab.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(slabGeo, 28)), wireMat));
     slab.position.y = i * 0.16;
     excelGroup.add(slab);
     slabs.push(slab);

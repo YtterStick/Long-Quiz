@@ -27,8 +27,8 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     return item;
   };
 
-  const plateMat = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds: [-0.8, 1.4] });
-  const clampMat = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds: [-0.8, 1.4] });
+  const plateMat = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-0.8, 1.4] });
+  const clampMat = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-0.8, 1.4] });
   const revealHandles: RevealMaterialHandle[] = [plateMat, clampMat];
   revealHandles.forEach((h) => track(h.material));
 
@@ -69,7 +69,6 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
 
   const plateGeo = track(new RoundedBoxGeometry(3.6, 0.08, 2.5, bevelSegs, 0.02));
   const plate = new THREE.Mesh(plateGeo, plateMat.material);
-  plate.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(plateGeo, 30)), wireMat));
   monolith.add(plate);
 
   const cornerGeo = track(new RoundedBoxGeometry(0.28, 0.14, 0.28, 1, 0.015));

@@ -202,8 +202,8 @@ export function ExhibitionStageHud({
         // Floating Unboxed Architectural Chapter Typography synced to active 3D accent color
         const reveal = computeChapterLocalReveal(uiProgress, chapter);
         const isRight = chapter.align === "right";
-        const contentOpacity = env.opacity * (0.28 + reveal * 0.72);
-        const contentShift = (1 - reveal) * 10;
+        const contentOpacity = env.opacity;
+        const contentShift = (1 - reveal) * 8;
         const accent = chapter.accentHex;
 
         return (
@@ -249,11 +249,11 @@ export function ExhibitionStageHud({
                 </div>
 
                 {isFirst ? (
-                  <h1 className="font-display text-[clamp(2.1rem,4.4vw,3.7rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#F1F5F9] hyphens-none text-balance">
+                  <h1 className="font-display text-[clamp(2.1rem,4.4vw,3.7rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#f0f2f5] drop-shadow-[0_2px_18px_rgba(6,7,10,0.9)] hyphens-none text-balance">
                     {chapter.title}
                   </h1>
                 ) : (
-                  <h2 className="font-display text-[clamp(2rem,4.2vw,3.55rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#F1F5F9] hyphens-none text-balance">
+                  <h2 className="font-display text-[clamp(2rem,4.2vw,3.55rem)] font-bold tracking-[-0.036em] leading-[1.04] text-[#f0f2f5] drop-shadow-[0_2px_18px_rgba(6,7,10,0.9)] hyphens-none text-balance">
                     {chapter.title}
                   </h2>
                 )}

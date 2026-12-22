@@ -52,11 +52,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   };
 
   const makeZoneMaterials = (yBounds: [number, number]) => {
-    const frame = createRevealMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4, yBounds });
-    // Lifted anodized gunmetal/charcoal so bevels & internal components read clearly with zero glare
-    const brushed = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds });
-    const panel = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds });
-    const pcb = createRevealMaterial({ color: 0x181e28, metalness: 0.32, roughness: 0.54, yBounds });
+    const frame = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds });
+    // Brushed titanium/slate catches softbox specular highlights naturally
+    const brushed = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds });
+    const panel = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds });
+    const pcb = createRevealMaterial({ color: 0x161b24, metalness: 0.2, roughness: 0.65, yBounds });
     const copper = createRevealMaterial({ color: 0x5c4225, metalness: 0.76, roughness: 0.36, yBounds });
     // Pure monochrome off-state LED material (zero neon glow until focused)
     const led = track(
@@ -167,10 +167,8 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     })
   );
 
-  const glassEdgeMat = track(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.55 }));
-  const chassisCornerEdgeMat = track(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.65 }));
   const traceMat = track(new THREE.LineBasicMaterial({ color: 0x2a364a, transparent: true, opacity: 0.55 }));
-  const combMat = track(new THREE.MeshStandardMaterial({ color: 0x0e131c, metalness: 0.28, roughness: 0.6 }));
+  const combMat = track(new THREE.MeshStandardMaterial({ color: 0x15181e, metalness: 0.18, roughness: 0.72 }));
 
   const makeRounded = (
     w: number,
@@ -178,14 +176,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     d: number,
     radius: number,
     mat: THREE.Material,
-    wireMat?: THREE.LineBasicMaterial
+    _ignoredWire?: THREE.LineBasicMaterial
   ) => {
+    void _ignoredWire;
     const geo = track(new RoundedBoxGeometry(w, h, d, bevelSegs, radius));
-    const mesh = new THREE.Mesh(geo, mat);
-    if (wireMat) {
-      mesh.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(geo, 32)), wireMat));
-    }
-    return mesh;
+    return new THREE.Mesh(geo, mat);
   };
 
   const makeFan120 = (size: number, metallicRing: boolean, haloMaterial: THREE.Material) => {
@@ -336,14 +331,6 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   const frontBotRail = new THREE.Mesh(frontRailGeo, chassisMats.brushed.material);
   frontBotRail.position.set(0, -1.76, 1.71);
   chassisGroup.add(frontTopRail, frontBotRail);
-
-  // Crisp Vensa One-style white silhouette lines tracing all 12 outer edges of the PC tower
-  const chassisOuterEdges = new THREE.LineSegments(
-    track(new THREE.EdgesGeometry(track(new THREE.BoxGeometry(1.96, 3.88, 3.54)))),
-    chassisCornerEdgeMat
-  );
-  chassisOuterEdges.position.set(0, 0.01, 0);
-  chassisGroup.add(chassisOuterEdges);
 
   const psuShroud = makeRounded(1.76, 0.72, 3.28, 0.03, chassisMats.panel.material, chassisMats.wire);
   psuShroud.position.set(0, -1.44, 0);
@@ -603,7 +590,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   // Tempered Glass Side Panel (fades completely to invisible when opened — zero monitor overlap)
   const glassGroup = new THREE.Group();
   root.add(glassGroup);
-  glassGroup.add(makeRounded(0.04, 3.46, 3.24, 0.015, glassMat, glassEdgeMat));
+  glassGroup.add(makeRounded(0.04, 3.46, 3.24, 0.015, glassMat));
   const trimTop = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimMat);
   trimTop.position.set(0, 1.72, 0);
   const trimBot = makeRounded(0.05, 0.06, 3.28, 0.01, glassTrimMat);
@@ -721,7 +708,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   root.add(monitorGroup);
 
   const monStandMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32 })
   );
   const monAccentMat = track(
     new THREE.MeshStandardMaterial({
@@ -744,7 +731,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   screenHolder.position.set(0, 1.28, 0);
   monitorGroup.add(screenHolder);
 
-  const monFrame = makeRounded(2.38, 1.4, 0.08, 0.022, monStandMat, chassisCornerEdgeMat);
+  const monFrame = makeRounded(2.38, 1.4, 0.08, 0.022, monStandMat);
   const monScreen = new THREE.Mesh(track(new THREE.PlaneGeometry(2.24, 1.26)), monitorCanvas.material);
   monScreen.position.z = 0.044;
   // Thin bottom status chin strip that illuminates subtly with active story accent
@@ -853,8 +840,6 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       glassGroup.rotation.y = 0;
       glassMat.opacity = glassVis * glassBaseOpacity;
       glassTrimMat.opacity = glassVis;
-      glassEdgeMat.color.setHex(0xf1f5f9);
-      glassEdgeMat.opacity = glassVis * 0.55;
       glassGroup.visible = glassOpen < 0.96;
 
       // Companion OMR Scanner Wing (appears cleanly for steps 05–06)

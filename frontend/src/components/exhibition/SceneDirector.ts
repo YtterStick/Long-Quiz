@@ -268,14 +268,13 @@ export function createSceneDirector(options: {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.8;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x0c111a, 1);
+  renderer.setClearColor(0x06070a, 1);
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0c111a);
   const camera = new THREE.PerspectiveCamera(34 + initPortrait * 8.5, getW() / getH(), 0.1, 80);
 
   const lighting = createSceneLighting(scene, renderer, quality);
@@ -576,10 +575,10 @@ export function createSceneDirector(options: {
     gizmoGroup.rotation.y = smoothPX * 0.4 + pulseTime * 0.3;
     gizmoGroup.rotation.x = smoothPY * 0.22;
 
-    // Crisp white vertical corner guide lines stay visible on 01 / OVERVIEW as well as active chapters
+    // Keep vertical guide lines subtle so clean studio hardware silhouette stays primary
     beamGroup.visible = true;
-    guideLineMat.opacity = hasActiveFocus ? 0.48 : 0.32;
-    pipSpriteMat.opacity = hasActiveFocus ? 0.8 : 0.58;
+    guideLineMat.opacity = hasActiveFocus ? 0.22 : 0.12;
+    pipSpriteMat.opacity = hasActiveFocus ? 0.42 : 0.24;
     const spreadX = Math.max(0.32, curFocusSize.x * 0.92);
     guides.forEach((g, idx) => {
       guideTarget.set(
