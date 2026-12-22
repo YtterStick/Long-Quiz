@@ -52,6 +52,8 @@ export interface ViewChapter {
   lookAt: [number, number, number];
   focusCenter: [number, number, number];
   focusSize: [number, number, number];
+  /** Optional Y rotation (radians) so the focus bracket cage aligns with rotated hardware like the scanner or monitor */
+  focusRotationY?: number;
   beamLandingY: number;
   revealThreshold: number;
   inspectHeading: string;
@@ -276,8 +278,9 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       align: "right",
       cameraPos: [-1.75, 0.42, 3.95],
       lookAt: [-3.25, -1.58, 0.46],
-      focusCenter: [-3.65, -1.55, 0.45],
-      focusSize: [1.86, 0.54, 2.36],
+      focusCenter: [-3.65, -1.58, 0.45],
+      focusSize: [1.96, 0.62, 2.5],
+      focusRotationY: 0.16,
       beamLandingY: -1.28,
       revealThreshold: 0.38,
       inspectHeading: "Precision Optical Mark Recognition",
@@ -309,7 +312,8 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       cameraPos: [-2.25, 0.1, 3.22],
       lookAt: [-3.35, -1.62, 0.48],
       focusCenter: [-3.65, -1.58, 0.45],
-      focusSize: [1.56, 0.44, 1.72],
+      focusSize: [1.62, 0.56, 2.08],
+      focusRotationY: 0.16,
       beamLandingY: -1.32,
       revealThreshold: 0.38,
       inspectHeading: "Human-In-The-Loop Accuracy",
@@ -342,6 +346,7 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       lookAt: [2.55, -0.56, 0.22],
       focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.42, 1.48, 0.42],
+      focusRotationY: -0.2,
       beamLandingY: 0.16,
       revealThreshold: 0.38,
       inspectHeading: "Real-Time Proctored Exam Lobbies",
@@ -374,6 +379,7 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       lookAt: [3.58, -0.66, 0.45],
       focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.38, 1.44, 0.28],
+      focusRotationY: -0.2,
       beamLandingY: 0.14,
       revealThreshold: 0.38,
       inspectHeading: "Live Integrity Monitoring",
@@ -502,6 +508,7 @@ export const VIEW_CHAPTERS: Record<ArtifactViewId, ViewChapter[]> = {
       lookAt: [3.56, -0.66, 0.45],
       focusCenter: [3.85, -0.58, 0.45],
       focusSize: [2.38, 1.44, 0.28],
+      focusRotationY: -0.2,
       beamLandingY: 0.14,
       revealThreshold: 0.3,
       inspectHeading: "Clean Institutional Excel Workbooks",

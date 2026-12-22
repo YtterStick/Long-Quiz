@@ -507,8 +507,10 @@ export function createSceneDirector(options: {
 
     const hasActiveFocus = activeChapter.activeZone !== "none";
     const cageActive = hasActiveFocus ? (currentView === "intro" ? smoothstep(0.08, 0.14, p) : 1) : 0;
+    const tgtRotY = activeChapter.focusRotationY ?? 0;
     focusHud.visible = cageActive > 0.02;
     focusHud.position.copy(curFocusCenter);
+    focusHud.rotation.y += (tgtRotY - focusHud.rotation.y) * (reducedMotion ? 1 : cageLerp);
     focusHairline.scale.copy(curFocusSize);
     cageHairlineMat.opacity = cageActive * 0.22;
     bracketMat.opacity = cageActive * 0.72;
@@ -519,7 +521,14 @@ export function createSceneDirector(options: {
     const hz = curFocusSize.z * 0.5;
     cornerBrackets.forEach(({ group, sx, sy, sz }) => group.position.set(sx * hx, sy * hy, sz * hz));
 
-    tgtGizmoPos.set(curFocusCenter.x + hx, curFocusCenter.y + hy, curFocusCenter.z + hz);
+    // Rotate corner gizmo offset around curFocusCenter so it stays locked to rotated boxes
+    const cosR = Math.cos(focusHud.rotation.y);
+    const sinR = Math.sin(focusHud.rotation.y);
+    tgtGizmoPos.set(
+      curFocusCenter.x + hx * cosR + hz * sinR,
+      curFocusCenter.y + hy,
+      curFocusCenter.z - hx * sinR + hz * cosR
+    );
     curGizmoPos.lerp(tgtGizmoPos, cageLerp);
     gizmoGroup.position.copy(curGizmoPos);
     gizmoGroup.visible = cageActive > 0.05;

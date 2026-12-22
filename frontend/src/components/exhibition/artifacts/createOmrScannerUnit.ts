@@ -102,7 +102,7 @@ export function createOmrScannerUnit(
 
   const bedFrame = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds: [-1.0, 1.8] });
   const matteGlass = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-1.0, 1.8] });
-  const brushed = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-1.0, 1.8] });
+  const brushed = createRevealMaterial({ color: 0x3c4350, metalness: 0.72, roughness: 0.42, yBounds: [-1.0, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [bedFrame, matteGlass, brushed];
   revealHandles.forEach((h) => track(h.material));
 

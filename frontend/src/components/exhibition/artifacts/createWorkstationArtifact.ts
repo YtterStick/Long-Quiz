@@ -206,6 +206,20 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     rightR.position.x = size * 0.45;
     group.add(topR, botR, leftR, rightR);
 
+    const screwGeo = track(new THREE.CylinderGeometry(size * 0.022, size * 0.022, depth * 1.06, 8));
+    screwGeo.rotateX(Math.PI / 2);
+    const so = size * 0.44;
+    [
+      [-so, -so],
+      [so, -so],
+      [-so, so],
+      [so, so],
+    ].forEach(([sx, sy]) => {
+      const screw = new THREE.Mesh(screwGeo, fanMats.brushed.material);
+      screw.position.set(sx, sy, 0);
+      group.add(screw);
+    });
+
     const boreGeo = track(new THREE.TorusGeometry(bore, size * 0.025, isLow ? 6 : 10, isLow ? 18 : 30));
     group.add(new THREE.Mesh(boreGeo, metallicRing ? fanMats.brushed.material : fanMats.frame.material));
 
@@ -315,10 +329,112 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   psuLowerStrip.position.set(0.888, -1.68, 0.05);
   chassisGroup.add(psuShroud, psuDiffuser, psuLowerStrip);
 
-  // Motherboard
+  // PSU shroud top ventilation slots (recessed dark slats)
+  const ventSlotGeo = track(new THREE.BoxGeometry(0.68, 0.016, 0.045));
+  for (let i = 0; i < 12; i++) {
+    const slot = new THREE.Mesh(ventSlotGeo, combMat);
+    slot.position.set(0.18, -1.076, -0.95 + i * 0.16);
+    chassisGroup.add(slot);
+  }
+
+  // Motherboard with procedural PCB silkscreen CanvasTexture
   const moboGroup = new THREE.Group();
   root.add(moboGroup);
+  const pcbCanvas = document.createElement("canvas");
+  pcbCanvas.width = 512;
+  pcbCanvas.height = 512;
+  const pCtx = pcbCanvas.getContext("2d");
+  if (pCtx) {
+    pCtx.fillStyle = "#141923";
+    pCtx.fillRect(0, 0, 512, 512);
+    // Subtle orthogonal copper trace lines
+    pCtx.strokeStyle = "rgba(100, 116, 139, 0.22)";
+    pCtx.lineWidth = 1.5;
+    for (let i = 0; i < 18; i++) {
+      const y = 32 + i * 26;
+      pCtx.beginPath();
+      pCtx.moveTo(40, y);
+      pCtx.lineTo(472, y);
+      pCtx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = 48 + i * 36;
+      pCtx.beginPath();
+      pCtx.moveTo(x, 24);
+      pCtx.lineTo(x + (i % 2 === 0 ? 18 : -18), 160);
+      pCtx.lineTo(x + (i % 2 === 0 ? 18 : -18), 460);
+      pCtx.stroke();
+    }
+    // Standoff ring silkscreens
+    pCtx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+    pCtx.lineWidth = 2;
+    [
+      [24, 24], [256, 24], [488, 24],
+      [24, 256], [256, 256], [488, 256],
+      [24, 488], [256, 488], [488, 488],
+    ].forEach(([sx, sy]) => {
+      pCtx.beginPath();
+      pCtx.arc(sx, sy, 8, 0, Math.PI * 2);
+      pCtx.stroke();
+    });
+    // Audio isolation trace line
+    pCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    pCtx.beginPath();
+    pCtx.moveTo(28, 340);
+    pCtx.lineTo(132, 340);
+    pCtx.lineTo(132, 492);
+    pCtx.stroke();
+    // Stencil labels
+    pCtx.fillStyle = "rgba(203, 213, 225, 0.32)";
+    pCtx.font = '600 13px "JetBrains Mono", monospace';
+    pCtx.fillText("EVALO ATX // Z-CORE", 168, 48);
+    pCtx.fillText("PCIEX16_1", 190, 290);
+    pCtx.fillText("M.2_GEN4", 210, 355);
+    pCtx.fillText("DDR5_DIMM", 365, 130);
+  }
+  const pcbTex = track(new THREE.CanvasTexture(pcbCanvas));
+  pcbTex.colorSpace = THREE.SRGBColorSpace;
+  moboMats.pcb.material.map = pcbTex;
+  moboMats.pcb.material.needsUpdate = true;
+
   moboGroup.add(makeRounded(0.08, 2.68, 2.4, 0.02, moboMats.pcb.material, moboMats.wire));
+
+  // 9 real motherboard standoff screws around perimeter
+  const standoffGeo = track(new THREE.CylinderGeometry(0.032, 0.032, 0.036, 8));
+  standoffGeo.rotateZ(Math.PI / 2);
+  [-1.2, 0, 1.2].forEach((sy) => {
+    [-1.06, 0, 1.06].forEach((sz) => {
+      const st = new THREE.Mesh(standoffGeo, moboMats.brushed.material);
+      st.position.set(0.048, sy, sz);
+      moboGroup.add(st);
+    });
+  });
+
+  // Rear I/O shield cutouts facing back
+  const ioPortGeo = track(new THREE.BoxGeometry(0.14, 0.08, 0.035));
+  for (let i = 0; i < 6; i++) {
+    const port = new THREE.Mesh(ioPortGeo, combMat);
+    port.position.set(0.12, 0.34 + i * 0.13, -1.11);
+    moboGroup.add(port);
+  }
+
+  // Right-angle SATA header stack along front bottom edge
+  const sataGeo = track(new RoundedBoxGeometry(0.11, 0.12, 0.16, 1, 0.01));
+  [0, 0.14].forEach((dy) => {
+    const sata = new THREE.Mesh(sataGeo, combMat);
+    sata.position.set(0.08, -0.98 + dy, 1.08);
+    moboGroup.add(sata);
+  });
+
+  // 4 Gold-capped audio capacitors at lower rear PCB corner
+  const audioCapMat = track(new THREE.MeshStandardMaterial({ color: 0xb08a42, metalness: 0.72, roughness: 0.32 }));
+  const audioCapGeo = track(new THREE.CylinderGeometry(0.028, 0.028, 0.09, 10));
+  audioCapGeo.rotateZ(Math.PI / 2);
+  for (let i = 0; i < 4; i++) {
+    const ac = new THREE.Mesh(audioCapGeo, audioCapMat);
+    ac.position.set(0.085, -0.82 - i * 0.11, -0.96);
+    moboGroup.add(ac);
+  }
 
   const rearArmor = makeRounded(0.32, 1.05, 0.36, 0.03, moboMats.frame.material, moboMats.wire);
   rearArmor.position.set(0.18, 0.65, -0.92);
@@ -339,22 +455,38 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     moboGroup.add(g);
   });
 
-  const atxCurves = [-0.045, 0, 0.045].map((yOff) => {
+  const atxCurves = [-0.075, -0.045, -0.015, 0.015, 0.045, 0.075].map((yOff) => {
     const c = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.09, 0.42 + yOff, 0.88),
       new THREE.Vector3(0.24, 0.42 + yOff, 1.06),
       new THREE.Vector3(0.22, 0.42 + yOff, 1.18),
       new THREE.Vector3(0.02, 0.42 + yOff, 1.24),
     ]);
-    moboGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(c, isLow ? 12 : 20, 0.018, 6, false)), moboMats.panel.material));
+    moboGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(c, isLow ? 12 : 20, 0.011, 6, false)), moboMats.panel.material));
     return c;
   });
-  const combGeo = track(new RoundedBoxGeometry(0.03, 0.16, 0.045, 1, 0.006));
+  const combGeo = track(new RoundedBoxGeometry(0.026, 0.19, 0.036, 1, 0.006));
   [0.35, 0.65].forEach((t) => {
     const comb = new THREE.Mesh(combGeo, moboMats.brushed.material);
-    comb.position.copy(atxCurves[1].getPointAt(t));
+    comb.position.copy(atxCurves[2].getPointAt(t));
     moboGroup.add(comb);
   });
+
+  // 8-pin CPU EPS power cable routing into upper-left corner
+  const epsCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.06, 1.28, -0.78),
+    new THREE.Vector3(0.14, 1.48, -0.82),
+    new THREE.Vector3(0.02, 1.56, -0.96),
+  ]);
+  moboGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(epsCurve, 12, 0.02, 6, false)), combMat));
+
+  // VRM choke inductor row beside solid capacitors
+  const chokeGeo = track(new RoundedBoxGeometry(0.095, 0.09, 0.09, 1, 0.012));
+  for (let i = 0; i < 6; i++) {
+    const choke = new THREE.Mesh(chokeGeo, combMat);
+    choke.position.set(0.088, 0.05 + i * 0.15, -0.44);
+    moboGroup.add(choke);
+  }
 
   const capGeo = track(new THREE.CylinderGeometry(0.036, 0.036, 0.1, isLow ? 8 : 14));
   capGeo.rotateZ(Math.PI / 2);
@@ -495,6 +627,34 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   gpuPcb.position.set(0, 0.145, 0);
   gpuGroup.add(backplate, gpuPcb);
 
+  // Backplate flow-through vent slats & 4 corner mounting screws
+  const bpVentGeo = track(new THREE.BoxGeometry(0.76, 0.014, 0.055));
+  for (let i = 0; i < 6; i++) {
+    const v = new THREE.Mesh(bpVentGeo, combMat);
+    v.position.set(0.04, 0.205, 0.68 + i * 0.085);
+    gpuGroup.add(v);
+  }
+  const bpScrewGeo = track(new THREE.CylinderGeometry(0.022, 0.022, 0.016, 8));
+  [
+    [-0.44, 0.208, -1.08],
+    [0.44, 0.208, -1.08],
+    [-0.44, 0.208, 1.08],
+    [0.44, 0.208, 1.08],
+  ].forEach(([sx, sy, sz]) => {
+    const sc = new THREE.Mesh(bpScrewGeo, gpuMats.brushed.material);
+    sc.position.set(sx, sy, sz);
+    gpuGroup.add(sc);
+  });
+
+  // Machined GPU anti-sag support pillar resting down on the PSU shroud
+  const sagBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.07, 0.085, 0.04, 14)), gpuMats.brushed.material);
+  sagBase.position.set(0.38, -0.82, 0.94);
+  const sagPost = new THREE.Mesh(track(new THREE.CylinderGeometry(0.028, 0.032, 0.66, 12)), combMat);
+  sagPost.position.set(0.38, -0.49, 0.94);
+  const sagCollar = new THREE.Mesh(track(new THREE.CylinderGeometry(0.044, 0.044, 0.05, 12)), gpuMats.brushed.material);
+  sagCollar.position.set(0.38, -0.2, 0.94);
+  gpuGroup.add(sagBase, sagPost, sagCollar);
+
   const finGeo = track(new THREE.BoxGeometry(0.98, 0.18, 0.018));
   const finCount = isLow ? 9 : 18;
   for (let i = 0; i < finCount; i++) {
@@ -525,25 +685,23 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     gpuGroup.add(fan.group);
     gpuFans.push(fan);
   });
-  gpuGroup.add(
-    new THREE.Mesh(
-      track(
-        new THREE.TubeGeometry(
-          new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0.52, 0.06, 0.36),
-            new THREE.Vector3(0.76, 0.02, 0.38),
-            new THREE.Vector3(0.78, -0.62, 0.34),
-            new THREE.Vector3(0.45, -1.08, 0.32),
-          ]),
-          isLow ? 12 : 20,
-          0.032,
-          8,
-          false
-        )
-      ),
-      combMat
-    )
-  );
+  // Multi-strand sleeved 12VHPWR GPU power bundle + 2 machined cable combs
+  const pwrCurves = [-0.055, -0.033, -0.011, 0.011, 0.033, 0.055].map((zOff) => {
+    const c = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.52, 0.06, 0.36 + zOff),
+      new THREE.Vector3(0.75, 0.02, 0.38 + zOff),
+      new THREE.Vector3(0.77, -0.62, 0.34 + zOff),
+      new THREE.Vector3(0.45, -1.04, 0.32 + zOff),
+    ]);
+    gpuGroup.add(new THREE.Mesh(track(new THREE.TubeGeometry(c, isLow ? 12 : 20, 0.009, 6, false)), combMat));
+    return c;
+  });
+  const gpuCombGeo = track(new RoundedBoxGeometry(0.032, 0.036, 0.16, 1, 0.006));
+  [0.34, 0.68].forEach((t) => {
+    const gComb = new THREE.Mesh(gpuCombGeo, gpuMats.brushed.material);
+    gComb.position.copy(pwrCurves[2].getPointAt(t));
+    gpuGroup.add(gComb);
+  });
 
   // Case Fans
   const frontFans: Array<{ group: THREE.Group; rotor: THREE.Group }> = [];
