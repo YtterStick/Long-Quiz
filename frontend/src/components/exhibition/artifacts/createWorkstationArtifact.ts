@@ -51,6 +51,23 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     mat.emissiveIntensity = h * maxIntensity;
   };
 
+  // Focus-only satin color tint on the actual 3D body of each unit (0 glow at idle!)
+  const applyUnitBodyTint = (
+    handles: RevealMaterialHandle[],
+    accentHex: number,
+    highlightFactor: number
+  ) => {
+    const h = clamp(highlightFactor, 0, 1);
+    tmpColor.setHex(accentHex);
+    // [0: frame, 1: brushed, 2: panel, 3: pcb, 4: copper]
+    handles.forEach((handle, idx) => {
+      const m = handle.material;
+      const strength = idx <= 1 ? 0.24 : idx <= 3 ? 0.14 : 0.18;
+      m.emissive.copy(blackColor).lerp(tmpColor, h);
+      m.emissiveIntensity = h * strength;
+    });
+  };
+
   const makeZoneMaterials = (yBounds: [number, number]) => {
     const frame = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds });
     // Brushed titanium/slate catches softbox specular highlights naturally
@@ -116,19 +133,6 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       emissiveIntensity: 0,
       roughness: 0.26,
       toneMapped: false,
-    })
-  );
-
-  // Crisp Vensa One-style white perspective corner frames on 01 / OVERVIEW (zero neon glow)
-  const heroFrameMat = track(
-    new THREE.MeshStandardMaterial({
-      color: 0xf1f5f9,
-      emissive: new THREE.Color(0x000000),
-      emissiveIntensity: 0,
-      roughness: 0.4,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.42,
     })
   );
 
@@ -235,38 +239,6 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   };
 
   const root = new THREE.Group();
-
-  // Stage 01 subtle monochrome perspective frames
-  const heroFramesGroup = new THREE.Group();
-  root.add(heroFramesGroup);
-  const fThick = 0.005;
-  const heroFrameItems: Array<{ group: THREE.Group; baseY: number }> = [];
-  const buildThinFrame = (w: number, h: number) => {
-    const g = new THREE.Group();
-    const topGeo = track(new THREE.BoxGeometry(w, fThick, fThick));
-    const sideGeo = track(new THREE.BoxGeometry(fThick, h, fThick));
-    const t = new THREE.Mesh(topGeo, heroFrameMat);
-    t.position.y = h / 2;
-    const b = new THREE.Mesh(topGeo, heroFrameMat);
-    b.position.y = -h / 2;
-    const l = new THREE.Mesh(sideGeo, heroFrameMat);
-    l.position.x = -w / 2;
-    const r = new THREE.Mesh(sideGeo, heroFrameMat);
-    r.position.x = w / 2;
-    g.add(t, b, l, r);
-    return g;
-  };
-  [
-    { w: 2.2, h: 3.92, z: 1.94, y: 0.04 },
-    { w: 2.42, h: 4.16, z: -1.96, y: 0.08 },
-    { w: 2.66, h: 4.38, z: -2.34, y: 0.14 },
-  ].forEach((spec) => {
-    const fg = buildThinFrame(spec.w, spec.h);
-    fg.position.set(0, spec.y, spec.z);
-    fg.rotation.y = -0.05;
-    heroFramesGroup.add(fg);
-    heroFrameItems.push({ group: fg, baseY: spec.y });
-  });
 
   // ── 1. Stealth Workstation Tower ──
   const chassisGroup = new THREE.Group();
@@ -767,14 +739,6 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         "monitor-sort",
       ]);
 
-      // Keep hero crisp white architectural frames visible on 01 / OVERVIEW and vanish after
-      const heroFade = 1 - smoothstep(0.06, 0.14, p);
-      heroFrameMat.opacity = heroFade * 0.42;
-      heroFramesGroup.visible = heroFade > 0.01;
-      heroFrameItems.forEach((item, idx) => {
-        item.group.position.y = item.baseY + Math.sin(pulseTime * 0.6 + idx) * 0.015;
-      });
-
       // Keep all PBR hardware revealed smoothly from the start so 01 / OVERVIEW reads cleanly as stealth charcoal
       const baseRev = 0.98;
       setRevealGroup(chassisMats.handles, baseRev, accentHex);
@@ -785,17 +749,29 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
       setRevealGroup(fanMats.handles, baseRev, accentHex);
       setRevealGroup(scannerUnit.revealHandles, smoothstep(0.26, 0.36, p), accentHex);
 
-      // Focus-only satin emissives (max ~0.64 — zero harsh glare or neon bloom!)
-      const subtleBreath = 0.96 + Math.sin(pulseTime * 2.2) * 0.04;
-      applyFocusLed(chassisMats.led, HARDWARE_ACCENTS.cobalt.num, psuH, 0.58 * subtleBreath);
-      applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 0.66 * subtleBreath);
-      applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 0.66 * subtleBreath);
-      applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 0.62 * subtleBreath);
-      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 0.66 * subtleBreath);
+      // Focus-only satin color tint on each focused hardware unit's actual 3D body (zero glow at idle!)
+      applyUnitBodyTint(chassisMats.handles, HARDWARE_ACCENTS.cobalt.num, psuH);
+      applyUnitBodyTint(moboMats.handles, HARDWARE_ACCENTS.emerald.num, moboH);
+      applyUnitBodyTint(
+        cpuMats.handles,
+        radH > cpuH ? HARDWARE_ACCENTS.cobalt.num : HARDWARE_ACCENTS.emerald.num,
+        Math.max(cpuH, radH)
+      );
+      applyUnitBodyTint(ramMats.handles, HARDWARE_ACCENTS.amber.num, ramH);
+      applyUnitBodyTint(gpuMats.handles, HARDWARE_ACCENTS.coral.num, gpuH);
+      applyUnitBodyTint(fanMats.handles, HARDWARE_ACCENTS.emerald.num, fanH);
 
-      applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.62 * subtleBreath);
-      applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.6 * subtleBreath);
-      applyFocusLed(topFanHaloMat, HARDWARE_ACCENTS.cobalt.num, radH, 0.62 * subtleBreath);
+      // Focus-only satin LED strips (~0.88–0.95 — clearly colored, still under 1.28 bloom threshold!)
+      const subtleBreath = 0.96 + Math.sin(pulseTime * 2.2) * 0.04;
+      applyFocusLed(chassisMats.led, HARDWARE_ACCENTS.cobalt.num, psuH, 0.86 * subtleBreath);
+      applyFocusLed(moboMats.led, HARDWARE_ACCENTS.emerald.num, moboH, 0.94 * subtleBreath);
+      applyFocusLed(cpuMats.led, HARDWARE_ACCENTS.emerald.num, cpuH, 0.94 * subtleBreath);
+      applyFocusLed(ramMats.led, HARDWARE_ACCENTS.amber.num, ramH, 0.9 * subtleBreath);
+      applyFocusLed(gpuMats.led, HARDWARE_ACCENTS.coral.num, gpuH, 0.94 * subtleBreath);
+
+      applyFocusLed(frontFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.9 * subtleBreath);
+      applyFocusLed(rearFanHaloMat, HARDWARE_ACCENTS.emerald.num, fanH, 0.88 * subtleBreath);
+      applyFocusLed(topFanHaloMat, HARDWARE_ACCENTS.cobalt.num, radH, 0.9 * subtleBreath);
 
       // Animate outer Account-Routing nodes & converging packets streaming into middle of PC
       routingGroup.visible = p > 0.02 && p < 0.23;
@@ -884,7 +860,10 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
         monAccentHex = monOverride ? HARDWARE_ACCENTS.amber.num : HARDWARE_ACCENTS.emerald.num;
       }
       monitorCanvas.update(monMode, storyP, monOverride);
-      applyFocusLed(monAccentMat, monAccentHex, monitorH, 0.58 * subtleBreath);
+      applyFocusLed(monAccentMat, monAccentHex, monitorH, 0.88 * subtleBreath);
+      tmpColor.setHex(monAccentHex);
+      monStandMat.emissive.copy(blackColor).lerp(tmpColor, monitorH);
+      monStandMat.emissiveIntensity = monitorH * 0.16;
 
       // Subtle steady fan rotation (slightly faster only on active fan/gpu chapters)
       if (!reducedMotion) {

@@ -54,8 +54,20 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     tmpColor.setHex(hex);
     mat.color.copy(offBase).lerp(tmpColor, h);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
-    mat.emissiveIntensity = h * 0.66;
+    mat.emissiveIntensity = h * 0.92;
   };
+  const applyBodyTint = (mat: THREE.MeshStandardMaterial, hex: number, h: number, strength = 0.24) => {
+    tmpColor.setHex(hex);
+    mat.emissive.copy(blackColor).lerp(tmpColor, h);
+    mat.emissiveIntensity = h * strength;
+  };
+
+  // Dedicated body materials per unit so ONLY the focused unit tints with color
+  const towerFrameMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32 }));
+  const towerBrushedMat = track(new THREE.MeshStandardMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25 }));
+  const studentBodyMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.7, roughness: 0.36 }));
+  const facultyBodyMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.7, roughness: 0.36 }));
+  const excelSlabMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.72, roughness: 0.34 }));
 
   const cobaltLed = makeLed();
   const amberLed = makeLed();
@@ -85,24 +97,24 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   towerGroup.position.set(0, -0.5, 0);
   root.add(towerGroup);
 
-  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, brushedMat.material);
+  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, towerBrushedMat);
   towerBase.position.y = 0.05;
-  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, brushedMat.material);
+  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, towerBrushedMat);
   towerTop.position.y = 1.72;
-  const towerBack = makeRounded(0.08, 1.62, 1.48, 0.015, frameMat.material);
+  const towerBack = makeRounded(0.08, 1.62, 1.48, 0.015, towerFrameMat);
   towerBack.position.set(-0.46, 0.88, 0);
-  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material);
+  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, towerFrameMat);
   towerFront.position.set(0, 0.88, 0.72);
-  const towerRear = makeRounded(0.96, 1.62, 0.06, 0.015, frameMat.material);
+  const towerRear = makeRounded(0.96, 1.62, 0.06, 0.015, towerFrameMat);
   towerRear.position.set(0, 0.88, -0.72);
-  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, frameMat.material);
+  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, towerFrameMat);
   psuFloor.position.set(0, 0.27, 0);
   towerGroup.add(towerBase, towerTop, towerBack, towerFront, towerRear, psuFloor);
 
   // Internal server blade / motherboard core planes & routing prism
   const bladeGeo = track(new RoundedBoxGeometry(0.62, 0.05, 0.98, 1, 0.01));
   [0.64, 0.9, 1.16].forEach((by, i) => {
-    const blade = new THREE.Mesh(bladeGeo, i === 1 ? brushedMat.material : frameMat.material);
+    const blade = new THREE.Mesh(bladeGeo, i === 1 ? towerBrushedMat : towerFrameMat);
     blade.position.set(-0.06, by, 0);
     towerGroup.add(blade);
   });
@@ -151,8 +163,8 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     const dev = new THREE.Group();
     dev.position.set(x, -0.42, z);
     dev.lookAt(0, -0.42, 0);
-    const kb = new THREE.Mesh(kbGeo, frameMat.material);
-    const scr = new THREE.Mesh(scrGeo, brushedMat.material);
+    const kb = new THREE.Mesh(kbGeo, studentBodyMat);
+    const scr = new THREE.Mesh(scrGeo, studentBodyMat);
     scr.position.set(0, 0.13, -0.14);
     scr.rotation.x = -0.22;
     const glow = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.18, 0.012)), amberLed);
@@ -169,9 +181,9 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   [-0.86, 0.86].forEach((x) => {
     const fc = new THREE.Group();
     fc.position.set(x, -0.32, -1.48);
-    const desk = new THREE.Mesh(deskGeo, frameMat.material);
+    const desk = new THREE.Mesh(deskGeo, facultyBodyMat);
     [-0.18, 0.18].forEach((ox) => {
-      const m = new THREE.Mesh(fMonGeo, brushedMat.material);
+      const m = new THREE.Mesh(fMonGeo, facultyBodyMat);
       m.position.set(ox, 0.18, -0.06);
       m.rotation.y = ox < 0 ? 0.12 : -0.12;
       const g = new THREE.Mesh(fGlowGeo, coralLed);
@@ -191,7 +203,7 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
   const slabGeo = track(new RoundedBoxGeometry(0.92, 0.055, 1.18, bevelSegs, 0.01));
   const slabs: THREE.Mesh[] = [];
   for (let i = 0; i < 5; i++) {
-    const slab = new THREE.Mesh(slabGeo, i >= 3 ? emeraldLed : frameMat.material);
+    const slab = new THREE.Mesh(slabGeo, i >= 3 ? emeraldLed : excelSlabMat);
     slab.position.y = i * 0.16;
     excelGroup.add(slab);
     slabs.push(slab);
@@ -221,10 +233,19 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
       const excelH = computeZoneHighlight("network", p, ["excel"]);
 
       // Keep student/faculty inbound streams subtly active during core fly-in too
+      const studEff = Math.max(studentsH, coreH * 0.72);
+      const facEff = Math.max(facultyH, coreH * 0.65);
       applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, coreH);
-      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, Math.max(studentsH, coreH * 0.72));
-      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, Math.max(facultyH, coreH * 0.65));
+      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, studEff);
+      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, facEff);
       applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, excelH);
+
+      // Tint the actual 3D body of each focused unit (monochrome 0 when unfocused)
+      applyBodyTint(towerFrameMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.22);
+      applyBodyTint(towerBrushedMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.26);
+      applyBodyTint(studentBodyMat, HARDWARE_ACCENTS.amber.num, studEff, 0.24);
+      applyBodyTint(facultyBodyMat, HARDWARE_ACCENTS.coral.num, facEff, 0.24);
+      applyBodyTint(excelSlabMat, HARDWARE_ACCENTS.emerald.num, excelH, 0.26);
 
       if (!reducedMotion) {
         coreBand.rotation.z += dt * 0.42;

@@ -40,25 +40,6 @@ export interface SceneDirectorHandle {
   dispose: () => void;
 }
 
-function createPinpointGlowTexture(): THREE.CanvasTexture | null {
-  if (typeof document === "undefined") return null;
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0.0, "rgba(219, 234, 254, 0.95)");
-  grad.addColorStop(0.28, "rgba(96, 165, 250, 0.35)");
-  grad.addColorStop(1.0, "rgba(59, 130, 246, 0.0)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
-
 function detectQualityTier(renderer: THREE.WebGLRenderer): QualityTier {
   if (typeof window === "undefined") return "high";
   const isCoarse = window.matchMedia("(pointer: coarse)").matches;
@@ -361,35 +342,6 @@ export function createSceneDirector(options: {
   gZ.position.z = gLen / 2;
   gizmoGroup.add(gX, gY, gZ, new THREE.Mesh(trackHud(new THREE.SphereGeometry(0.02, 10, 10)), gizmoMat));
 
-  // Crisp Vensa One-style white vertical corner drop-lines & pinpoint landing stars
-  const guideLineMat = trackHud(new THREE.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.45 }));
-  const glowTex = createPinpointGlowTexture();
-  if (glowTex) trackHud(glowTex);
-  const pipSpriteMat = trackHud(
-    new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xffffff,
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.78,
-    })
-  );
-  const beamGroup = new THREE.Group();
-  root.add(beamGroup);
-  const beamTopY = 8.5;
-  const guides: Array<{ line: THREE.Line; positions: Float32Array; sprite: THREE.Sprite; tAlong: number; currentPos: THREE.Vector3 }> = [];
-  for (let i = 0; i < 6; i++) {
-    const positions = new Float32Array([0, beamTopY, 0, 0, -1.85, 0]);
-    const geo = trackHud(new THREE.BufferGeometry());
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const line = new THREE.Line(geo, guideLineMat);
-    const sprite = new THREE.Sprite(pipSpriteMat);
-    sprite.scale.set(0.11, 0.11, 1);
-    beamGroup.add(line, sprite);
-    guides.push({ line, positions, sprite, tAlong: i / 5, currentPos: new THREE.Vector3(-0.8 + i * 0.32, -1.85, 1.4) });
-  }
-
   // Selective bloom on high-tier GPUs
   let renderTarget: THREE.WebGLRenderTarget | null = null;
   let composer: EffectComposer | null = null;
@@ -426,7 +378,6 @@ export function createSceneDirector(options: {
   const targetAccent = new THREE.Color(VIEW_CHAPTERS[initialView][0].accentColor);
   const targetPos = new THREE.Vector3();
   const targetLook = new THREE.Vector3();
-  const guideTarget = new THREE.Vector3();
   const forwardVec = new THREE.Vector3();
   const rightVec = new THREE.Vector3();
   const worldUp = new THREE.Vector3(0, 1, 0);
@@ -574,30 +525,6 @@ export function createSceneDirector(options: {
     gizmoGroup.visible = cageActive > 0.05;
     gizmoGroup.rotation.y = smoothPX * 0.4 + pulseTime * 0.3;
     gizmoGroup.rotation.x = smoothPY * 0.22;
-
-    // Keep vertical guide lines subtle so clean studio hardware silhouette stays primary
-    beamGroup.visible = true;
-    guideLineMat.opacity = hasActiveFocus ? 0.22 : 0.12;
-    pipSpriteMat.opacity = hasActiveFocus ? 0.42 : 0.24;
-    const spreadX = Math.max(0.32, curFocusSize.x * 0.92);
-    guides.forEach((g, idx) => {
-      guideTarget.set(
-        curFocusCenter.x + (g.tAlong - 0.5) * spreadX * 1.1,
-        activeChapter.beamLandingY,
-        idx % 2 === 0 ? curFocusCenter.z + hz : curFocusCenter.z - hz
-      );
-      g.currentPos.lerp(guideTarget, reducedMotion ? 1 : 0.09);
-      g.positions[0] = g.currentPos.x;
-      g.positions[1] = beamTopY;
-      g.positions[2] = g.currentPos.z;
-      g.positions[3] = g.currentPos.x;
-      g.positions[4] = g.currentPos.y;
-      g.positions[5] = g.currentPos.z;
-      (g.line.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-      g.sprite.position.copy(g.currentPos);
-    });
-    beamGroup.rotation.z = -smoothPX * 0.018;
-    beamGroup.rotation.x = smoothPY * 0.015;
 
     // Continuous mouse gimbal on active artifact group
     root.rotation.y = smoothPX * 0.18;

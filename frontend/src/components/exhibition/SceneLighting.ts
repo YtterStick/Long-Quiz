@@ -187,7 +187,7 @@ export function createSceneLighting(
       const t = reducedMotion ? 1 : 0.1;
       focusLight.position.lerp(targetFocusPos, t);
       focusLight.color.lerp(targetAccentColor, t);
-      const targetIntensity = hasActiveFocus ? 0.58 : 0;
+      const targetIntensity = hasActiveFocus ? 1.15 : 0;
       focusLight.intensity += (targetIntensity - focusLight.intensity) * t;
     },
     dispose: () => {

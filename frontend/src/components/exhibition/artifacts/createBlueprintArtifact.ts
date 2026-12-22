@@ -51,7 +51,7 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     tmpColor.setHex(hex);
     mat.color.copy(offBase).lerp(tmpColor, h);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
-    mat.emissiveIntensity = h * 0.66;
+    mat.emissiveIntensity = h * 0.92;
   };
 
   const cobaltLed = makeLed();
@@ -157,6 +157,14 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
       applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, outerH);
       applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, middleH);
       applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, coreH);
+
+      // Subtle focus-only color tint on the blueprint plate & clamps
+      tmpColor.setHex(activeChapter.accentColor);
+      const anyH = Math.max(outerH, middleH, coreH);
+      plateMat.material.emissive.copy(blackColor).lerp(tmpColor, anyH);
+      plateMat.material.emissiveIntensity = anyH * 0.14;
+      clampMat.material.emissive.copy(blackColor).lerp(tmpColor, anyH);
+      clampMat.material.emissiveIntensity = anyH * 0.24;
 
       tmpColor.setHex(HARDWARE_ACCENTS.cobalt.num);
       cobaltLineMat.color.setHex(0x334155).lerp(tmpColor, outerH);
