@@ -52,11 +52,11 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   };
 
   const makeZoneMaterials = (yBounds: [number, number]) => {
-    const frame = createRevealMaterial({ color: 0x1d2432, metalness: 0.68, roughness: 0.42, yBounds });
-    // Satin dark gunmetal (eliminates bright silver specular glare on GPU backplate & fins)
-    const brushed = createRevealMaterial({ color: 0x2b3545, metalness: 0.62, roughness: 0.5, yBounds });
-    const panel = createRevealMaterial({ color: 0x131923, metalness: 0.22, roughness: 0.72, yBounds });
-    const pcb = createRevealMaterial({ color: 0x101722, metalness: 0.3, roughness: 0.6, yBounds });
+    const frame = createRevealMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4, yBounds });
+    // Lifted anodized gunmetal/charcoal so bevels & internal components read clearly with zero glare
+    const brushed = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds });
+    const panel = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds });
+    const pcb = createRevealMaterial({ color: 0x181e28, metalness: 0.32, roughness: 0.54, yBounds });
     const copper = createRevealMaterial({ color: 0x5c4225, metalness: 0.76, roughness: 0.36, yBounds });
     // Pure monochrome off-state LED material (zero neon glow until focused)
     const led = track(
@@ -711,7 +711,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   root.add(monitorGroup);
 
   const monStandMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x1d2432, metalness: 0.72, roughness: 0.36 })
+    new THREE.MeshStandardMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4 })
   );
   const monAccentMat = track(
     new THREE.MeshStandardMaterial({

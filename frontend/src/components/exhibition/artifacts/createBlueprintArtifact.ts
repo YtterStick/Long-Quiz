@@ -27,8 +27,8 @@ export function createBlueprintArtifact(quality: QualityTier): ExhibitionArtifac
     return item;
   };
 
-  const plateMat = createRevealMaterial({ color: 0x131923, metalness: 0.24, roughness: 0.7, yBounds: [-0.8, 1.4] });
-  const clampMat = createRevealMaterial({ color: 0x303b4d, metalness: 0.64, roughness: 0.48, yBounds: [-0.8, 1.4] });
+  const plateMat = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds: [-0.8, 1.4] });
+  const clampMat = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds: [-0.8, 1.4] });
   const revealHandles: RevealMaterialHandle[] = [plateMat, clampMat];
   revealHandles.forEach((h) => track(h.material));
 

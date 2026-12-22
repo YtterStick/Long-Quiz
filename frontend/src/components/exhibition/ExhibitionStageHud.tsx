@@ -354,14 +354,14 @@ export function ExhibitionStageHud({
                   style={
                     isActive
                       ? { borderColor: chapter.accentHex, backgroundColor: chapter.accentHex }
-                      : { borderColor: "#1E293B", backgroundColor: "#0C111A" }
+                      : { borderColor: "#334155", backgroundColor: "#0C111A" }
                   }
                 />
                 <span
                   className={`font-mono text-[8.5px] tracking-[0.18em] transition-colors ${
                     isActive
                       ? "text-[#F1F5F9] font-medium"
-                      : "text-[#475569]/75 group-hover:text-[#CBD5E1]"
+                      : "text-[#CBD5E1]/50 group-hover:text-[#F1F5F9]"
                   }`}
                 >
                   {chapter.railLabel}

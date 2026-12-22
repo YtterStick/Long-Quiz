@@ -29,9 +29,9 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     return item;
   };
 
-  const baseMat = createRevealMaterial({ color: 0x131923, metalness: 0.24, roughness: 0.72, yBounds: [-0.8, 1.8] });
-  const frameMat = createRevealMaterial({ color: 0x1d2432, metalness: 0.68, roughness: 0.42, yBounds: [-0.8, 1.8] });
-  const brushedMat = createRevealMaterial({ color: 0x303b4d, metalness: 0.64, roughness: 0.48, yBounds: [-0.8, 1.8] });
+  const baseMat = createRevealMaterial({ color: 0x1a1d24, metalness: 0.35, roughness: 0.52, yBounds: [-0.8, 1.8] });
+  const frameMat = createRevealMaterial({ color: 0x262b35, metalness: 0.6, roughness: 0.4, yBounds: [-0.8, 1.8] });
+  const brushedMat = createRevealMaterial({ color: 0x343c4b, metalness: 0.62, roughness: 0.42, yBounds: [-0.8, 1.8] });
   const revealHandles: RevealMaterialHandle[] = [baseMat, frameMat, brushedMat];
   revealHandles.forEach((h) => track(h.material));
 
