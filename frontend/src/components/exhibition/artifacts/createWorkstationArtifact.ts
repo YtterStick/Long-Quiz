@@ -781,7 +781,7 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
   }> = [];
   const rKbGeo = track(new RoundedBoxGeometry(0.36, 0.026, 0.26, 1, 0.006));
   const rScrGeo = track(new RoundedBoxGeometry(0.34, 0.22, 0.02, 1, 0.005));
-  const rGlowGeo = track(new THREE.BoxGeometry(0.28, 0.16, 0.01));
+  const rScreenPlaneGeo = track(new THREE.PlaneGeometry(0.28, 0.16));
   const pcCoreTarget = new THREE.Vector3(0, -0.28, 0);
 
   const routingNodes: Array<{ x: number; z: number; role: "student" | "faculty" }> = [
@@ -802,12 +802,19 @@ export function createWorkstationArtifact(quality: QualityTier): ExhibitionArtif
     dev.position.set(n.x, -1.86, n.z);
     dev.lookAt(0, -1.86, 0);
     const kb = new THREE.Mesh(rKbGeo, rNodeBodyMat);
+    // Hinged lid pivot keeps the screen panel 100% flush with zero floating box bleed
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.015, -0.12);
+    lidPivot.rotation.x = -0.24;
     const scr = new THREE.Mesh(rScrGeo, rNodeBodyMat);
-    scr.position.set(0, 0.12, -0.12);
-    scr.rotation.x = -0.22;
-    const gl = new THREE.Mesh(rGlowGeo, n.role === "faculty" ? rFacultyLedMat : rStudentLedMat);
-    gl.position.set(0, 0.12, -0.106);
-    dev.add(kb, scr, gl);
+    scr.position.set(0, 0.11, 0);
+    const screenFace = new THREE.Mesh(
+      rScreenPlaneGeo,
+      n.role === "faculty" ? rFacultyLedMat : rStudentLedMat
+    );
+    screenFace.position.set(0, 0.11, 0.012);
+    lidPivot.add(scr, screenFace);
+    dev.add(kb, lidPivot);
     routingGroup.add(dev);
 
     const start = new THREE.Vector3(n.x, -1.72, n.z);

@@ -215,10 +215,11 @@ export function createSceneDirector(options: {
   container: HTMLElement;
   initialView: ArtifactViewId;
   progressRef: { current: number };
+  handoffZoomRef?: { current: number };
   telemetryRef?: { current: DebugTelemetry };
   onLoadProgress?: (percent: number) => void;
 }): SceneDirectorHandle | null {
-  const { container, initialView, progressRef, telemetryRef, onLoadProgress } = options;
+  const { container, initialView, progressRef, handoffZoomRef, telemetryRef, onLoadProgress } = options;
 
   onLoadProgress?.(12);
 
@@ -383,6 +384,7 @@ export function createSceneDirector(options: {
   const worldUp = new THREE.Vector3(0, 1, 0);
 
   let dollyProgress = 0; // 0 -> 1 opening camera dolly-in
+  let smoothHandoff = 0; // 0 -> 1 scroll-driven zoom-in portal into next module
 
   const setView = (viewId: ArtifactViewId) => {
     if (viewId === currentView) return;
@@ -539,9 +541,13 @@ export function createSceneDirector(options: {
     root.rotation.y = smoothPX * 0.18;
     root.rotation.x = smoothPY * 0.09;
 
-    // Choreographed zoom-out -> orbit -> zoom-in camera + mobile portrait offsets
+    // Choreographed zoom-out -> orbit -> zoom-in camera + mobile portrait offsets + portal handoff zoom
     const portraitFactor = getPortraitFactor();
     const mobileDistScale = 1 + portraitFactor * 0.45;
+    const rawHandoff = reducedMotion ? 0 : clamp(handoffZoomRef?.current ?? 0, 0, 1);
+    smoothHandoff += (rawHandoff - smoothHandoff) * (reducedMotion ? 1 : 0.14);
+    const handoffScale = 1 - smoothHandoff * 0.54;
+
     if (reducedMotion) {
       targetPos.set(...activeChapter.cameraPos);
       targetLook.set(...activeChapter.lookAt);
@@ -554,7 +560,7 @@ export function createSceneDirector(options: {
 
       targetLook.y -= portraitFactor * 0.12;
       const dollyScale = 1 + (1 - smoothstep(0, 1, dollyProgress)) * 0.1;
-      targetPos.sub(targetLook).multiplyScalar(mobileDistScale * dollyScale).add(targetLook);
+      targetPos.sub(targetLook).multiplyScalar(mobileDistScale * dollyScale * handoffScale).add(targetLook);
 
       forwardVec.subVectors(targetLook, targetPos).normalize();
       rightVec.crossVectors(forwardVec, worldUp).normalize();

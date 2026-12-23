@@ -14,11 +14,79 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+function createExcelSheetTexture(isLow: boolean): THREE.CanvasTexture {
+  const scale = isLow ? 0.5 : 1;
+  const w = 256;
+  const h = 320;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(w * scale);
+  canvas.height = Math.floor(h * scale);
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = "#0F1623";
+    ctx.fillRect(0, 0, w, h);
+
+    // Header bar
+    ctx.fillStyle = "#0B241B";
+    ctx.fillRect(0, 0, w, 38);
+    ctx.strokeStyle = "#10B981";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 38);
+    ctx.lineTo(w, 38);
+    ctx.stroke();
+
+    ctx.fillStyle = "#6EE7B7";
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.fillText("A–Z EXPORT .XLSX", 14, 24);
+
+    // Synthetic anonymized placeholder rows
+    const rows = [
+      ["Alba, J.", "47/50", "94%"],
+      ["Cruz, M.", "42/50", "84%"],
+      ["Flores, K.", "39/50", "78%"],
+      ["Navarro, R.", "45/50", "90%"],
+      ["Reyes, T.", "34/50", "68%"],
+      ["Torres, V.", "48/50", "96%"],
+    ];
+
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    rows.forEach((r, idx) => {
+      const y = 66 + idx * 38;
+      ctx.fillStyle = idx % 2 === 0 ? "#131C2B" : "#101826";
+      ctx.fillRect(10, y - 16, w - 20, 30);
+      ctx.fillStyle = "#10B981";
+      ctx.fillRect(10, y - 16, 3, 30);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.fillText(r[0], 22, y + 3);
+      ctx.fillStyle = "#94A3B8";
+      ctx.fillText(r[1], 146, y + 3);
+      ctx.fillStyle = "#6EE7B7";
+      ctx.fillText(r[2], 208, y + 3);
+    });
+
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = isLow ? 1 : 4;
+  return tex;
+}
+
 /**
- * View 01 Artifact (/network) — Campus Topology Grid converging into a Central Core PC Tower.
- * - Outer Student & Faculty nodes route live satin packets INWARD into the middle PC tower.
- * - East conduit routes processed results OUTWARD from the tower into the A–Z .xlsx stack.
- * - Zero neon glow on 01 / CAMPUS GRID (activeZone: "none"); satin 0.66 highlight on active focus.
+ * View 01 Artifact (/network) — Enterprise 42U Server Cabinet & Grounded Campus Network Topology.
+ *   - Every desk, lab table, switch pedestal, server rack, and .xlsx pipeline rack sits flush on FLOOR_Y (-0.50).
+ *   - Every laptop & monitor uses a hinged lid pivot + flush FrontSide PlaneGeometry screen (zero box bleed).
+ *   - Multi-hop signal packets visualize real campus routing:
+ *       West Lab Tables (6 laptops) -> Classroom PoE Switch -> 42U Core Switch / Auth Blade
+ *       North Faculty Desks (2)     -> Faculty Gateway      -> 42U Core Switch
+ *       Study Circle Peer Broadcast -> Laptop #1 -> Switch  -> Classmate Laptops
+ *       NVMe DB Storage Array       -> Dual Fiber Conduits  -> Grounded 5-Tier .xlsx Pipeline Rack
  */
 export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact {
   const isLow = quality === "low";
@@ -29,9 +97,11 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     return item;
   };
 
-  const baseMat = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-0.8, 1.8] });
-  const frameMat = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds: [-0.8, 1.8] });
-  const brushedMat = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-0.8, 1.8] });
+  const FLOOR_Y = -0.5;
+
+  const baseMat = createRevealMaterial({ color: 0x15181e, metalness: 0.15, roughness: 0.75, yBounds: [-0.8, 2.0] });
+  const frameMat = createRevealMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32, yBounds: [-0.8, 2.0] });
+  const brushedMat = createRevealMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25, yBounds: [-0.8, 2.0] });
   const revealHandles: RevealMaterialHandle[] = [baseMat, frameMat, brushedMat];
   revealHandles.forEach((h) => track(h.material));
 
@@ -45,29 +115,44 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
         color: 0x1a2230,
         emissive: new THREE.Color(0x000000),
         emissiveIntensity: 0,
-        roughness: 0.28,
+        roughness: 0.26,
+        side: THREE.FrontSide,
         toneMapped: false,
       })
     );
 
-  const applyFocus = (mat: THREE.MeshStandardMaterial, hex: number, h: number) => {
+  const applyFocus = (mat: THREE.MeshStandardMaterial, hex: number, h: number, maxIntensity = 0.92) => {
     tmpColor.setHex(hex);
     mat.color.copy(offBase).lerp(tmpColor, h);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
-    mat.emissiveIntensity = h * 0.92;
+    mat.emissiveIntensity = h * maxIntensity;
   };
-  const applyBodyTint = (mat: THREE.MeshStandardMaterial, hex: number, h: number, strength = 0.24) => {
+  const applyBodyTint = (mat: THREE.MeshStandardMaterial, hex: number, h: number, strength = 0.22) => {
     tmpColor.setHex(hex);
     mat.emissive.copy(blackColor).lerp(tmpColor, h);
     mat.emissiveIntensity = h * strength;
   };
 
-  // Dedicated body materials per unit so ONLY the focused unit tints with color
-  const towerFrameMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32 }));
-  const towerBrushedMat = track(new THREE.MeshStandardMaterial({ color: 0x3c4350, metalness: 0.85, roughness: 0.25 }));
+  // Dedicated body materials per zone so ONLY the active zone colors
+  const rackFrameMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.75, roughness: 0.32 }));
+  const rackBrushedMat = track(new THREE.MeshStandardMaterial({ color: 0x3c4350, metalness: 0.82, roughness: 0.28 }));
+  const darkRecessMat = track(new THREE.MeshStandardMaterial({ color: 0x0e131b, metalness: 0.2, roughness: 0.78 }));
+  const sideGlassMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x182233,
+      metalness: 0.25,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false,
+    })
+  );
+
   const studentBodyMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.7, roughness: 0.36 }));
   const facultyBodyMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.7, roughness: 0.36 }));
+  const labTableMat = track(new THREE.MeshStandardMaterial({ color: 0x1a1f29, metalness: 0.35, roughness: 0.62 }));
   const excelSlabMat = track(new THREE.MeshStandardMaterial({ color: 0x232730, metalness: 0.72, roughness: 0.34 }));
+  const excelRailMat = track(new THREE.MeshStandardMaterial({ color: 0x3c4350, metalness: 0.82, roughness: 0.28 }));
 
   const cobaltLed = makeLed();
   const amberLed = makeLed();
@@ -79,142 +164,400 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
     return new THREE.Mesh(geo, mat);
   };
 
+  // Shared laptop geometry & factory (hinged lidPivot + flush FrontSide screen — ZERO box bleed)
+  const laptopBaseGeo = track(new RoundedBoxGeometry(0.4, 0.022, 0.28, 1, 0.005));
+  const laptopKeyGeo = track(new THREE.BoxGeometry(0.32, 0.006, 0.13));
+  const laptopPadGeo = track(new THREE.BoxGeometry(0.11, 0.005, 0.065));
+  const laptopLidGeo = track(new RoundedBoxGeometry(0.39, 0.23, 0.016, 1, 0.004));
+  const laptopScreenGeo = track(new THREE.PlaneGeometry(0.33, 0.185));
+
+  const makeLaptopUnit = (screenMat: THREE.MeshStandardMaterial) => {
+    const dev = new THREE.Group();
+    const base = new THREE.Mesh(laptopBaseGeo, studentBodyMat);
+    base.position.y = 0.011;
+    const keys = new THREE.Mesh(laptopKeyGeo, darkRecessMat);
+    keys.position.set(0, 0.022, -0.02);
+    const pad = new THREE.Mesh(laptopPadGeo, darkRecessMat);
+    pad.position.set(0, 0.022, 0.088);
+
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.02, -0.125);
+    lidPivot.rotation.x = -0.24;
+
+    const lid = new THREE.Mesh(laptopLidGeo, studentBodyMat);
+    lid.position.set(0, 0.115, 0);
+    const screen = new THREE.Mesh(laptopScreenGeo, screenMat);
+    screen.position.set(0, 0.115, 0.0095); // Flush on inner face, FrontSide only
+
+    lidPivot.add(lid, screen);
+    dev.add(base, keys, pad, lidPivot);
+    return dev;
+  };
+
   const root = new THREE.Group();
 
-  const plinth = makeRounded(4.6, 0.14, 4.2, 0.03, baseMat.material);
-  plinth.position.y = -0.58;
+  // ── 0. Expanded Raised Data-Center Plinth & Floor Cable Raceways ──
+  const plinth = makeRounded(5.8, 0.16, 4.8, 0.035, baseMat.material);
+  plinth.position.y = FLOOR_Y - 0.08;
   root.add(plinth);
 
-  const subGrid = new THREE.GridHelper(4.1, 14, 0x263245, 0x151d2b);
-  subGrid.position.y = -0.5;
+  const subGrid = new THREE.GridHelper(5.4, 18, 0x263245, 0x151d2b);
+  subGrid.position.y = FLOOR_Y + 0.002;
   track(subGrid.geometry);
   if (Array.isArray(subGrid.material)) subGrid.material.forEach(track);
   else track(subGrid.material);
   root.add(subGrid);
 
-  // Central Core Workstation / Server Tower
-  const towerGroup = new THREE.Group();
-  towerGroup.position.set(0, -0.5, 0);
-  root.add(towerGroup);
+  // Recessed floor cable raceway strips connecting all 4 zones cleanly
+  const raceWest = makeRounded(1.22, 0.016, 0.18, 0.004, brushedMat.material);
+  raceWest.position.set(-0.62, FLOOR_Y + 0.008, 0.15);
+  const raceNorth = makeRounded(0.18, 0.016, 1.52, 0.004, brushedMat.material);
+  raceNorth.position.set(0, FLOOR_Y + 0.008, -0.76);
+  const raceEast = makeRounded(1.98, 0.016, 0.22, 0.004, brushedMat.material);
+  raceEast.position.set(1.02, FLOOR_Y + 0.008, 0.15);
+  root.add(raceWest, raceNorth, raceEast);
 
-  const towerBase = makeRounded(1.06, 0.1, 1.58, 0.02, towerBrushedMat);
-  towerBase.position.y = 0.05;
-  const towerTop = makeRounded(1.06, 0.09, 1.58, 0.02, towerBrushedMat);
-  towerTop.position.y = 1.72;
-  const towerBack = makeRounded(0.08, 1.62, 1.48, 0.015, towerFrameMat);
-  towerBack.position.set(-0.46, 0.88, 0);
-  const towerFront = makeRounded(0.96, 1.62, 0.06, 0.015, towerFrameMat);
-  towerFront.position.set(0, 0.88, 0.72);
-  const towerRear = makeRounded(0.96, 1.62, 0.06, 0.015, towerFrameMat);
-  towerRear.position.set(0, 0.88, -0.72);
-  const psuFloor = makeRounded(0.92, 0.34, 1.38, 0.018, towerFrameMat);
-  psuFloor.position.set(0, 0.27, 0);
-  towerGroup.add(towerBase, towerTop, towerBack, towerFront, towerRear, psuFloor);
+  // ── 1. Center: 42U Enterprise Open-Frame Server Cabinet (grounded on FLOOR_Y) ──
+  const rackGroup = new THREE.Group();
+  rackGroup.position.set(0, FLOOR_Y, 0);
+  root.add(rackGroup);
 
-  // Internal server blade / motherboard core planes & routing prism
-  const bladeGeo = track(new RoundedBoxGeometry(0.62, 0.05, 0.98, 1, 0.01));
-  [0.64, 0.9, 1.16].forEach((by, i) => {
-    const blade = new THREE.Mesh(bladeGeo, i === 1 ? towerBrushedMat : towerFrameMat);
-    blade.position.set(-0.06, by, 0);
-    towerGroup.add(blade);
+  const rackBase = makeRounded(1.26, 0.1, 1.38, 0.02, rackBrushedMat);
+  rackBase.position.y = 0.05;
+  const rackRoof = makeRounded(1.26, 0.1, 1.38, 0.02, rackBrushedMat);
+  rackRoof.position.y = 2.07;
+  rackGroup.add(rackBase, rackRoof);
+
+  // Top exhaust fan discs on cabinet roof
+  const roofFanGeo = track(new THREE.CylinderGeometry(0.24, 0.24, 0.02, 18));
+  [-0.28, 0.28].forEach((fz) => {
+    const rf = new THREE.Mesh(roofFanGeo, darkRecessMat);
+    rf.position.set(0, 2.125, fz);
+    rackGroup.add(rf);
   });
 
-  const coreBand = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.014, 10, 32)), cobaltLed);
-  coreBand.rotation.x = Math.PI / 2;
-  coreBand.position.y = 0.88;
-  const coreRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.46, 0.01, 8, 36)), brushedMat.material);
-  coreRing.rotation.x = Math.PI / 2;
-  coreRing.position.y = 1.48;
-  const frontStrip = makeRounded(0.022, 1.12, 0.022, 0.005, cobaltLed);
-  frontStrip.position.set(0.42, 0.96, 0.755);
-  towerGroup.add(coreBand, coreRing, frontStrip);
+  // 4 Vertical Corner Rack Posts
+  const postGeo = track(new RoundedBoxGeometry(0.065, 2.02, 0.065, 1, 0.01));
+  [
+    [-0.58, 1.06, -0.64],
+    [0.58, 1.06, -0.64],
+    [-0.58, 1.06, 0.64],
+    [0.58, 1.06, 0.64],
+  ].forEach(([px, py, pz]) => {
+    const post = new THREE.Mesh(postGeo, rackFrameMat);
+    post.position.set(px, py, pz);
+    rackGroup.add(post);
+  });
 
+  // Smoked translucent side glass panels + rear mesh door
+  const sideGlassGeo = track(new THREE.PlaneGeometry(1.22, 1.92));
+  [-0.6, 0.6].forEach((sx) => {
+    const sg = new THREE.Mesh(sideGlassGeo, sideGlassMat);
+    sg.position.set(sx, 1.06, 0);
+    sg.rotation.y = sx < 0 ? -Math.PI / 2 : Math.PI / 2;
+    rackGroup.add(sg);
+  });
+  const rearDoor = makeRounded(1.12, 1.92, 0.04, 0.01, darkRecessMat);
+  rearDoor.position.set(0, 1.06, -0.64);
+  rackGroup.add(rearDoor);
+
+  // Vertical front cable-management ducts
+  const ductGeo = track(new RoundedBoxGeometry(0.07, 1.88, 0.09, 1, 0.01));
+  [-0.49, 0.49].forEach((dx) => {
+    const duct = new THREE.Mesh(ductGeo, darkRecessMat);
+    duct.position.set(dx, 1.06, 0.54);
+    rackGroup.add(duct);
+  });
+
+  // 5 Distinct Internal Rack Units (bottom -> top)
+  const bladeBodyGeo = track(new RoundedBoxGeometry(0.92, 0.25, 1.04, 1, 0.012));
+
+  // (a) 2U Bottom UPS Power Unit
+  const upsBlade = new THREE.Mesh(bladeBodyGeo, rackFrameMat);
+  upsBlade.position.set(0, 0.24, -0.02);
+  const upsVent = new THREE.Mesh(track(new THREE.BoxGeometry(0.62, 0.12, 0.015)), darkRecessMat);
+  upsVent.position.set(-0.08, 0.24, 0.505);
+  rackGroup.add(upsBlade, upsVent);
+
+  // (b) 2U 8-Bay NVMe Database Storage Array (Emerald link pips)
+  const dbBlade = new THREE.Mesh(bladeBodyGeo, rackFrameMat);
+  dbBlade.position.set(0, 0.58, -0.02);
+  rackGroup.add(dbBlade);
+  const caddyGeo = track(new RoundedBoxGeometry(0.18, 0.085, 0.024, 1, 0.004));
+  const pipGeo = track(new THREE.BoxGeometry(0.036, 0.014, 0.012));
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) {
+      const cx = -0.31 + col * 0.205;
+      const cy = 0.53 + row * 0.105;
+      const caddy = new THREE.Mesh(caddyGeo, rackBrushedMat);
+      caddy.position.set(cx, cy, 0.505);
+      const pip = new THREE.Mesh(pipGeo, emeraldLed);
+      pip.position.set(cx + 0.06, cy, 0.52);
+      rackGroup.add(caddy, pip);
+    }
+  }
+
+  // (c) 2U Evalo Grading & OMR Compute Server
+  const computeBlade = new THREE.Mesh(bladeBodyGeo, rackFrameMat);
+  computeBlade.position.set(0, 0.94, -0.02);
+  const cGrilleGeo = track(new THREE.BoxGeometry(0.03, 0.15, 0.018));
+  for (let i = 0; i < 10; i++) {
+    const slat = new THREE.Mesh(cGrilleGeo, darkRecessMat);
+    slat.position.set(-0.34 + i * 0.075, 0.94, 0.505);
+    rackGroup.add(slat);
+  }
+  rackGroup.add(computeBlade);
+
+  // (d) 2U Microsoft Entra ID Auth & SSO Blade (Cobalt status bar)
+  const authBlade = new THREE.Mesh(bladeBodyGeo, rackBrushedMat);
+  authBlade.position.set(0, 1.3, -0.02);
+  const authStrip = makeRounded(0.76, 0.028, 0.022, 0.005, cobaltLed);
+  authStrip.position.set(0, 1.3, 0.505);
+  rackGroup.add(authBlade, authStrip);
+
+  // (e) Top 1U 24-Port Core Fiber Switch & Patch Panel
+  const switchBody = makeRounded(0.92, 0.18, 1.0, 0.01, rackFrameMat);
+  switchBody.position.set(0, 1.64, -0.02);
+  rackGroup.add(switchBody);
+  const portGeo = track(new THREE.BoxGeometry(0.044, 0.036, 0.016));
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 10; col++) {
+      const port = new THREE.Mesh(portGeo, darkRecessMat);
+      port.position.set(-0.34 + col * 0.075, 1.61 + row * 0.056, 0.485);
+      rackGroup.add(port);
+    }
+  }
+  // 4 vertical braided patch cables curving cleanly from switch ports into side cable ducts
+  [-0.32, -0.18, 0.18, 0.32].forEach((px, i) => {
+    const targetX = px < 0 ? -0.49 : 0.49;
+    const pCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(px, 1.62, 0.49),
+      new THREE.Vector3((px + targetX) * 0.5, 1.56, 0.58),
+      new THREE.Vector3(targetX, 1.32 - (i % 2) * 0.18, 0.56),
+      new THREE.Vector3(targetX, 0.92, 0.54),
+    ]);
+    rackGroup.add(
+      new THREE.Mesh(
+        track(new THREE.TubeGeometry(pCurve, isLow ? 10 : 16, 0.012, 6, false)),
+        darkRecessMat
+      )
+    );
+  });
+
+  // ── 2. North: Faculty Gateway Pedestal & 2 Grounded 4-Leg Dual-Monitor Desks ──
+  const facGateway = new THREE.Group();
+  facGateway.position.set(0, FLOOR_Y, -1.52);
+  root.add(facGateway);
+  const gwBody = makeRounded(0.52, 0.32, 0.32, 0.016, facultyBodyMat);
+  gwBody.position.y = 0.16;
+  const gwLed = makeRounded(0.36, 0.02, 0.02, 0.004, coralLed);
+  gwLed.position.set(0, 0.24, 0.162);
+  facGateway.add(gwBody, gwLed);
+
+  const deskTopGeo = track(new RoundedBoxGeometry(0.96, 0.04, 0.5, 1, 0.008));
+  const fLegGeo = track(new THREE.BoxGeometry(0.04, 0.36, 0.04));
+  const fBaseGeo = track(new RoundedBoxGeometry(0.22, 0.02, 0.16, 1, 0.004));
+  const fPoleGeo = track(new THREE.CylinderGeometry(0.02, 0.024, 0.24, 10));
+  const fBarGeo = track(new THREE.BoxGeometry(0.42, 0.024, 0.028));
+  const fMonGeo = track(new RoundedBoxGeometry(0.38, 0.24, 0.022, 1, 0.005));
+  const fScreenGeo = track(new THREE.PlaneGeometry(0.34, 0.195));
+  const fKbGeo = track(new THREE.BoxGeometry(0.38, 0.012, 0.13));
+
+  const facultyAnchors: THREE.Vector3[] = [];
+  [-1.08, 1.08].forEach((fx) => {
+    const fc = new THREE.Group();
+    fc.position.set(fx, FLOOR_Y, -1.72);
+    // 4 solid legs grounded strictly on FLOOR_Y (local y = 0)
+    [
+      [-0.42, -0.19],
+      [0.42, -0.19],
+      [-0.42, 0.19],
+      [0.42, 0.19],
+    ].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(fLegGeo, labTableMat);
+      leg.position.set(lx, 0.18, lz);
+      fc.add(leg);
+    });
+    const tabletop = new THREE.Mesh(deskTopGeo, facultyBodyMat);
+    tabletop.position.y = 0.36;
+    const kb = new THREE.Mesh(fKbGeo, darkRecessMat);
+    kb.position.set(0, 0.386, 0.1);
+    const vesaBase = new THREE.Mesh(fBaseGeo, rackBrushedMat);
+    vesaBase.position.set(0, 0.39, -0.12);
+    const vesaPole = new THREE.Mesh(fPoleGeo, rackBrushedMat);
+    vesaPole.position.set(0, 0.51, -0.12);
+    const vesaBar = new THREE.Mesh(fBarGeo, rackBrushedMat);
+    vesaBar.position.set(0, 0.58, -0.1);
+    fc.add(tabletop, kb, vesaBase, vesaPole, vesaBar);
+
+    [-0.21, 0.21].forEach((ox) => {
+      const monPivot = new THREE.Group();
+      monPivot.position.set(ox, 0.58, -0.07);
+      monPivot.rotation.y = ox < 0 ? 0.14 : -0.14;
+      const monShell = new THREE.Mesh(fMonGeo, facultyBodyMat);
+      const monScr = new THREE.Mesh(fScreenGeo, coralLed);
+      monScr.position.z = 0.0125; // Flush on front face, FrontSide only
+      monPivot.add(monShell, monScr);
+      fc.add(monPivot);
+    });
+
+    root.add(fc);
+    facultyAnchors.push(new THREE.Vector3(fx, FLOOR_Y + 0.38, -1.58));
+  });
+
+  // ── 3. West: Classroom PoE Edge Switch & 2 Grounded 4-Leg Lab Tables (6 Student Laptops) ──
+  const clsSwitch = new THREE.Group();
+  clsSwitch.position.set(-1.22, FLOOR_Y, 0.15);
+  root.add(clsSwitch);
+  const swPed = makeRounded(0.36, 0.28, 0.56, 0.016, studentBodyMat);
+  swPed.position.y = 0.14;
+  const swLed = makeRounded(0.02, 0.022, 0.42, 0.004, amberLed);
+  swLed.position.set(0.182, 0.2, 0);
+  const apMast = new THREE.Mesh(track(new THREE.CylinderGeometry(0.018, 0.022, 0.28, 10)), rackBrushedMat);
+  apMast.position.set(0, 0.42, 0);
+  const apDisc = new THREE.Mesh(track(new THREE.CylinderGeometry(0.11, 0.12, 0.036, 16)), studentBodyMat);
+  apDisc.position.set(0, 0.57, 0);
+  const apRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.09, 0.009, 8, 24)), amberLed);
+  apRing.rotation.x = Math.PI / 2;
+  apRing.position.set(0, 0.59, 0);
+  clsSwitch.add(swPed, swLed, apMast, apDisc, apRing);
+
+  const labTopGeo = track(new RoundedBoxGeometry(0.62, 0.04, 1.38, 1, 0.008));
+  const labLegGeo = track(new THREE.BoxGeometry(0.036, 0.34, 0.036));
+  const labTrayGeo = track(new THREE.BoxGeometry(0.28, 0.03, 1.06));
+  const studentAnchors: THREE.Vector3[] = [];
+
+  [-0.68, 0.96].forEach((tz) => {
+    const tbl = new THREE.Group();
+    tbl.position.set(-2.05, FLOOR_Y, tz);
+    // 4 solid legs grounded strictly on FLOOR_Y (local y = 0)
+    [
+      [-0.25, -0.6],
+      [0.25, -0.6],
+      [-0.25, 0.6],
+      [0.25, 0.6],
+    ].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(labLegGeo, labTableMat);
+      leg.position.set(lx, 0.17, lz);
+      tbl.add(leg);
+    });
+    const top = new THREE.Mesh(labTopGeo, labTableMat);
+    top.position.y = 0.34;
+    const tray = new THREE.Mesh(labTrayGeo, darkRecessMat);
+    tray.position.y = 0.24;
+    tbl.add(top, tray);
+
+    // 3 Student Laptops seated flush on tabletop top surface (local y = 0.36)
+    [-0.44, 0, 0.44].forEach((lz) => {
+      const laptop = makeLaptopUnit(amberLed);
+      laptop.position.set(0.02, 0.36, lz);
+      laptop.rotation.y = Math.PI / 2; // Facing +X toward PoE switch & core rack
+      tbl.add(laptop);
+      studentAnchors.push(new THREE.Vector3(-2.05 + 0.14, FLOOR_Y + 0.45, tz + lz));
+    });
+
+    root.add(tbl);
+  });
+
+  // ── 4. East: Grounded 5-Tier .xlsx Gradebook Pipeline Rack ──
+  const excelGroup = new THREE.Group();
+  excelGroup.position.set(2.05, FLOOR_Y, 0.15);
+  root.add(excelGroup);
+
+  const excelBase = makeRounded(1.12, 0.16, 1.36, 0.02, excelSlabMat);
+  excelBase.position.y = 0.08;
+  const excelTopCap = makeRounded(1.12, 0.05, 1.36, 0.012, excelRailMat);
+  excelTopCap.position.y = 1.56;
+  excelGroup.add(excelBase, excelTopCap);
+
+  // 4 Vertical brushed-titanium guide pillars supporting all 5 worksheet stages (ZERO floating!)
+  const pillarGeo = track(new THREE.CylinderGeometry(0.024, 0.024, 1.48, 12));
+  [
+    [-0.46, -0.58],
+    [0.46, -0.58],
+    [-0.46, 0.58],
+    [0.46, 0.58],
+  ].forEach(([px, pz]) => {
+    const pil = new THREE.Mesh(pillarGeo, excelRailMat);
+    pil.position.set(px, 0.82, pz);
+    excelGroup.add(pil);
+  });
+
+  const excelSheetTex = track(createExcelSheetTexture(isLow));
+  const excelSheetMat = track(
+    new THREE.MeshBasicMaterial({
+      map: excelSheetTex,
+      color: 0x9fb0c4,
+      toneMapped: false,
+    })
+  );
+
+  const slabGeo = track(new RoundedBoxGeometry(0.96, 0.048, 1.18, bevelSegs, 0.008));
+  const slabs: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    const slab = new THREE.Mesh(slabGeo, i >= 3 ? emeraldLed : excelSlabMat);
+    slab.position.y = 0.28 + i * 0.22;
+    if (i === 4) {
+      // Sorted A–Z spreadsheet preview mounted cleanly on top of the 5th worksheet tier
+      const sheetPlane = new THREE.Mesh(track(new THREE.PlaneGeometry(0.84, 1.04)), excelSheetMat);
+      sheetPlane.rotation.x = -Math.PI / 2;
+      sheetPlane.position.y = 0.026;
+      slab.add(sheetPlane);
+    }
+    excelGroup.add(slab);
+    slabs.push(slab);
+  }
+
+  // ── 5. Structured Multi-Hop Conduits & Signal Packets ──
   const conduits: Array<{
     curve: THREE.CatmullRomCurve3;
     led: THREE.MeshStandardMaterial;
     lineMat: THREE.LineBasicMaterial;
-    group: "students" | "faculty" | "excel";
+    kind: "student-hop" | "peer-broadcast" | "uplink-west" | "faculty-hop" | "uplink-north" | "excel";
   }> = [];
 
   const registerConduit = (
     from: THREE.Vector3,
     to: THREE.Vector3,
     led: THREE.MeshStandardMaterial,
-    group: "students" | "faculty" | "excel",
-    arcHeight = 0.36
+    kind: "student-hop" | "peer-broadcast" | "uplink-west" | "faculty-hop" | "uplink-north" | "excel",
+    arcHeight = 0.22
   ) => {
     const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
     mid.y += arcHeight;
     const curve = new THREE.CatmullRomCurve3([from, mid, to]);
-    const lineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.32 }));
-    conduits.push({ curve, led, lineMat, group });
-    root.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24))), lineMat));
+    const lineMat = track(new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.28 }));
+    conduits.push({ curve, led, lineMat, kind });
+    root.add(new THREE.Line(track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(22))), lineMat));
   };
 
-  // West Arc: 6 Student Device Nodes -> converge INWARD into the middle PC tower
-  const kbGeo = track(new RoundedBoxGeometry(0.42, 0.03, 0.3, 1, 0.006));
-  const scrGeo = track(new RoundedBoxGeometry(0.4, 0.26, 0.022, 1, 0.005));
-  const coreAnchor = new THREE.Vector3(0, 0.38, 0);
+  const clsSwitchAnchor = new THREE.Vector3(-1.22, FLOOR_Y + 0.28, 0.15);
+  const facGatewayAnchor = new THREE.Vector3(0, FLOOR_Y + 0.28, -1.52);
+  const coreSwitchAnchor = new THREE.Vector3(0, FLOOR_Y + 1.56, 0.42);
+  const coreAuthAnchor = new THREE.Vector3(0, FLOOR_Y + 1.28, 0.42);
+  const coreDbAnchor = new THREE.Vector3(0.45, FLOOR_Y + 0.58, 0.15);
 
-  for (let i = 0; i < 6; i++) {
-    const angle = Math.PI * 0.62 + (i / 5) * (Math.PI * 0.76);
-    const x = Math.cos(angle) * 1.72;
-    const z = Math.sin(angle) * 1.6;
-    const dev = new THREE.Group();
-    dev.position.set(x, -0.42, z);
-    dev.lookAt(0, -0.42, 0);
-    const kb = new THREE.Mesh(kbGeo, studentBodyMat);
-    const scr = new THREE.Mesh(scrGeo, studentBodyMat);
-    scr.position.set(0, 0.13, -0.14);
-    scr.rotation.x = -0.22;
-    const glow = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.18, 0.012)), amberLed);
-    glow.position.set(0, 0.13, -0.125);
-    dev.add(kb, scr, glow);
-    root.add(dev);
-    registerConduit(new THREE.Vector3(x, -0.28, z), coreAnchor, amberLed, "students", 0.36);
-  }
+  // Student laptops -> Classroom PoE Switch
+  studentAnchors.forEach((sa) => registerConduit(sa, clsSwitchAnchor, amberLed, "student-hop", 0.2));
+  // Study Circle peer-broadcast arcs (Laptop -> AP Disc -> Classmates)
+  const apTop = new THREE.Vector3(-1.22, FLOOR_Y + 0.59, 0.15);
+  studentAnchors.slice(1).forEach((sa) => registerConduit(apTop, sa, amberLed, "peer-broadcast", 0.28));
+  // Classroom Switch -> 42U Core Switch
+  registerConduit(clsSwitchAnchor, coreSwitchAnchor, cobaltLed, "uplink-west", 0.34);
 
-  // North: 2 Faculty Dual-Monitor Consoles -> converge INWARD into the middle PC tower
-  const deskGeo = track(new RoundedBoxGeometry(0.76, 0.06, 0.42, 1, 0.01));
-  const fMonGeo = track(new RoundedBoxGeometry(0.32, 0.22, 0.028, 1, 0.006));
-  const fGlowGeo = track(new THREE.BoxGeometry(0.26, 0.15, 0.012));
-  [-0.86, 0.86].forEach((x) => {
-    const fc = new THREE.Group();
-    fc.position.set(x, -0.32, -1.48);
-    const desk = new THREE.Mesh(deskGeo, facultyBodyMat);
-    [-0.18, 0.18].forEach((ox) => {
-      const m = new THREE.Mesh(fMonGeo, facultyBodyMat);
-      m.position.set(ox, 0.18, -0.06);
-      m.rotation.y = ox < 0 ? 0.12 : -0.12;
-      const g = new THREE.Mesh(fGlowGeo, coralLed);
-      g.position.set(0, 0, 0.018);
-      m.add(g);
-      fc.add(m);
-    });
-    fc.add(desk);
-    root.add(fc);
-    registerConduit(new THREE.Vector3(x, -0.15, -1.35), coreAnchor, coralLed, "faculty", 0.42);
-  });
+  // Faculty dual-monitor desks -> Faculty Gateway -> 42U Core Auth Blade
+  facultyAnchors.forEach((fa) => registerConduit(fa, facGatewayAnchor, coralLed, "faculty-hop", 0.18));
+  registerConduit(facGatewayAnchor, coreAuthAnchor, cobaltLed, "uplink-north", 0.3);
 
-  // East: 5-Slab A–Z .xlsx Gradebook Stack <- receives routed exports from middle PC tower
-  const excelGroup = new THREE.Group();
-  excelGroup.position.set(1.72, -0.22, 0.12);
-  root.add(excelGroup);
-  const slabGeo = track(new RoundedBoxGeometry(0.92, 0.055, 1.18, bevelSegs, 0.01));
-  const slabs: THREE.Mesh[] = [];
-  for (let i = 0; i < 5; i++) {
-    const slab = new THREE.Mesh(slabGeo, i >= 3 ? emeraldLed : excelSlabMat);
-    slab.position.y = i * 0.16;
-    excelGroup.add(slab);
-    slabs.push(slab);
-  }
-  registerConduit(coreAnchor, new THREE.Vector3(1.58, 0.18, 0.12), emeraldLed, "excel", 0.36);
+  // Dual redundant fiber conduits: NVMe DB Array -> East 5-Tier .xlsx Pipeline Rack
+  registerConduit(coreDbAnchor, new THREE.Vector3(1.52, FLOOR_Y + 0.45, -0.05), emeraldLed, "excel", 0.2);
+  registerConduit(coreDbAnchor, new THREE.Vector3(1.52, FLOOR_Y + 0.72, 0.35), emeraldLed, "excel", 0.26);
 
-  const pulseGeo = track(new THREE.SphereGeometry(0.032, 8, 8));
+  const pulseGeo = track(new THREE.SphereGeometry(0.028, 8, 8));
   const pulses = conduits.map((c, i) => {
     const mesh = new THREE.Mesh(pulseGeo, c.led);
     root.add(mesh);
-    return { mesh, ...c, speed: 0.36 + (i % 3) * 0.08, phase: (i * 0.19) % 1 };
+    return { mesh, ...c, speed: 0.34 + (i % 3) * 0.08, phase: (i * 0.17) % 1 };
   });
 
   let elapsed = 0;
@@ -232,48 +575,50 @@ export function createNetworkArtifact(quality: QualityTier): ExhibitionArtifact 
       const facultyH = computeZoneHighlight("network", p, ["faculty"]);
       const excelH = computeZoneHighlight("network", p, ["excel"]);
 
-      // Keep student/faculty inbound streams subtly active during core fly-in too
       const studEff = Math.max(studentsH, coreH * 0.72);
       const facEff = Math.max(facultyH, coreH * 0.65);
-      applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, coreH);
-      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, studEff);
-      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, facEff);
-      applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, excelH);
 
-      // Tint the actual 3D body of each focused unit (monochrome 0 when unfocused)
-      applyBodyTint(towerFrameMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.22);
-      applyBodyTint(towerBrushedMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.26);
+      applyFocus(cobaltLed, HARDWARE_ACCENTS.cobalt.num, coreH, 0.92);
+      applyFocus(amberLed, HARDWARE_ACCENTS.amber.num, studEff, 0.92);
+      applyFocus(coralLed, HARDWARE_ACCENTS.coral.num, facEff, 0.92);
+      applyFocus(emeraldLed, HARDWARE_ACCENTS.emerald.num, excelH, 0.92);
+
+      // Focus-only satin body tinting (monochrome 0 on 01 / CAMPUS GRID)
+      applyBodyTint(rackFrameMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.22);
+      applyBodyTint(rackBrushedMat, HARDWARE_ACCENTS.cobalt.num, coreH, 0.26);
       applyBodyTint(studentBodyMat, HARDWARE_ACCENTS.amber.num, studEff, 0.24);
       applyBodyTint(facultyBodyMat, HARDWARE_ACCENTS.coral.num, facEff, 0.24);
-      applyBodyTint(excelSlabMat, HARDWARE_ACCENTS.emerald.num, excelH, 0.26);
+      applyBodyTint(excelSlabMat, HARDWARE_ACCENTS.emerald.num, excelH, 0.24);
+      applyBodyTint(excelRailMat, HARDWARE_ACCENTS.emerald.num, excelH, 0.2);
 
-      if (!reducedMotion) {
-        coreBand.rotation.z += dt * 0.42;
-        coreRing.rotation.z -= dt * 0.22;
-      }
-
-      const stackExpand = smoothstep(0.6, 0.92, p);
+      // Animate 5 worksheet tiers smoothly along the 4 fixed guide pillars
+      const stackExpand = smoothstep(0.62, 0.92, p);
       slabs.forEach((slab, i) => {
-        slab.position.y = i * (0.14 + stackExpand * 0.14);
-        slab.position.z = stackExpand * (i - 2) * 0.09;
+        slab.position.y = 0.26 + i * (0.19 + stackExpand * 0.08);
       });
 
       pulses.forEach((item) => {
-        const h =
-          item.group === "students"
-            ? Math.max(studentsH, coreH * 0.72)
-            : item.group === "faculty"
-            ? Math.max(facultyH, coreH * 0.65)
-            : excelH;
-        const hex =
-          item.group === "students"
-            ? HARDWARE_ACCENTS.amber.num
-            : item.group === "faculty"
-            ? HARDWARE_ACCENTS.coral.num
-            : HARDWARE_ACCENTS.emerald.num;
+        let h = 0;
+        let hex: number = HARDWARE_ACCENTS.cobalt.num;
+        if (item.kind === "student-hop") {
+          h = studEff;
+          hex = HARDWARE_ACCENTS.amber.num;
+        } else if (item.kind === "peer-broadcast") {
+          h = studentsH;
+          hex = HARDWARE_ACCENTS.amber.num;
+        } else if (item.kind === "uplink-west" || item.kind === "uplink-north") {
+          h = coreH;
+          hex = HARDWARE_ACCENTS.cobalt.num;
+        } else if (item.kind === "faculty-hop") {
+          h = facEff;
+          hex = HARDWARE_ACCENTS.coral.num;
+        } else if (item.kind === "excel") {
+          h = excelH;
+          hex = HARDWARE_ACCENTS.emerald.num;
+        }
         tmpColor.setHex(hex);
         item.lineMat.color.setHex(0x334155).lerp(tmpColor, h);
-        item.lineMat.opacity = 0.2 + h * 0.5;
+        item.lineMat.opacity = 0.16 + h * 0.52;
         item.mesh.visible = h > 0.08;
         item.curve.getPointAt((elapsed * item.speed + item.phase) % 1, item.mesh.position);
       });

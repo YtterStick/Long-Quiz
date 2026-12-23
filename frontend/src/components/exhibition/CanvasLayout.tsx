@@ -33,6 +33,7 @@ interface ExhibitionContextValue {
   progressRef: React.MutableRefObject<number>;
   uiProgress: number;
   setUiProgress: (p: number) => void;
+  setHandoffZoom: (zoom: number) => void;
   navigateWithCurtain: (href: string, label: string, targetView?: ArtifactViewId) => void;
   jumpToStep: (index: number) => void;
   scrollToSection: (selector: string) => void;
@@ -79,6 +80,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const directorRef = useRef<SceneDirectorHandle | null>(null);
   const progressRef = useRef<number>(authScreen ? 0.52 : 0);
+  const handoffZoomRef = useRef<number>(0);
   const scrollActionsRef = useRef<ScrollActions | null>(null);
   const transitionTimerRef = useRef<number[]>([]);
 
@@ -138,6 +140,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
         container: host,
         initialView: effectiveView,
         progressRef,
+        handoffZoomRef,
         telemetryRef,
         onLoadProgress: (pct) => {
           setLoadProgress(pct);
@@ -152,6 +155,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
         setPreloaderDone(true);
       }
     } else {
+      handoffZoomRef.current = 0;
       directorRef.current.setView(effectiveView);
       if (authScreen) {
         progressRef.current = 0.52;
@@ -227,6 +231,10 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
     reticleVisibleRef.current = active;
   }, []);
 
+  const setHandoffZoom = useCallback((zoom: number) => {
+    handoffZoomRef.current = Math.max(0, Math.min(1, zoom));
+  }, []);
+
   const openInspectModal = useCallback((chapter: ViewChapter) => {
     AudioEngine.playChapterSnap(chapter.index);
     reticleVisibleRef.current = false;
@@ -248,6 +256,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
       setCurtain({ visible: true, label });
 
       const t1 = window.setTimeout(() => {
+        handoffZoomRef.current = 0;
         if (targetView && directorRef.current) {
           progressRef.current = 0;
           setUiProgress(0);
@@ -286,6 +295,7 @@ export function CanvasLayout({ children }: { children: React.ReactNode }) {
     progressRef,
     uiProgress,
     setUiProgress,
+    setHandoffZoom,
     navigateWithCurtain,
     jumpToStep,
     scrollToSection,
