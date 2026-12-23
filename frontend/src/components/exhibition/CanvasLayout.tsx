@@ -55,7 +55,7 @@ export function useExhibition(): ExhibitionContextValue {
 const NAV_ITEMS = [
   { num: "00", label: "Core Workstation", href: "/", targetView: "intro" as ArtifactViewId },
   { num: "01", label: "The Network", href: "/network", targetView: "network" as ArtifactViewId },
-  { num: "02", label: "Purpose & Developer", href: "/about", targetView: "purpose" as ArtifactViewId },
+  { num: "02", label: "About & Creator", href: "/about", targetView: "purpose" as ArtifactViewId },
   { num: "03", label: "Sign In", href: "/login", targetView: "purpose" as ArtifactViewId },
 ];
 
