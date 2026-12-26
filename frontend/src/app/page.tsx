@@ -277,9 +277,9 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#D6D3CD]">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" className="flex items-center gap-2 shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50">
-              <ExamIcon className="h-[26px] w-[26px] shrink-0" />
-              <span className="font-display text-[17px] font-semibold tracking-[-0.03em] text-[#18181B] leading-none">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <ExamIcon className="h-7 w-7 shrink-0" />
+              <span className="font-display text-base font-bold tracking-[-0.02em] text-[#18181B]">
                 Evalo
               </span>
             </Link>

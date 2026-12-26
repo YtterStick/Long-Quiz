@@ -90,9 +90,9 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#F4F4F5] flex items-center justify-center px-6 py-20 antialiased">
       <main className="w-full max-w-md rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-8 sm:p-10 space-y-6">
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50">
-            <ExamIcon className="h-[26px] w-[26px] shrink-0" />
-            <span className="font-display text-[17px] font-semibold tracking-[-0.03em] leading-none">Evalo</span>
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <ExamIcon className="h-7 w-7 shrink-0" />
+            <span className="font-display text-lg font-bold tracking-[-0.02em]">Evalo</span>
           </Link>
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
             <ShieldCheck className="h-3.5 w-3.5 text-neutral-500" />

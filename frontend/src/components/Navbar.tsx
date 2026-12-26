@@ -245,11 +245,11 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={homeHref}
-              className="flex items-center gap-2 shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/50"
+              className="flex items-center gap-2.5 shrink-0"
               title="Go to Dashboard"
             >
-              <ExamIcon className="h-[26px] w-[26px] shrink-0" />
-              <span className="font-display text-[17px] font-semibold tracking-[-0.03em] text-zinc-950 dark:text-zinc-100 leading-none">
+              <ExamIcon className="h-7 w-7 shrink-0" />
+              <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-100 leading-none">
                 Evalo
               </span>
             </Link>
