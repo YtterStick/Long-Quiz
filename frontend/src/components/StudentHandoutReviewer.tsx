@@ -42,7 +42,9 @@ import {
   Send,
   ExternalLink,
   Lock,
+  MoreHorizontal,
 } from "lucide-react";
+import { ModalShell } from "@/components/ui/ModalShell";
 import { ExamIcon } from "@/components/ui/ExamIcon";
 import { SkeletonDeckGenerating } from "@/components/ui/Skeleton";
 import {
@@ -384,12 +386,38 @@ export function StudentHandoutReviewer() {
   // Folder states
   const [folders, setFolders] = useState<StudyFolder[]>(DEFAULT_FOLDERS);
   const [selectedFolderId, setSelectedFolderId] = useState<string>("all");
+  const [generatorFolderId, setGeneratorFolderId] = useState<string>("general");
+  const [folderMenuOpenId, setFolderMenuOpenId] = useState<string | null>(null);
+  const [renameFolderTarget, setRenameFolderTarget] = useState<StudyFolder | null>(null);
+  const [renameFolderValue, setRenameFolderValue] = useState("");
+  const [renameDeckTarget, setRenameDeckTarget] = useState<any | null>(null);
+  const [renameDeckValue, setRenameDeckValue] = useState("");
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderColor, setNewFolderColor] = useState<StudyFolder["color"]>("steel");
   const [movingDeck, setMovingDeck] = useState<any | null>(null);
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<StudyFolder | null>(null);
   const [deckSearchQuery, setDeckSearchQuery] = useState("");
+
+  // Fresh quiz set generation & Inline Deck Editor states
+  const [freshQuizLoading, setFreshQuizLoading] = useState(false);
+  const [freshQuizModalOpen, setFreshQuizModalOpen] = useState(false);
+  const [isEditingInline, setIsEditingInline] = useState(false);
+  const [editorTitle, setEditorTitle] = useState("");
+  const [editorFolderId, setEditorFolderId] = useState("general");
+  const [editorTab, setEditorTab] = useState<"flashcards" | "quiz" | "pointers">("flashcards");
+  const [editorFlashcards, setEditorFlashcards] = useState<ReviewerFlashcard[]>([]);
+  const [editorQuizCards, setEditorQuizCards] = useState<ReviewerQuizCard[]>([]);
+  const [editorTopics, setEditorTopics] = useState<
+    Array<{
+      topic_name: string;
+      description: string;
+      key_terms: Array<{ term: string; definition: string }>;
+      bullet_points: string[];
+      exam_tips: string[];
+    }>
+  >([]);
+  const [editorSaving, setEditorSaving] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -729,23 +757,255 @@ export function StudentHandoutReviewer() {
     showToast(`Folder "${newFolder.name}" created!`);
   };
 
+  const handleRenameFolder = () => {
+    if (!renameFolderTarget || !renameFolderValue.trim()) return;
+    const trimmed = renameFolderValue.trim();
+    const updatedFolders = folders.map((f) =>
+      f.id === renameFolderTarget.id ? { ...f, name: trimmed } : f
+    );
+    setFolders(updatedFolders);
+    try {
+      localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(updatedFolders));
+    } catch {}
+    const updatedDecks = savedDecks.map((d: any) =>
+      d.folder_id === renameFolderTarget.id ? { ...d, folder_name: trimmed } : d
+    );
+    setSavedDecks(updatedDecks);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDecks));
+    } catch {}
+    setRenameFolderTarget(null);
+    setRenameFolderValue("");
+    showToast(`Renamed folder to "${trimmed}"`);
+  };
+
   const handleDeleteFolder = (folder: StudyFolder) => {
+    if (folder.id === "general") return;
     // Safely reassign all decks in this folder to "general" so none are lost
     const updatedDecks = savedDecks.map((d: any) => {
       if (d.folder_id === folder.id) {
-        return { ...d, folder_id: "general" };
+        const updatedDeck = { ...d, folder_id: "general", folder_name: "General" };
+        if (d.id) {
+          studentApi.updateCustomDeck(d.id, { deck_data: updatedDeck }).catch(() => {});
+        }
+        return updatedDeck;
       }
       return d;
     });
     setSavedDecks(updatedDecks);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDecks));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDecks));
+    } catch {}
 
     const updatedFolders = folders.filter((f) => f.id !== folder.id);
     setFolders(updatedFolders);
-    localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(updatedFolders));
-    setSelectedFolderId("all");
+    try {
+      localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(updatedFolders));
+    } catch {}
+    if (selectedFolderId === folder.id) {
+      setSelectedFolderId("all");
+    }
     setDeleteFolderTarget(null);
     showToast(`Folder "${folder.name}" deleted. Decks moved to General.`);
+  };
+
+  const handleRenameDeck = async () => {
+    if (!renameDeckTarget || !renameDeckValue.trim()) return;
+    const newTitle = renameDeckValue.trim();
+    const oldTitle = renameDeckTarget.title;
+    if (newTitle === oldTitle) {
+      setRenameDeckTarget(null);
+      return;
+    }
+    let updatedTarget: any = null;
+    const updated = savedDecks.map((d: any) => {
+      if (d.title === oldTitle) {
+        updatedTarget = { ...d, title: newTitle };
+        return updatedTarget;
+      }
+      return d;
+    });
+    setSavedDecks(updated);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {}
+    if (activeDeck?.title === oldTitle && updatedTarget) {
+      setActiveDeck(updatedTarget);
+    }
+    setRenameDeckTarget(null);
+    setRenameDeckValue("");
+    showToast(`Renamed deck to "${newTitle}"`);
+    if (updatedTarget?.id) {
+      try {
+        await studentApi.updateCustomDeck(updatedTarget.id, {
+          title: newTitle,
+          deck_data: updatedTarget,
+        });
+      } catch {}
+    }
+  };
+
+  const openInlineEditor = (deck: GeneratedReviewerDeck) => {
+    setActiveDeck(deck);
+    setEditorTitle(deck.title || "");
+    setEditorFolderId((deck as any).folder_id || "general");
+    setEditorFlashcards(
+      (deck.flashcards || []).map((c) => ({ ...c }))
+    );
+    setEditorQuizCards(
+      (deck.quiz_cards || []).map((q, idx) => ({
+        ...q,
+        question_number: q.question_number || idx + 1,
+        options: { ...q.options },
+      }))
+    );
+    setEditorTopics(
+      (deck.topics || []).map((t) => ({
+        topic_name: t.topic_name || "",
+        description: t.description || "",
+        key_terms: [...(t.key_terms || [])],
+        bullet_points: [...(t.bullet_points || [])],
+        exam_tips: [...(t.exam_tips || [])],
+      }))
+    );
+    setEditorTab("flashcards");
+    setIsEditingInline(true);
+    setView("study");
+    scrollToTop();
+  };
+
+  const saveInlineEditor = async () => {
+    if (!activeDeck) return;
+    const trimmedTitle = editorTitle.trim() || activeDeck.title || "Untitled Deck";
+    setEditorSaving(true);
+    try {
+      const folderObj = folders.find((f) => f.id === editorFolderId);
+      const normalizedQuiz = editorQuizCards
+        .filter((q) => q.question.trim())
+        .map((q, idx) => ({
+          ...q,
+          question_number: idx + 1,
+        }));
+      const normalizedCards = editorFlashcards.filter(
+        (c) => c.front.trim() || c.back.trim()
+      );
+      const normalizedTopics = editorTopics.filter(
+        (t) => t.topic_name.trim() || t.description.trim() || t.bullet_points.length > 0
+      );
+      const updatedDeck: any = {
+        ...activeDeck,
+        title: trimmedTitle,
+        folder_id: editorFolderId,
+        folder_name: folderObj?.name || "General",
+        folder_color: folderObj?.color || "steel",
+        flashcards: normalizedCards,
+        quiz_cards: normalizedQuiz,
+        topics: normalizedTopics,
+        total_flashcards: normalizedCards.length,
+        total_quiz_cards: normalizedQuiz.length,
+        total_pointers: normalizedTopics.length,
+      };
+      setActiveDeck(updatedDeck);
+      const updatedList = savedDecks.map((d) =>
+        d.title === activeDeck.title ? updatedDeck : d
+      );
+      setSavedDecks(updatedList);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+      } catch {}
+      if (updatedDeck.id) {
+        await studentApi.updateCustomDeck(updatedDeck.id, {
+          title: trimmedTitle,
+          description: `Study deck • ${normalizedCards.length} cards`,
+          deck_data: updatedDeck,
+        });
+      } else {
+        const cloudRes = await studentApi.createCustomDeck({
+          title: trimmedTitle,
+          description: `Study deck • ${normalizedCards.length} cards`,
+          deck_data: updatedDeck,
+        });
+        if (cloudRes?.id) {
+          updatedDeck.id = cloudRes.id;
+        }
+      }
+      setIsEditingInline(false);
+      showToast("Deck changes saved");
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Failed to save deck changes");
+    } finally {
+      setEditorSaving(false);
+    }
+  };
+
+  const handleGenerateFreshQuizSet = async (mode: "replace" | "append") => {
+    if (!activeDeck || !activeDeck.source_text) return;
+    setFreshQuizModalOpen(false);
+    setFreshQuizLoading(true);
+    try {
+      const existingStems = (activeDeck.quiz_cards || []).map((q) => q.question);
+      const res = await studentApi.generateFreshQuizSet({
+        source_text: activeDeck.source_text,
+        exclude_stems: existingStems,
+        question_count: 15,
+        title: activeDeck.title,
+      });
+      const incoming: ReviewerQuizCard[] = (res.quiz_questions || []).map((q, idx) => {
+        const key = (["A", "B", "C", "D"].includes(q.correct_option)
+          ? q.correct_option
+          : "A") as "A" | "B" | "C" | "D";
+        const opts = {
+          A: q.options?.A || "",
+          B: q.options?.B || "",
+          C: q.options?.C || "",
+          D: q.options?.D || "",
+        };
+        return {
+          id: `fresh-${Date.now()}-${idx}`,
+          question_number: idx + 1,
+          question: q.question_text,
+          options: opts,
+          correct_option: key,
+          correct_answer_text: opts[key] || "",
+          explanation: q.explanation || "",
+        };
+      });
+      if (incoming.length === 0) {
+        showToast("No additional unique questions could be generated from this handout.");
+        return;
+      }
+      const nextCards =
+        mode === "append"
+          ? [...(activeDeck.quiz_cards || []), ...incoming].map((q, i) => ({
+              ...q,
+              question_number: i + 1,
+            }))
+          : incoming;
+      const updatedDeck: GeneratedReviewerDeck = {
+        ...activeDeck,
+        quiz_cards: nextCards,
+        total_quiz_cards: nextCards.length,
+      };
+      setActiveDeck(updatedDeck);
+      saveDeckToStorage(updatedDeck, (activeDeck as any).folder_id);
+      if (mode === "replace") {
+        setCurrentQuizIndex(0);
+        setSelectedAnswers({});
+        setQuizFinished(false);
+      } else {
+        setCurrentQuizIndex((activeDeck.quiz_cards || []).length);
+        setQuizFinished(false);
+      }
+      showToast(
+        mode === "replace"
+          ? `Generated ${incoming.length} fresh quiz questions`
+          : `Added ${incoming.length} new questions to quiz`
+      );
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Failed to generate fresh questions");
+    } finally {
+      setFreshQuizLoading(false);
+    }
   };
 
   const moveDeckToFolder = async (deckTitle: string, targetFolderId: string) => {
@@ -938,8 +1198,16 @@ export function StudentHandoutReviewer() {
       }
 
       const cleanedResult = sanitizeReviewerDeckClient(result);
-      setActiveDeck(cleanedResult);
-      saveDeckToStorage(cleanedResult);
+      const targetFolder = generatorFolderId || (selectedFolderId !== "all" ? selectedFolderId : "general");
+      const folderObj = folders.find((f) => f.id === targetFolder);
+      const deckWithFolder: any = {
+        ...cleanedResult,
+        folder_id: targetFolder,
+        folder_name: folderObj?.name || "General",
+        folder_color: folderObj?.color || "steel",
+      };
+      setActiveDeck(deckWithFolder);
+      saveDeckToStorage(deckWithFolder, targetFolder);
       fetchQuotaAndShared();
 
       // Clear generator inputs so next time "Generate from handout" is opened it is fresh
@@ -1297,7 +1565,347 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
       {/* ════════════════════════════════════════════════════════════ */}
       {/* STUDY VIEW — focused, one deck at a time                      */}
       {/* ════════════════════════════════════════════════════════════ */}
-      {view === "study" && activeDeck && !loading ? (
+      {view === "study" && activeDeck && !loading && isEditingInline ? (
+        <div className="space-y-4 rv-fade">
+          {/* Sticky Edit Header */}
+          <div className="sticky top-14 z-20 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-sm p-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <input
+                  type="text"
+                  value={editorTitle}
+                  onChange={(e) => setEditorTitle(e.target.value)}
+                  placeholder="Deck title"
+                  className="flex-1 min-w-0 rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                />
+                <select
+                  value={editorFolderId}
+                  onChange={(e) => setEditorFolderId(e.target.value)}
+                  aria-label="Deck folder"
+                  className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 font-mono text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                >
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-center justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingInline(false)}
+                  disabled={editorSaving}
+                  className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-3.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={saveInlineEditor}
+                  disabled={editorSaving}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-1.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {editorSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                  Save Changes
+                </button>
+              </div>
+            </div>
+
+            {/* Underline Editor Tabs */}
+            <div className="mt-3 flex items-center gap-6 border-t border-neutral-200 dark:border-neutral-800 pt-2.5">
+              {(
+                [
+                  { id: "flashcards", label: `Flashcards (${editorFlashcards.length})` },
+                  { id: "quiz", label: `Quiz Questions (${editorQuizCards.length})` },
+                  { id: "pointers", label: `Pointers (${editorTopics.length})` },
+                ] as const
+              ).map((t) => {
+                const active = editorTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setEditorTab(t.id)}
+                    className={`pb-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                      active
+                        ? "border-[#111111] dark:border-[#FAFAFA] text-[#111111] dark:text-[#FAFAFA]"
+                        : "border-transparent text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Flashcards Editor */}
+          {editorTab === "flashcards" && (
+            <section className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 sm:p-5 space-y-3">
+              <div className="hidden sm:grid sm:grid-cols-[1fr_1fr_36px] gap-3 px-1 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+                <span>Front / Term</span>
+                <span>Back / Definition</span>
+                <span />
+              </div>
+              {editorFlashcards.length === 0 ? (
+                <div className="rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 p-6 text-center text-xs text-neutral-500">
+                  No flashcards yet. Add one below.
+                </div>
+              ) : (
+                <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                  {editorFlashcards.map((card, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_36px] gap-2.5 py-3 first:pt-0 last:pb-0 items-start"
+                    >
+                      <input
+                        type="text"
+                        value={card.front}
+                        onChange={(e) => {
+                          const next = [...editorFlashcards];
+                          next[idx] = { ...next[idx], front: e.target.value };
+                          setEditorFlashcards(next);
+                        }}
+                        placeholder="Front / Term"
+                        className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                      />
+                      <textarea
+                        rows={2}
+                        value={card.back}
+                        onChange={(e) => {
+                          const next = [...editorFlashcards];
+                          next[idx] = { ...next[idx], back: e.target.value };
+                          setEditorFlashcards(next);
+                        }}
+                        placeholder="Back / Definition"
+                        className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditorFlashcards((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label="Delete flashcard"
+                        className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  setEditorFlashcards((prev) => [
+                    ...prev,
+                    { id: `card-${Date.now()}`, front: "", back: "", category: "General" },
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Flashcard
+              </button>
+            </section>
+          )}
+
+          {/* Quiz Questions Editor */}
+          {editorTab === "quiz" && (
+            <section className="space-y-3">
+              {editorQuizCards.map((q, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-neutral-500">
+                      Q{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditorQuizCards((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-medium text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={q.question}
+                    onChange={(e) => {
+                      const next = [...editorQuizCards];
+                      next[idx] = { ...next[idx], question: e.target.value };
+                      setEditorQuizCards(next);
+                    }}
+                    placeholder="Question stem..."
+                    className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(["A", "B", "C", "D"] as const).map((optKey) => {
+                      const isKey = q.correct_option === optKey;
+                      return (
+                        <div
+                          key={optKey}
+                          className={`flex items-center gap-2 rounded-md border p-1.5 transition-colors ${
+                            isKey
+                              ? "border-[#111111] dark:border-[#FAFAFA] bg-neutral-50 dark:bg-neutral-900"
+                              : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B]"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...editorQuizCards];
+                              next[idx] = { ...next[idx], correct_option: optKey };
+                              setEditorQuizCards(next);
+                            }}
+                            title={`Mark ${optKey} as correct answer`}
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-bold transition-colors cursor-pointer ${
+                              isKey
+                                ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                : "border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            }`}
+                          >
+                            {optKey}
+                          </button>
+                          <input
+                            type="text"
+                            value={q.options[optKey] || ""}
+                            onChange={(e) => {
+                              const next = [...editorQuizCards];
+                              next[idx] = {
+                                ...next[idx],
+                                options: { ...next[idx].options, [optKey]: e.target.value },
+                              };
+                              setEditorQuizCards(next);
+                            }}
+                            placeholder={`Choice ${optKey}`}
+                            className="flex-1 min-w-0 bg-transparent text-xs text-[#111111] dark:text-[#FAFAFA] focus:outline-none"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <input
+                    type="text"
+                    value={q.explanation || ""}
+                    onChange={(e) => {
+                      const next = [...editorQuizCards];
+                      next[idx] = { ...next[idx], explanation: e.target.value };
+                      setEditorQuizCards(next);
+                    }}
+                    placeholder="Optional explanation..."
+                    className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-300 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  setEditorQuizCards((prev) => [
+                    ...prev,
+                    {
+                      id: `quiz-${Date.now()}`,
+                      question_number: prev.length + 1,
+                      question: "",
+                      options: { A: "", B: "", C: "", D: "" },
+                      correct_option: "A",
+                      correct_answer_text: "",
+                      explanation: "",
+                    },
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Question
+              </button>
+            </section>
+          )}
+
+          {/* Pointers Editor */}
+          {editorTab === "pointers" && (
+            <section className="space-y-3">
+              {editorTopics.map((topic, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-4 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-neutral-500">
+                      Topic {idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditorTopics((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-medium text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={topic.topic_name}
+                    onChange={(e) => {
+                      const next = [...editorTopics];
+                      next[idx] = { ...next[idx], topic_name: e.target.value };
+                      setEditorTopics(next);
+                    }}
+                    placeholder="Topic name"
+                    className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                  />
+                  <textarea
+                    rows={2}
+                    value={topic.description}
+                    onChange={(e) => {
+                      const next = [...editorTopics];
+                      next[idx] = { ...next[idx], description: e.target.value };
+                      setEditorTopics(next);
+                    }}
+                    placeholder="Summary"
+                    className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                  />
+                  <textarea
+                    rows={3}
+                    value={topic.bullet_points.join("\n")}
+                    onChange={(e) => {
+                      const next = [...editorTopics];
+                      next[idx] = {
+                        ...next[idx],
+                        bullet_points: e.target.value.split("\n"),
+                      };
+                      setEditorTopics(next);
+                    }}
+                    placeholder="One key point per line..."
+                    className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-1.5 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  setEditorTopics((prev) => [
+                    ...prev,
+                    { topic_name: "", description: "", key_terms: [], bullet_points: [], exam_tips: [] },
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Topic
+              </button>
+            </section>
+          )}
+        </div>
+      ) : view === "study" && activeDeck && !loading ? (
         <div className="space-y-4 rv-fade">
           {/* Deck Header */}
           <section className="rounded-lg border border-border-default bg-surface-raised p-4 sm:p-6 shadow-sm space-y-4">
@@ -1343,14 +1951,11 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 <button
                   id="reviewer-edit-deck"
                   type="button"
-                  onClick={() => {
-                    setEditingDeck(activeDeck);
-                    setCustomModalOpen(true);
-                  }}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-default px-3 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                  onClick={() => openInlineEditor(activeDeck)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-3 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
-                  <Edit3 className="h-4 w-4 text-steel" />
-                  Edit
+                  <Edit3 className="h-3.5 w-3.5 text-neutral-500" />
+                  Edit Deck
                 </button>
                 <button
                   id="reviewer-share-deck"
@@ -1870,18 +2475,34 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         Question {currentQuizIndex + 1}
                         <span className="font-normal text-text-muted"> of {totalQuiz}</span>
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {activeDeck.source_text && (
+                          <button
+                            type="button"
+                            id="reviewer-generate-fresh-quiz"
+                            disabled={freshQuizLoading}
+                            onClick={() => setFreshQuizModalOpen(true)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-3 py-1 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            {freshQuizLoading ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3.5 w-3.5 text-neutral-500" />
+                            )}
+                            <span>{freshQuizLoading ? "Generating..." : "Generate New Question Set"}</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           id="reviewer-quiz-shuffle"
                           onClick={shuffleQuiz}
-                          className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-subtle border border-border-default hover:bg-surface-muted text-xs font-semibold text-text-secondary hover:text-text-primary transition-all cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-subtle border border-border-default hover:bg-surface-muted text-xs font-semibold text-text-secondary hover:text-text-primary transition-all cursor-pointer"
                           title="Shuffle quiz questions and multiple-choice options"
                         >
-                          <Shuffle className="h-3.5 w-3.5 text-steel" />
-                          <span>Shuffle Questions &amp; Choices</span>
+                          <Shuffle className="h-3.5 w-3.5 text-neutral-500" />
+                          <span>Shuffle</span>
                         </button>
-                        <span className="text-text-muted text-xs">{answeredCount} answered</span>
+                        <span className="font-mono text-xs tabular-nums text-text-muted">{answeredCount} answered</span>
                       </div>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
@@ -2060,7 +2681,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                         <button
                           id="reviewer-quiz-retake"
                           type="button"
@@ -2069,7 +2690,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             setCurrentQuizIndex(0);
                             setQuizFinished(false);
                           }}
-                          className="flex h-12 items-center justify-center gap-2 rounded-lg border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                          className="flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4" />
                           Retake quiz
@@ -2078,15 +2699,30 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                           id="reviewer-quiz-shuffle-retake"
                           type="button"
                           onClick={shuffleQuiz}
-                          className="rv-btn-primary flex h-12 items-center justify-center gap-2 rounded-lg text-sm font-semibold shadow-md cursor-pointer"
+                          className="flex h-11 items-center justify-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition cursor-pointer"
                         >
                           <Shuffle className="h-4 w-4" />
                           Shuffle &amp; Retake
                         </button>
+                        {activeDeck.source_text && (
+                          <button
+                            type="button"
+                            disabled={freshQuizLoading}
+                            onClick={() => setFreshQuizModalOpen(true)}
+                            className="flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition disabled:opacity-50 cursor-pointer"
+                          >
+                            {freshQuizLoading ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-4 w-4 text-neutral-500" />
+                            )}
+                            Generate New Set
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setActiveTab("flashcards")}
-                          className="flex h-12 items-center justify-center gap-2 rounded-lg border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                          className="flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
                         >
                           <Layers className="h-4 w-4" />
                           Review flashcards
@@ -2144,292 +2780,289 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 <button
                   id="reviewer-toggle-generator"
                   type="button"
-                  onClick={() => setGeneratorOpen((o) => !o)}
-                  aria-expanded={generatorOpen}
+                  onClick={() => {
+                    setGeneratorFolderId(selectedFolderId !== "all" ? selectedFolderId : "general");
+                    setGeneratorOpen(true);
+                  }}
                   className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                 >
-                  {generatorOpen ? <X className="h-3.5 w-3.5" /> : <UploadCloud className="h-3.5 w-3.5" />}
-                  <span>{generatorOpen ? "Close generator" : "Generate from handout"}</span>
+                  <UploadCloud className="h-3.5 w-3.5" />
+                  <span>Generate from handout</span>
                 </button>
               </div>
             </div>
           </section>
 
-          {/* Generator Panel */}
-          {generatorOpen && (
-            <section
-              id="reviewer-generator"
-              className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 sm:p-6 space-y-4 rv-fade"
-            >
-              <div>
-                <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA]">
-                  New reviewer
-                </h3>
-                <p className="mt-0.5 text-xs text-neutral-500">Choose how you want to add your lesson.</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 dark:bg-neutral-900 p-1 border border-neutral-200 dark:border-neutral-800">
-                {(
-                  [
-                    { id: "file", label: "Upload file", icon: UploadCloud },
-                    { id: "text", label: "Paste notes", icon: FileText },
-                  ] as const
-                ).map((m) => {
-                  const Icon = m.icon;
-                  const isActive = inputMode === m.id;
-                  return (
+          {/* Generator Modal (<ModalShell />) */}
+          {(() => {
+            const isGenerateDisabled =
+              loading ||
+              (quotaInfo !== null && quotaInfo.remaining <= 0) ||
+              (inputMode === "file" && selectedFiles.length === 0) ||
+              (inputMode === "text" && !rawText.trim());
+            return (
+              <ModalShell
+                isOpen={generatorOpen}
+                onClose={() => {
+                  if (!loading) setGeneratorOpen(false);
+                }}
+                disableDismiss={loading}
+                title="Generate from Handout"
+                subtitle="Upload 1–3 handouts or paste lecture notes."
+                maxWidth="2xl"
+                footer={
+                  <>
                     <button
-                      key={m.id}
-                      id={`reviewer-mode-${m.id}`}
                       type="button"
-                      onClick={() => setInputMode(m.id)}
-                      className={`flex min-h-9 items-center justify-center gap-2 rounded text-xs font-semibold transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 shadow-xs"
-                          : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white border border-transparent"
+                      onClick={() => setGeneratorOpen(false)}
+                      disabled={loading}
+                      className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      id="reviewer-generate"
+                      type="button"
+                      onClick={handleGenerate}
+                      disabled={isGenerateDisabled}
+                      className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors ${
+                        isGenerateDisabled
+                          ? "bg-neutral-100 dark:bg-neutral-900 text-neutral-400 dark:text-neutral-600 border border-neutral-200 dark:border-neutral-800 cursor-not-allowed"
+                          : "bg-[#111111] dark:bg-[#FAFAFA] text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] cursor-pointer"
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5 text-neutral-500" />
-                      {m.label}
+                      {loading ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Generating...
+                        </>
+                      ) : quotaInfo && quotaInfo.remaining <= 0 ? (
+                        <>
+                          <Timer className="h-3.5 w-3.5" />
+                          Quota Reached
+                        </>
+                      ) : (
+                        <>
+                          <BookOpen className="h-3.5 w-3.5" />
+                          Generate Reviewer
+                        </>
+                      )}
                     </button>
-                  );
-                })}
-              </div>
-
-              {error && (
-                <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="reviewer-deck-title" className="mb-1.5 block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
-                  Deck title <span className="font-normal text-neutral-500">(optional)</span>
-                </label>
-                <input
-                  id="reviewer-deck-title"
-                  type="text"
-                  placeholder="e.g. Advanced Database – Prelims"
-                  value={deckTitle}
-                  onChange={(e) => setDeckTitle(e.target.value)}
-                  className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3.5 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
-                />
-              </div>
-
-              {inputMode === "file" ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-text-muted">
-                    <span>
-                      Upload 1 to {MAX_HANDOUT_FILES} handouts for this reviewer
-                    </span>
-                    <span className="font-semibold text-text-secondary">
-                      {selectedFiles.length} / {MAX_HANDOUT_FILES} selected
-                    </span>
-                  </div>
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept=".pdf,.txt,.docx,.md"
-                    multiple
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                  {selectedFiles.length > 0 ? (
-                    <div className="space-y-2.5">
-                      {selectedFiles.map((item, idx) => (
-                        <div
-                          key={`${item.file.name}-${idx}`}
-                          className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface-base p-3.5"
-                        >
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-steel-ghost border border-steel-border text-steel font-bold text-xs">
-                            {idx + 1}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[15px] font-semibold text-text-primary">
-                              {item.file.name}
-                            </p>
-                            <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-text-muted">
-                              {(item.file.size / (1024 * 1024)).toFixed(2)} MB
-                              <span aria-hidden>·</span>
-                              <span className="inline-flex items-center gap-1 font-semibold text-sage">
-                                <CheckCircle2 className="h-3.5 w-3.5" /> Ready
-                              </span>
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveHandoutFileIndex(idx);
-                              const isPdf =
-                                item.file.name.toLowerCase().endsWith(".pdf") ||
-                                item.file.type === "application/pdf";
-                              setHandoutViewTab(isPdf ? "pdf" : "text");
-                              setHandoutViewerOpen(true);
-                            }}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-tan-border bg-tan-ghost px-3 text-sm font-semibold text-tan hover:brightness-105 transition cursor-pointer"
-                            title="Preview uploaded handout"
-                          >
-                            <Eye className="h-4 w-4" />
-                            <span>Check Handout</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRemoveFileIndexTarget(idx);
-                              setRemoveFileModalOpen(true);
-                            }}
-                            aria-label={`Remove ${item.file.name}`}
-                            title="Remove uploaded file"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-muted hover:bg-burgundy-ghost hover:text-burgundy transition cursor-pointer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-
-                      {selectedFiles.length < MAX_HANDOUT_FILES && (
+                  </>
+                }
+              >
+                <div id="reviewer-generator" className="space-y-4">
+                  <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 dark:bg-neutral-900 p-1 border border-neutral-200 dark:border-neutral-800">
+                    {(
+                      [
+                        { id: "file", label: "Upload file", icon: UploadCloud },
+                        { id: "text", label: "Paste notes", icon: FileText },
+                      ] as const
+                    ).map((m) => {
+                      const Icon = m.icon;
+                      const isActive = inputMode === m.id;
+                      return (
                         <button
+                          key={m.id}
+                          id={`reviewer-mode-${m.id}`}
+                          type="button"
+                          onClick={() => setInputMode(m.id)}
+                          className={`flex min-h-9 items-center justify-center gap-2 rounded text-xs font-semibold transition-all cursor-pointer ${
+                            isActive
+                              ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 shadow-xs"
+                              : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white border border-transparent"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5 text-neutral-500" />
+                          {m.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {error && (
+                    <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{error}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="reviewer-deck-title" className="mb-1.5 block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                        Deck title <span className="font-normal text-neutral-500">(optional)</span>
+                      </label>
+                      <input
+                        id="reviewer-deck-title"
+                        type="text"
+                        placeholder="e.g. Advanced Database – Prelims"
+                        value={deckTitle}
+                        onChange={(e) => setDeckTitle(e.target.value)}
+                        className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="reviewer-folder-select" className="mb-1.5 block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                        Save to folder
+                      </label>
+                      <select
+                        id="reviewer-folder-select"
+                        value={generatorFolderId}
+                        onChange={(e) => setGeneratorFolderId(e.target.value)}
+                        className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
+                      >
+                        {folders.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {inputMode === "file" ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-xs text-neutral-500">
+                        <span>Upload 1 to {MAX_HANDOUT_FILES} handouts</span>
+                        <span className="font-mono tabular-nums font-medium text-neutral-600 dark:text-neutral-300">
+                          {selectedFiles.length} / {MAX_HANDOUT_FILES} selected
+                        </span>
+                      </div>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        accept=".pdf,.txt,.docx,.md"
+                        multiple
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      {selectedFiles.length > 0 ? (
+                        <div className="space-y-2">
+                          {selectedFiles.map((item, idx) => (
+                            <div
+                              key={`${item.file.name}-${idx}`}
+                              className="flex flex-wrap items-center gap-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-3"
+                            >
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#111113] font-mono text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                                {idx + 1}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                                  {item.file.name}
+                                </p>
+                                <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-neutral-500">
+                                  {(item.file.size / (1024 * 1024)).toFixed(2)} MB · Ready
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRemoveFileIndexTarget(idx);
+                                  setRemoveFileModalOpen(true);
+                                }}
+                                aria-label={`Remove ${item.file.name}`}
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-neutral-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                          {selectedFiles.length < MAX_HANDOUT_FILES && (
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 py-2.5 px-4 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:border-neutral-500 transition cursor-pointer"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              Add another handout ({MAX_HANDOUT_FILES - selectedFiles.length} left)
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          id="reviewer-dropzone"
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-emphasis bg-surface-base/50 py-3 px-4 text-sm font-semibold text-steel hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            setIsDragging(true);
+                          }}
+                          onDragLeave={() => setIsDragging(false)}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            setIsDragging(false);
+                            if (e.dataTransfer.files && e.dataTransfer.files.length > 0 && fileInputRef.current) {
+                              const dt = new DataTransfer();
+                              Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                              fileInputRef.current.files = dt.files;
+                              fileInputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
+                            }
+                          }}
+                          className={`group w-full rounded-lg border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
+                            isDragging
+                              ? "border-[#111111] dark:border-[#FAFAFA] bg-neutral-100 dark:bg-neutral-900"
+                              : "border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#18181B] hover:border-neutral-500 dark:hover:border-neutral-500"
+                          }`}
                         >
-                          <Plus className="h-4 w-4" />
-                          <span>
-                            Add another handout ({MAX_HANDOUT_FILES - selectedFiles.length} slot
-                            {MAX_HANDOUT_FILES - selectedFiles.length === 1 ? "" : "s"} left)
+                          <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-neutral-500">
+                            <UploadCloud className="h-5 w-5" />
+                          </span>
+                          <span className="block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                            Click or drag &amp; drop 1–{MAX_HANDOUT_FILES} handouts
+                          </span>
+                          <span className="mt-1 block text-[11px] text-neutral-500">
+                            PDF, DOCX, TXT or MD · up to {MAX_HANDOUT_FILES} files combined
                           </span>
                         </button>
                       )}
                     </div>
                   ) : (
-                    <button
-                      id="reviewer-dropzone"
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setIsDragging(true);
-                      }}
-                      onDragLeave={() => setIsDragging(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setIsDragging(false);
-                        if (e.dataTransfer.files && e.dataTransfer.files.length > 0 && fileInputRef.current) {
-                          const dt = new DataTransfer();
-                          Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
-                          fileInputRef.current.files = dt.files;
-                          fileInputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
-                        }
-                      }}
-                      className={`group w-full rounded-lg border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
-                        isDragging
-                          ? "border-[#111111] dark:border-[#FAFAFA] bg-neutral-100 dark:bg-neutral-900"
-                          : "border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#18181B] hover:border-neutral-500 dark:hover:border-neutral-500"
-                      }`}
-                    >
-                      <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-neutral-500">
-                        <UploadCloud className="h-5 w-5" />
+                    <div>
+                      <label htmlFor="reviewer-raw-text" className="mb-1.5 block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                        Lecture notes
+                      </label>
+                      <textarea
+                        id="reviewer-raw-text"
+                        rows={6}
+                        placeholder="Paste definitions, module summaries or chapter topics here…"
+                        value={rawText}
+                        onChange={(e) => setRawText(e.target.value)}
+                        className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-3 text-xs leading-relaxed text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
+                      />
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] text-neutral-500 mr-1">Samples:</span>
+                        {(
+                          [
+                            { id: "db", label: "Database & ACID" },
+                            { id: "oop", label: "OOP Concepts" },
+                            { id: "net", label: "Networking" },
+                          ] as const
+                        ).map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => loadSampleHandout(s.id)}
+                            className="rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 transition cursor-pointer"
+                          >
+                            {s.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {quotaInfo && quotaInfo.remaining <= 0 && (
+                    <div className="flex items-start gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-3 text-xs text-neutral-600 dark:text-neutral-300">
+                      <Timer className="h-4 w-4 shrink-0 mt-0.5 text-neutral-500" />
+                      <span>
+                        Monthly generation limit reached. You can still study saved decks and take quizzes with zero limits.
                       </span>
-                      <span className="block text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
-                        Click or drag &amp; drop 1–{MAX_HANDOUT_FILES} handouts
-                      </span>
-                      <span className="mt-1 block text-xs text-neutral-500">
-                        PDF, DOCX, TXT or MD · up to {MAX_HANDOUT_FILES} files combined in 1 reviewer
-                      </span>
-                    </button>
+                    </div>
                   )}
                 </div>
-              ) : (
-                <div>
-                  <label htmlFor="reviewer-raw-text" className="mb-1.5 block text-sm font-semibold text-text-secondary">
-                    Lecture notes
-                  </label>
-                  <textarea
-                    id="reviewer-raw-text"
-                    rows={7}
-                    placeholder="Paste definitions, module summaries or chapter topics here…"
-                    value={rawText}
-                    onChange={(e) => setRawText(e.target.value)}
-                    className="w-full rounded-lg border border-border-default bg-surface-base p-4 text-[15px] leading-relaxed text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
-                  />
-                  <div className="mt-2.5">
-                    <p className="mb-2 text-[13px] text-text-muted">Or try a sample:</p>
-                    <div className="mobile-chip-row">
-                      {(
-                        [
-                          { id: "db", label: "Database & ACID" },
-                          { id: "oop", label: "OOP Concepts" },
-                          { id: "net", label: "Networking" },
-                        ] as const
-                      ).map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => loadSampleHandout(s.id)}
-                          className="shrink-0 rounded-full border border-border-default bg-surface-base px-3.5 py-2 text-[13px] font-semibold text-text-secondary hover:border-steel hover:text-steel transition cursor-pointer"
-                        >
-                          {s.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {quotaInfo && quotaInfo.remaining <= 0 && (
-                <div className="flex items-start gap-2.5 rounded-lg bg-tan-ghost border border-tan-border p-3.5 text-xs text-tan mb-3">
-                  <Timer className="h-4 w-4 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="block font-bold text-text-primary text-xs">
-                      Generator Limit Reached
-                    </strong>
-                    <span className="text-[11px] text-text-secondary block mt-0.5">
-                      This automated feature is currently unavailable and taking a rest for this monthly cycle. You can still study all your saved decks, practice shared flashcards, and take quizzes freely with zero limits!
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {(() => {
-                const isGenerateDisabled =
-                  loading ||
-                  (quotaInfo !== null && quotaInfo.remaining <= 0) ||
-                  (inputMode === "file" && selectedFiles.length === 0) ||
-                  (inputMode === "text" && !rawText.trim());
-                return (
-                  <button
-                    id="reviewer-generate"
-                    type="button"
-                    onClick={handleGenerate}
-                    disabled={isGenerateDisabled}
-                    className={`flex h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-xs font-semibold transition-colors ${
-                      isGenerateDisabled
-                        ? "bg-neutral-100 dark:bg-neutral-900 text-neutral-400 dark:text-neutral-600 border border-neutral-200 dark:border-neutral-800 cursor-not-allowed"
-                        : "bg-[#111111] dark:bg-[#FAFAFA] text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] cursor-pointer"
-                    }`}
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Generating your reviewer…
-                      </>
-                    ) : quotaInfo && quotaInfo.remaining <= 0 ? (
-                      <>
-                        <Timer className="h-4 w-4" />
-                        Quota Limit Reached for This Cycle
-                      </>
-                    ) : (
-                      <>
-                        <BookOpen className="h-4 w-4" />
-                        Generate reviewer
-                      </>
-                    )}
-                  </button>
-                );
-              })()}
-            </section>
-          )}
+              </ModalShell>
+            );
+          })()}
 
           {/* Generating Skeleton */}
           {loading && <SkeletonDeckGenerating />}
@@ -2458,107 +3091,175 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
             </button>
           )}
 
-          {/* Library */}
-          <section className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113]">
-            <div className="space-y-4 p-5 border-b border-neutral-200 dark:border-neutral-800">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h3 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA]">
-                      My study decks
-                    </h3>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-neutral-500">
-                      <Cloud className="h-3.5 w-3.5 text-neutral-400" />
-                      Cloud-saved
+          {/* Library — 2-Column Folder Sidebar Workspace */}
+          <section className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] overflow-hidden">
+            <div className="flex flex-col lg:flex-row">
+              {/* Left Folder Sidebar */}
+              <aside className="w-full lg:w-[220px] shrink-0 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA]/60 dark:bg-[#0D0D0F] p-3.5 space-y-3">
+                {/* Mobile horizontal bar / Desktop vertical list */}
+                <div className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar">
+                  <button
+                    id="reviewer-folder-all"
+                    type="button"
+                    onClick={() => setSelectedFolderId("all")}
+                    className={`flex shrink-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      selectedFolderId === "all"
+                        ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                        : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/70"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Layers className="h-3.5 w-3.5 shrink-0" />
+                      <span>All Decks</span>
                     </span>
-                  </div>
-                  <p className="font-mono text-xs tabular-nums text-neutral-500 mt-0.5">
-                    {savedDecks.length} {savedDecks.length === 1 ? "deck" : "decks"} · {folders.length}{" "}
-                    {folders.length === 1 ? "folder" : "folders"}
-                  </p>
-                </div>
-                <button
-                  id="reviewer-new-folder"
-                  type="button"
-                  onClick={() => setCreateFolderModalOpen(true)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
-                >
-                  <FolderPlus className="h-3.5 w-3.5 text-neutral-500" />
-                  New folder
-                </button>
-              </div>
+                    <span className="font-mono text-[11px] tabular-nums opacity-75">
+                      {savedDecks.length}
+                    </span>
+                  </button>
 
-              {/* Combined Horizontal Toolbar: Folder Filters + Search */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {[{ id: "all", name: "All", color: "steel" as const }, ...folders].map((folder) => {
-                    const isAll = folder.id === "all";
-                    const count = isAll
-                      ? savedDecks.length
-                      : savedDecks.filter((d: any) =>
-                          folder.id === "general"
-                            ? !d.folder_id || d.folder_id === "general"
-                            : d.folder_id === folder.id
-                        ).length;
+                  <div className="hidden lg:block my-1.5 border-t border-neutral-200 dark:border-neutral-800" />
+
+                  <div className="hidden lg:flex items-center justify-between px-2 py-1">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+                      Folders
+                    </span>
+                    <button
+                      id="reviewer-new-folder"
+                      type="button"
+                      onClick={() => setCreateFolderModalOpen(true)}
+                      title="New folder"
+                      className="flex h-5 w-5 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {folders.map((folder) => {
+                    const count = savedDecks.filter((d: any) =>
+                      folder.id === "general"
+                        ? !d.folder_id || d.folder_id === "general"
+                        : d.folder_id === folder.id
+                    ).length;
                     const isSelected = selectedFolderId === folder.id;
+                    const isCustom = folder.id !== "general";
+                    const fMenuOpen = folderMenuOpenId === folder.id;
                     return (
-                      <button
-                        key={folder.id}
-                        id={`reviewer-folder-${folder.id}`}
-                        type="button"
-                        onClick={() => setSelectedFolderId(folder.id)}
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                          isSelected
-                            ? "border-[#111111] bg-[#111111] text-white dark:border-[#FAFAFA] dark:bg-[#FAFAFA] dark:text-[#111111]"
-                            : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
-                        }`}
-                      >
-                        {isAll ? (
-                          <Layers className="h-3.5 w-3.5" />
-                        ) : (
-                          <Folder className="h-3.5 w-3.5" />
+                      <div key={folder.id} className="relative group shrink-0">
+                        <div className="flex items-center">
+                          <button
+                            id={`reviewer-folder-${folder.id}`}
+                            type="button"
+                            onClick={() => setSelectedFolderId(folder.id)}
+                            className={`flex flex-1 min-w-0 items-center justify-between gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                : "text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/70"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <Folder className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{folder.name}</span>
+                            </span>
+                            <span className="font-mono text-[11px] tabular-nums opacity-75 shrink-0">
+                              {count}
+                            </span>
+                          </button>
+                          {isCustom && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setFolderMenuOpenId(fMenuOpen ? null : folder.id);
+                              }}
+                              aria-label={`Folder options for ${folder.name}`}
+                              className="ml-0.5 hidden lg:flex h-6 w-6 shrink-0 items-center justify-center rounded text-neutral-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-neutral-200 dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition cursor-pointer"
+                            >
+                              <MoreHorizontal className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {isCustom && fMenuOpen && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-30"
+                              onClick={() => setFolderMenuOpenId(null)}
+                            />
+                            <div className="absolute right-0 top-9 z-40 w-36 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-1 shadow-lg">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFolderMenuOpenId(null);
+                                  setRenameFolderTarget(folder);
+                                  setRenameFolderValue(folder.name);
+                                }}
+                                className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                              >
+                                <Edit3 className="h-3.5 w-3.5 text-neutral-500" />
+                                Rename
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFolderMenuOpenId(null);
+                                  setDeleteFolderTarget(folder);
+                                }}
+                                className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Delete
+                              </button>
+                            </div>
+                          </>
                         )}
-                        <span className="max-w-36 truncate">{folder.name}</span>
-                        <span className="font-mono text-[11px] tabular-nums opacity-70">{count}</span>
-                      </button>
+                      </div>
                     );
                   })}
-                </div>
 
-                {savedDecks.length > 0 && (
-                  <div className="relative w-full sm:w-64 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setCreateFolderModalOpen(true)}
+                    className="lg:hidden inline-flex shrink-0 items-center gap-1 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700 px-2.5 py-2 text-xs font-medium text-neutral-500 cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Folder
+                  </button>
+                </div>
+              </aside>
+
+              {/* Right Main Deck Area */}
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:px-5 border-b border-neutral-200 dark:border-neutral-800">
+                  <div className="relative flex-1 max-w-sm">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
                     <input
                       id="reviewer-deck-search"
                       type="search"
                       value={deckSearchQuery}
                       onChange={(e) => setDeckSearchQuery(e.target.value)}
-                      placeholder="Search decks or topics"
+                      placeholder={`Search in ${selectedFolder ? selectedFolder.name : "All Decks"}...`}
                       className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] py-1.5 pl-9 pr-3 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
                     />
                   </div>
-                )}
-              </div>
-
-              {selectedFolder && selectedFolder.id !== "general" && (
-                <div className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3.5 py-2">
-                  <p className="min-w-0 truncate text-xs text-neutral-600 dark:text-neutral-300">
-                    <Folder className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-neutral-500" />
-                    {selectedFolder.name}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteFolderTarget(selectedFolder)}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-rose-600 hover:underline cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete folder
-                  </button>
+                  <div className="flex items-center justify-between sm:justify-end gap-3">
+                    {selectedFolder && selectedFolder.id !== "general" && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteFolderTarget(selectedFolder)}
+                        className="lg:hidden inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:underline cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete folder
+                      </button>
+                    )}
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-500">
+                      <Cloud className="h-3.5 w-3.5 text-neutral-400" />
+                      Cloud-saved
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            <div className="p-4 sm:p-5">
+                <div className="p-4 sm:p-5">
               {filteredDecks.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center">
                   <FolderOpen className="mx-auto h-7 w-7 text-neutral-400" />
@@ -2653,12 +3354,17 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                                 {
                                   label: "Edit deck",
                                   icon: Edit3,
-                                  onClick: () => {
-                                    setEditingDeck(deck);
-                                    setCustomModalOpen(true);
-                                  },
+                                  onClick: () => openInlineEditor(deck),
                                 },
                                 { label: "Move to folder", icon: MoveRight, onClick: () => setMovingDeck(deck) },
+                                {
+                                  label: "Rename",
+                                  icon: FileText,
+                                  onClick: () => {
+                                    setRenameDeckTarget(deck);
+                                    setRenameDeckValue(deck.title);
+                                  },
+                                },
                                 {
                                   label: "Share with friends",
                                   icon: Share2,
@@ -2704,6 +3410,8 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                   })}
                 </div>
               )}
+                </div>
+              </div>
             </div>
           </section>
 
@@ -3013,6 +3721,116 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
         }}
         onCancel={() => setDeleteFolderTarget(null)}
       />
+
+      {/* Rename Folder Modal */}
+      <ModalShell
+        isOpen={renameFolderTarget !== null}
+        onClose={() => setRenameFolderTarget(null)}
+        title="Rename folder"
+        maxWidth="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setRenameFolderTarget(null)}
+              className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleRenameFolder}
+              disabled={!renameFolderValue.trim()}
+              className="rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] disabled:opacity-50 cursor-pointer"
+            >
+              Save
+            </button>
+          </>
+        }
+      >
+        <input
+          type="text"
+          value={renameFolderValue}
+          onChange={(e) => setRenameFolderValue(e.target.value)}
+          placeholder="Folder name"
+          autoFocus
+          className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+        />
+      </ModalShell>
+
+      {/* Rename Deck Modal */}
+      <ModalShell
+        isOpen={renameDeckTarget !== null}
+        onClose={() => setRenameDeckTarget(null)}
+        title="Rename study deck"
+        maxWidth="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setRenameDeckTarget(null)}
+              className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleRenameDeck}
+              disabled={!renameDeckValue.trim()}
+              className="rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] disabled:opacity-50 cursor-pointer"
+            >
+              Save
+            </button>
+          </>
+        }
+      >
+        <input
+          type="text"
+          value={renameDeckValue}
+          onChange={(e) => setRenameDeckValue(e.target.value)}
+          placeholder="Deck title"
+          autoFocus
+          className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+        />
+      </ModalShell>
+
+      {/* Generate Fresh Quiz Set Modal */}
+      <ModalShell
+        isOpen={freshQuizModalOpen}
+        onClose={() => setFreshQuizModalOpen(false)}
+        title="Generate New Question Set"
+        subtitle="Creates up to 15 fresh questions from your saved handout without repeating existing stems."
+        maxWidth="md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setFreshQuizModalOpen(false)}
+              className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGenerateFreshQuizSet("append")}
+              className="rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-4 py-2 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              Append 15 New
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGenerateFreshQuizSet("replace")}
+              className="rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] cursor-pointer"
+            >
+              Replace Existing
+            </button>
+          </>
+        }
+      >
+        <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+          Choose whether to replace the current {activeDeck?.quiz_cards?.length || 0} questions with a brand-new set or append 15 additional questions to this deck.
+        </p>
+      </ModalShell>
 
       {/* Full-Screen Non-Clickable Loading Overlay with Multi-Element Animated Evalo Icon */}
       {loading &&

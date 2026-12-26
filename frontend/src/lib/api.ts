@@ -1371,6 +1371,25 @@ export const student = {
       isFormData: true,
     }),
 
+  generateFreshQuizSet: (data: {
+    source_text: string;
+    exclude_stems?: string[];
+    question_count?: number;
+    title?: string;
+  }) =>
+    request<{
+      quiz_questions: Array<{
+        question_number: number;
+        question_text: string;
+        options: { A: string; B: string; C: string; D: string };
+        correct_option: string;
+        explanation: string;
+      }>;
+    }>("/api/student/reviewer/generate-quiz-set", {
+      method: "POST",
+      body: data,
+    }),
+
   getReviewerQuota: () =>
     request<{
       limit: number;

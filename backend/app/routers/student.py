@@ -1370,6 +1370,89 @@ async def generate_reviewer_from_file(
     return result
 
 
+class GenerateFreshQuizSetRequest(BaseModel):
+    source_text: str
+    exclude_stems: list[str] = []
+    question_count: int = 10
+    title: Optional[str] = None
+
+
+@router.post("/reviewer/generate-quiz-set")
+async def generate_fresh_quiz_set(
+    payload: GenerateFreshQuizSetRequest,
+    current_user: User = Depends(require_role(Role.STUDENT)),
+):
+    """
+    Generates a fresh set of practice quiz questions from a deck's saved source_text,
+    excluding all existing question stems so questions do not repeat.
+    """
+    src = (payload.source_text or "").strip()
+    if len(src) < 30:
+        raise HTTPException(
+            status_code=400,
+            detail="This deck does not have enough saved handout text to generate new questions.",
+        )
+
+    import re
+    from app.services.gemini_service import generate_exam_from_handout
+
+    def _norm(text: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", "", (text or "").lower())).strip()
+
+    excluded = {_norm(s) for s in payload.exclude_stems if s and s.strip()}
+    exclude_note = ""
+    if payload.exclude_stems:
+        sample_excluded = "\n".join(f"- {s.strip()[:140]}" for s in payload.exclude_stems[:25])
+        exclude_note = (
+            "\n\nCRITICAL INSTRUCTION: Do NOT repeat, reword, or reuse any of these existing questions:\n"
+            + sample_excluded
+        )
+
+    target_count = max(5, min(25, payload.question_count or 10))
+    prompt_text = src[:12000] + exclude_note
+
+    try:
+        async with _student_reviewer_semaphore:
+            exam_res = await asyncio.to_thread(
+                generate_exam_from_handout,
+                prompt_text,
+                question_count=min(30, target_count + 8),
+                custom_title=payload.title or "Fresh Practice Quiz",
+            )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to generate fresh quiz set: {str(e)}")
+
+    raw_qs = exam_res.get("questions", []) or []
+    key_map = {k["question_number"]: k["correct_option"] for k in exam_res.get("answer_keys", [])}
+    fresh_quiz = []
+    seen = set(excluded)
+
+    for q in raw_qs:
+        q_text = str(q.get("question_text") or "").strip()
+        n_stem = _norm(q_text)
+        if not q_text or not n_stem or n_stem in seen:
+            continue
+        seen.add(n_stem)
+        q_num = q.get("question_number")
+        c_opt = key_map.get(q_num, "A")
+        fresh_quiz.append({
+            "question_number": len(fresh_quiz) + 1,
+            "question_text": q_text,
+            "options": {
+                "A": str(q.get("option_a") or "Option A"),
+                "B": str(q.get("option_b") or "Option B"),
+                "C": str(q.get("option_c") or "Option C"),
+                "D": str(q.get("option_d") or "Option D"),
+            },
+            "correct_option": c_opt if c_opt in ("A", "B", "C", "D") else "A",
+            "explanation": str(q.get("explanation") or ""),
+        })
+        if len(fresh_quiz) >= target_count:
+            break
+
+    return {"quiz_questions": fresh_quiz}
+
+
 # ─── Friends & Study Circle Schemas ──────────────────────────────────────────
 
 class FriendRequestCreate(BaseModel):
