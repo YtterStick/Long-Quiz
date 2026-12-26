@@ -8,7 +8,6 @@ import {
   LogOut,
   ShieldCheck,
   School,
-  Settings,
   FileText,
   ScanLine,
   ChevronDown,
@@ -28,7 +27,6 @@ import { ExamIcon } from "@/components/ui/ExamIcon";
 import { MobileNav } from "@/components/MobileNav";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { StudentNotificationBell } from "@/components/StudentNotificationBell";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { CommandSearchModal } from "@/components/ui/CommandSearchModal";
 import { useTheme, Theme } from "@/lib/theme-context";
@@ -62,11 +60,12 @@ interface NavbarProps {
 
 export function Navbar({ onOpenPasswordModal }: NavbarProps) {
   const { user, logout } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [userAvatar, setUserAvatar] = useState<StudentAvatarConfig | null>(null);
@@ -75,6 +74,7 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
   const [studentCurrentTab, setStudentCurrentTab] = useState<string>("dashboard");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const quickCreateRef = useRef<HTMLDivElement>(null);
+  const appearanceRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -153,6 +153,9 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
       }
       if (quickCreateRef.current && !quickCreateRef.current.contains(event.target as Node)) {
         setQuickCreateOpen(false);
+      }
+      if (appearanceRef.current && !appearanceRef.current.contains(event.target as Node)) {
+        setAppearanceOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -444,8 +447,73 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
               </div>
             )}
 
-            {user.role !== "TEACHER" && user.role !== "STUDENT" && <ThemeToggle />}
             {user.role === "STUDENT" && <StudentNotificationBell />}
+
+            {/* Appearance Dropdown (Light / Dark / System) */}
+            <div className="relative" ref={appearanceRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppearanceOpen((prev) => !prev);
+                  setDropdownOpen(false);
+                  setQuickCreateOpen(false);
+                }}
+                aria-label="Appearance theme"
+                title="Appearance"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              >
+                {resolvedTheme === "dark" ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Sun className="h-4 w-4" />
+                )}
+              </button>
+
+              {appearanceOpen && (
+                <div className="absolute right-0 mt-2 w-44 rounded-xl border border-zinc-200 dark:border-white/[0.14] bg-white dark:bg-[#18181B] shadow-2xl overflow-hidden z-50">
+                  <div className="px-3.5 py-2.5 border-b border-zinc-200 dark:border-white/[0.10]">
+                    <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                      Appearance
+                    </p>
+                  </div>
+                  <div className="p-1.5 space-y-0.5">
+                    {(
+                      [
+                        { id: "light" as Theme, label: "Light", icon: Sun },
+                        { id: "dark" as Theme, label: "Dark", icon: Moon },
+                        { id: "system" as Theme, label: "System", icon: Monitor },
+                      ] as const
+                    ).map((opt) => {
+                      const Icon = opt.icon;
+                      const active = theme === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setTheme(opt.id);
+                            setAppearanceOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                            active
+                              ? "bg-zinc-100 dark:bg-white/[0.08] text-zinc-950 dark:text-zinc-100"
+                              : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-400" />
+                            <span>{opt.label}</span>
+                          </span>
+                          {active && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-zinc-950 dark:bg-zinc-100 shrink-0" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Tactiq-Style User Profile Avatar & Dropdown */}
             <div className="relative" ref={dropdownRef}>
@@ -616,40 +684,6 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                         </button>
                       </>
                     ) : null}
-                  </div>
-
-                  {/* Theme Switcher: System | Light | Dark */}
-                  <div className="px-3 py-2.5 border-b border-zinc-200 dark:border-white/[0.10] flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      Theme
-                    </span>
-                    <div className="inline-flex rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.04] p-0.5">
-                      {(
-                        [
-                          { id: "system" as Theme, label: "System", icon: Monitor },
-                          { id: "light" as Theme, label: "Light", icon: Sun },
-                          { id: "dark" as Theme, label: "Dark", icon: Moon },
-                        ] as const
-                      ).map((opt) => {
-                        const Icon = opt.icon;
-                        const active = theme === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setTheme(opt.id)}
-                            className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                              active
-                                ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B]"
-                                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
-                            }`}
-                          >
-                            <Icon className="h-3 w-3" />
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
                   </div>
 
                   {/* Sign Out */}
