@@ -329,7 +329,7 @@ export function CustomDeckModal({
               onClick={() => setActiveModalTab("flashcards")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                 activeModalTab === "flashcards"
-                  ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white shadow-xs"
+                  ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] shadow-xs"
                   : "text-text-muted hover:text-text-primary bg-surface-subtle"
               }`}
             >
@@ -341,7 +341,7 @@ export function CustomDeckModal({
               onClick={() => setActiveModalTab("pointers")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                 activeModalTab === "pointers"
-                  ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white shadow-xs"
+                  ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] shadow-xs"
                   : "text-text-muted hover:text-text-primary bg-surface-subtle"
               }`}
             >
@@ -360,7 +360,7 @@ export function CustomDeckModal({
                 <button
                   type="button"
                   onClick={handleAddCard}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white rounded-xl text-xs font-bold hover:bg-steel-light transition cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] rounded-xl text-xs font-bold hover:bg-steel-light transition cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Card
@@ -547,7 +547,7 @@ export function CustomDeckModal({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

@@ -183,98 +183,225 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
       : "/student/dashboard"
     : "/";
 
+  const firstName = toTitleCaseName(user.first_name || "") || user.username;
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+
+  const activeBreadcrumbLabel = (() => {
+    if (user.role === "TEACHER") {
+      const match = teacherNav.find((n) => n.href === normalizedPath);
+      return match ? match.label : "Workspace";
+    }
+    if (user.role === "STUDENT") {
+      if (pathname.startsWith("/student/reviewer")) return "Study Reviewers";
+      const match = studentNav.find((n) => n.tab === studentCurrentTab);
+      return match ? match.label : "Dashboard";
+    }
+    return "Admin";
+  })();
+
+  const isWorkspaceShell = user.role === "TEACHER" || user.role === "STUDENT";
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#D6D3CD] bg-[#FFFFFF]/95 dark:border-[#3A3D45] dark:bg-[#24262B]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-5">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <Link href={homeHref} className="flex items-center gap-2.5">
-              <ExamIcon className="h-7 w-7 shrink-0" />
-              <span className="font-display text-lg font-bold tracking-[-0.02em] text-text-primary leading-none">
+      {/* Tactiq Dual-Layer Left Workspace Sidebar (Desktop) */}
+      {isWorkspaceShell && (
+        <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[256px] border-r border-zinc-200 dark:border-white/[0.12] bg-[#F4F4F5] dark:bg-[#0F0F13]">
+          {/* Far-Left Suite App Rail (52px) */}
+          <div className="flex w-[52px] shrink-0 flex-col items-center justify-between border-r border-zinc-200 dark:border-white/[0.10] py-3 bg-[#EFEFF1] dark:bg-[#0B0B0E]">
+            <div className="flex flex-col items-center gap-3">
+              <Link
+                href={homeHref}
+                className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-zinc-200/70 dark:hover:bg-white/[0.06] transition-colors"
+                title="Evalo Home"
+              >
+                <ExamIcon className="h-6 w-6" />
+              </Link>
+              <div className="h-px w-5 bg-zinc-300 dark:bg-white/[0.10]" />
+              <Link
+                href={homeHref}
+                title={user.role === "TEACHER" ? "Faculty Portal" : "Student Portal"}
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C3AED] text-white shadow-xs"
+              >
+                {user.role === "TEACHER" ? (
+                  <School className="h-4.5 w-4.5" />
+                ) : (
+                  <GraduationCap className="h-4.5 w-4.5" />
+                )}
+              </Link>
+            </div>
+
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                title={`Switch to ${theme === "dark" ? "Light" : "Dark"} mode`}
+                aria-label="Toggle theme"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              {onOpenPasswordModal && (
+                <button
+                  type="button"
+                  onClick={onOpenPasswordModal}
+                  title="Account Settings"
+                  aria-label="Account Settings"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 transition-colors cursor-pointer"
+                >
+                  <Settings className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Workspace Module Column (204px) */}
+          <div className="flex flex-1 min-w-0 flex-col justify-between p-3">
+            <div className="space-y-4">
+              {/* Workspace Switcher / Brand Header */}
+              <div className="flex items-center justify-between gap-2 px-2 py-1">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-100">
+                    Evalo
+                  </p>
+                  <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {firstName}&apos;s Workspace
+                  </p>
+                </div>
+                <span className="rounded border border-zinc-300/80 dark:border-white/[0.12] bg-white dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 shrink-0">
+                  {user.role === "TEACHER" ? "FACULTY" : "STUDENT"}
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <p className="px-2 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-500">
+                  {user.role === "TEACHER" ? "Faculty Workspace" : "Student Workspace"}
+                </p>
+
+                {user.role === "TEACHER" &&
+                  teacherNav.map((item) => {
+                    const isActive = normalizedPath === item.href;
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+                          isActive
+                            ? "bg-zinc-200/80 text-zinc-950 font-medium dark:bg-white/[0.09] dark:text-zinc-100"
+                            : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? "text-[#7C3AED] dark:text-[#A78BFA]" : "text-zinc-400 dark:text-zinc-500"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+
+                {user.role === "STUDENT" &&
+                  studentNav.map((item) => {
+                    const isReviewerRoute = pathname.startsWith("/student/reviewer");
+                    const isActive = isReviewerRoute
+                      ? item.tab === "reviewers"
+                      : pathname.startsWith("/student/dashboard")
+                      ? studentCurrentTab === item.tab
+                      : false;
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.tab}
+                        href={item.href}
+                        onClick={(e) => {
+                          if (pathname.startsWith("/student/dashboard")) {
+                            if (item.tab === "reviewers") return;
+                            e.preventDefault();
+                            setStudentCurrentTab(item.tab);
+                            window.dispatchEvent(new CustomEvent("studentTabChange", { detail: item.tab }));
+                            const url =
+                              item.tab === "dashboard"
+                                ? "/student/dashboard"
+                                : `/student/dashboard?tab=${item.tab}`;
+                            window.history.pushState({}, "", url);
+                          }
+                        }}
+                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
+                          isActive
+                            ? "bg-zinc-200/80 text-zinc-950 font-medium dark:bg-white/[0.09] dark:text-zinc-100"
+                            : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? "text-[#7C3AED] dark:text-[#A78BFA]" : "text-zinc-400 dark:text-zinc-500"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+              </div>
+            </div>
+
+            {/* Bottom-Pinned Primary CTA */}
+            <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.10] space-y-2">
+              {user.role === "TEACHER" ? (
+                <Link
+                  href="/teacher/exams"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#18181B] px-3 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#27272A] dark:bg-[#E4E4E7] dark:text-[#09090B] dark:hover:bg-white transition-colors"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Create Exam</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/student/reviewer"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#18181B] px-3 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#27272A] dark:bg-[#E4E4E7] dark:text-[#09090B] dark:hover:bg-white transition-colors"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>Study Reviewers</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {/* Top Breadcrumb Bar */}
+      <header className="sticky top-0 z-30 w-full border-b border-zinc-200 dark:border-white/[0.12] bg-[#FAFAFA]/90 dark:bg-[#09090B]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+          {/* Left: Mobile Brand + Desktop Breadcrumb */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href={homeHref}
+              className={`flex items-center gap-2 ${isWorkspaceShell ? "md:hidden" : ""}`}
+            >
+              <ExamIcon className="h-6 w-6 shrink-0" />
+              <span className="font-display text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
                 Evalo
               </span>
             </Link>
 
-            {/* Teacher Desktop Navigation Links */}
-            {user.role === "TEACHER" && (
-              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
-                {teacherNav.map((item) => {
-                  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
-                  const isActive = normalizedPath === item.href;
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex h-14 items-center gap-2 border-b-2 text-sm whitespace-nowrap transition-colors select-none ${
-                        isActive
-                          ? "border-[#165B33] text-[#165B33] font-semibold dark:border-[#34D399] dark:text-[#F4F4F5]"
-                          : "border-transparent text-[#3F3F46] hover:text-[#18181B] font-medium dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive
-                            ? "text-[#165B33] dark:text-[#34D399]"
-                            : "text-[#71717A] dark:text-[#A1A1AA]"
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            )}
-
-            {/* Student Desktop Navigation Links */}
-            {user.role === "STUDENT" && (
-              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
-                {studentNav.map((item) => {
-                  const isReviewerRoute = pathname.startsWith("/student/reviewer");
-                  const isActive = isReviewerRoute
-                    ? item.tab === "reviewers"
-                    : pathname.startsWith("/student/dashboard")
-                    ? studentCurrentTab === item.tab
-                    : false;
-                  const Icon = item.icon;
-
-                  return (
-                    <Link
-                      key={item.tab}
-                      href={item.href}
-                      onClick={(e) => {
-                        if (pathname.startsWith("/student/dashboard")) {
-                          if (item.tab === "reviewers") return;
-                          e.preventDefault();
-                          setStudentCurrentTab(item.tab);
-                          window.dispatchEvent(new CustomEvent("studentTabChange", { detail: item.tab }));
-                          const url = item.tab === "dashboard" ? "/student/dashboard" : `/student/dashboard?tab=${item.tab}`;
-                          window.history.pushState({}, "", url);
-                        }
-                      }}
-                      className={`flex h-14 items-center gap-2 border-b-2 text-sm whitespace-nowrap transition-colors select-none cursor-pointer ${
-                        isActive
-                          ? "border-[#165B33] text-[#165B33] font-semibold dark:border-[#34D399] dark:text-[#F4F4F5]"
-                          : "border-transparent text-[#3F3F46] hover:text-[#18181B] font-medium dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive
-                            ? "text-[#165B33] dark:text-[#34D399]"
-                            : "text-[#71717A] dark:text-[#A1A1AA]"
-                        }`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
+            {isWorkspaceShell && (
+              <div className="hidden md:flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="font-medium text-zinc-600 dark:text-zinc-400">
+                  {firstName}&apos;s Workspace
+                </span>
+                <span className="text-zinc-400 dark:text-zinc-600">/</span>
+                <span className="text-zinc-500 dark:text-zinc-400">
+                  {user.role === "TEACHER" ? "Faculty" : "Student"}
+                </span>
+                <span className="text-zinc-400 dark:text-zinc-600">/</span>
+                <span className="font-medium text-zinc-950 dark:text-zinc-100">
+                  {activeBreadcrumbLabel}
+                </span>
+              </div>
             )}
           </div>
 
-          {/* Right Controls: Notification Bell & User Profile */}
+          {/* Right Controls: Notification Bell, Theme, User Profile */}
           <div className="flex items-center gap-2">
             {user.role !== "TEACHER" && user.role !== "STUDENT" && <ThemeToggle />}
             {user.role === "STUDENT" && <StudentNotificationBell />}
@@ -283,51 +410,41 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 rounded-md border border-[#D6D3CD] bg-[#FFFFFF] px-2.5 py-1.5 hover:bg-[#ECE9E2] dark:border-[#3A3D45] dark:bg-[#24262B] dark:hover:bg-[#2E3138] transition-colors focus:outline-none cursor-pointer"
+                className="flex items-center gap-2 rounded-md border border-zinc-200 dark:border-white/[0.14] bg-white dark:bg-white/[0.04] px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition-colors focus:outline-none cursor-pointer"
               >
-                <UserAvatar
-                  name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
-                  avatarUrl={user.avatar_url}
-                  size="xs"
-                />
-                <div className="hidden text-left md:block">
-                  <p className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                <div className="relative">
+                  <UserAvatar
+                    name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
+                    avatarUrl={user.avatar_url}
+                    size="xs"
+                  />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-1 ring-white dark:ring-[#09090B]" />
+                </div>
+                <div className="hidden text-left sm:block">
+                  <p className="text-xs font-medium text-zinc-950 dark:text-zinc-100">
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                   </p>
                 </div>
-                {user.role === "TEACHER" ? (
-                  <span className="hidden sm:inline-flex rounded border border-[#D6D3CD] bg-[#F4F2EE] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:border-[#3A3D45] dark:bg-[#2E3138] dark:text-[#D4D4D8]">
-                    FACULTY
-                  </span>
-                ) : user.role === "STUDENT" ? (
-                  <span className="hidden sm:inline-flex rounded border border-[#D6D3CD] bg-[#F4F2EE] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:border-[#3A3D45] dark:bg-[#2E3138] dark:text-[#D4D4D8]">
-                    STUDENT
-                  </span>
-                ) : (
-                  <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>
-                    {user.role}
-                  </span>
-                )}
-                <ChevronDown className={`h-3.5 w-3.5 text-[#52525B] dark:text-[#A1A1AA] transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-[#D6D3CD] dark:border-[#3A3D45] mb-1">
+                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-zinc-200 dark:border-white/[0.14] bg-white dark:bg-[#141418] p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-zinc-200 dark:border-white/[0.10] mb-1">
                     <UserAvatar
                       name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
                       avatarUrl={user.avatar_url}
                       size="sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
+                      <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
-                      <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
+                      <p className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                         {user.microsoft_email || `@${user.username}`}
                       </p>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717A] mt-0.5">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mt-0.5">
                         Microsoft 365 SSO
                       </p>
                     </div>
@@ -338,30 +455,30 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       setDropdownOpen(false);
                       if (onOpenPasswordModal) onOpenPasswordModal();
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                   >
-                    <Settings className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
+                    <Settings className="h-4 w-4 text-zinc-400 shrink-0" />
                     <span>Account Settings</span>
                   </button>
 
                   {/* Inline Segmented Theme Switcher */}
                   <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-                    <div className="flex items-center gap-2.5 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8]">
+                    <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       {theme === "dark" ? (
-                        <Moon className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
+                        <Moon className="h-4 w-4 text-zinc-400 shrink-0" />
                       ) : (
-                        <Sun className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
+                        <Sun className="h-4 w-4 text-zinc-400 shrink-0" />
                       )}
                       <span>Theme</span>
                     </div>
-                    <div className="inline-flex rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#ECE9E2] dark:bg-[#2E3138] p-0.5">
+                    <div className="inline-flex rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.04] p-0.5">
                       <button
                         type="button"
                         onClick={() => setTheme("light")}
-                        className={`rounded px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                           theme === "light"
-                            ? "bg-[#165B33] text-white"
-                            : "text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                            ? "bg-[#18181B] text-[#FAFAFA]"
+                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                         }`}
                       >
                         Light
@@ -369,10 +486,10 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <button
                         type="button"
                         onClick={() => setTheme("dark")}
-                        className={`rounded px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                           theme === "dark"
-                            ? "bg-[#227A48] text-white"
-                            : "text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                            ? "bg-[#E4E4E7] text-[#09090B]"
+                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                         }`}
                       >
                         Dark
@@ -380,18 +497,18 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     </div>
                   </div>
 
-                  <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
+                  <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Term: AY 2026
                   </div>
 
-                  <div className="my-1 border-t border-[#D6D3CD] dark:border-[#3A3D45]" />
+                  <div className="my-1 border-t border-zinc-200 dark:border-white/[0.10]" />
 
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
                       setLogoutModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                   >
                     <LogOut className="h-4 w-4 shrink-0" />
                     <span>Sign Out</span>

@@ -315,7 +315,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                         <button
                           onClick={() => handleSendRequest(st.student_id, st.full_name)}
                           disabled={actionLoadingId === st.student_id}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
                         >
                           {actionLoadingId === st.student_id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -534,7 +534,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                     handleSendRequest(cm.student_id, cm.full_name);
                   }}
                   disabled={pendingIds.has(cm.student_id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] text-xs font-medium transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-white dark:bg-[#111114] text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-xs font-medium transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                 >
                   {pendingIds.has(cm.student_id) ? (
                     <>
@@ -696,7 +696,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                       );
                     }}
                     disabled={actionLoadingId === previewStudent.student_id}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white text-xs font-bold shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] text-xs font-bold shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
                   >
                     {actionLoadingId === previewStudent.student_id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

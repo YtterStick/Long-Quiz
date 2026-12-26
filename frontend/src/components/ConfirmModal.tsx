@@ -32,7 +32,7 @@ export function ConfirmModal({
 
   const confirmButtonClass = isDestructive
     ? "bg-rose-700 hover:bg-rose-800 text-white"
-    : "bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white";
+    : "bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B]";
 
   return (
     <ModalShell
@@ -47,7 +47,7 @@ export function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-transparent px-3.5 py-1.5 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-md border border-zinc-200 dark:border-white/[0.12] bg-transparent px-3.5 py-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {cancelText}
           </button>
@@ -63,7 +63,7 @@ export function ConfirmModal({
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+      <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
         {message}
       </p>
     </ModalShell>

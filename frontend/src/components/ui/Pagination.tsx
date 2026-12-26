@@ -157,8 +157,8 @@ export function Pagination({
                   onClick={() => onPageChange(p)}
                   className={`min-w-7 h-7 px-1.5 rounded-md text-xs font-mono font-semibold transition-colors cursor-pointer ${
                     isCurrent
-                      ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
-                      : "border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                      ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B]"
+                      : "border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100"
                   }`}
                   aria-current={isCurrent ? "page" : undefined}
                 >

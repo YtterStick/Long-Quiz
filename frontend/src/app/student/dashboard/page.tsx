@@ -1765,9 +1765,9 @@ export default function StudentDashboard() {
             : "Student";
 
           return (
-            <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D6D3CD] dark:border-[#3A3D45] pb-5">
+            <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-zinc-200 dark:border-white/[0.12] pb-5">
               <div className="space-y-1.5">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-zinc-950 dark:text-zinc-100">
                   Welcome back, {studentFullName}
                 </h1>
                 <div className="flex items-center gap-2 flex-wrap font-mono text-xs text-neutral-500 tabular-nums">
@@ -1781,7 +1781,7 @@ export default function StudentDashboard() {
                         setCopiedHeroId(true);
                         setTimeout(() => setCopiedHeroId(false), 1500);
                       }}
-                      className="inline-flex items-center gap-1.5 hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                       title="Click to copy Student ID"
                     >
                       <span>ID: {heroStudentId}</span>
@@ -1801,7 +1801,7 @@ export default function StudentDashboard() {
                         <span
                           key={course.section_id || course.section_name}
                           title={course.subject || course.section_name}
-                          className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]"
+                          className="rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                           {course.section_name}
                         </span>
@@ -1815,7 +1815,7 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => router.push("/student/reviewer")}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] dark:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#FAFAFA] dark:text-[#09090B] hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer"
                 >
                   <BookOpen className="h-3.5 w-3.5 shrink-0" />
                   <span>Open Reviewer Studio</span>
@@ -1848,7 +1848,7 @@ export default function StudentDashboard() {
           return (
           <div className="space-y-6">
             {/* KPI Strip (Architectural Grid) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#D6D3CD] dark:divide-[#3A3D45] border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] rounded-lg overflow-hidden">
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-white/[0.10] border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] rounded-lg overflow-hidden">
               <button
                 type="button"
                 onClick={() => handleTabSelect("available")}
@@ -1858,7 +1858,7 @@ export default function StudentDashboard() {
                   Available Exams
                 </span>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                     {availableExams.length}
                   </span>
                   <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
@@ -1876,7 +1876,7 @@ export default function StudentDashboard() {
                   Average Score
                 </span>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                     {averageScoreDisplay}
                   </span>
                   <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
@@ -1894,7 +1894,7 @@ export default function StudentDashboard() {
                   Graded Exams
                 </span>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                     {grades.length}
                   </span>
                   <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
@@ -1912,7 +1912,7 @@ export default function StudentDashboard() {
                   Study Circle
                 </span>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                     {friendCount}
                   </span>
                   <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
@@ -1924,11 +1924,11 @@ export default function StudentDashboard() {
 
             {/* Section 1: Available Exams Quick Overview */}
             {!loading && availableExams.length === 0 ? (
-              <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
                   <PenTool className="h-4 w-4 text-neutral-500 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                    <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                       No Online Exams Currently Open
                     </p>
                     <p className="text-[11px] text-neutral-500 truncate">
@@ -1939,17 +1939,17 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => handleTabSelect("available")}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors shrink-0 self-end sm:self-auto cursor-pointer font-mono tabular-nums"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors shrink-0 self-end sm:self-auto cursor-pointer font-mono tabular-nums"
                 >
                   <span>View All (0)</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-5 space-y-4">
+              <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-base font-bold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+                    <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
                       <PenTool className="h-4 w-4 text-neutral-500" />
                       Available Online Exams
                     </h2>
@@ -1960,7 +1960,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => handleTabSelect("available")}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors shrink-0 cursor-pointer font-mono tabular-nums"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors shrink-0 cursor-pointer font-mono tabular-nums"
                   >
                     <span>View All ({availableExams.length})</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1974,12 +1974,12 @@ export default function StudentDashboard() {
                     {availableExams.slice(0, 2).map((exam) => (
                       <div
                         key={exam.id}
-                        className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] p-4 flex flex-col justify-between space-y-3.5"
+                        className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] p-4 flex flex-col justify-between space-y-3.5"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
                             {exam.section_name ? (
-                              <span className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate max-w-[65%]">
+                              <span className="rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate max-w-[65%]">
                                 {exam.section_name}{exam.subject ? ` · ${exam.subject}` : ""}
                               </span>
                             ) : <span />}
@@ -1987,15 +1987,15 @@ export default function StudentDashboard() {
                               {exam.total_questions} Questions
                             </span>
                           </div>
-                          <h3 className="text-sm sm:text-base font-semibold text-[#18181B] dark:text-[#F4F4F5] leading-snug">
+                          <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
                             {exam.title}
                           </h3>
                           <p className="text-xs text-neutral-500 mt-1">
-                            Teacher: <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">{exam.teacher_name || "Instructor"}</span>
+                            Teacher: <span className="font-medium text-zinc-950 dark:text-zinc-100">{exam.teacher_name || "Instructor"}</span>
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-between gap-3">
+                        <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.12] flex items-center justify-between gap-3">
                           <span className="text-[11px] text-neutral-500 font-mono">
                             {exam.has_submitted ? "Completed" : "Open for your section"}
                           </span>
@@ -2003,7 +2003,7 @@ export default function StudentDashboard() {
                             <button
                               type="button"
                               onClick={() => handleTabSelect("grades")}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] text-[#18181B] dark:text-[#F4F4F5] text-xs font-medium hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] text-zinc-950 dark:text-zinc-100 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                             >
                               <Award className="h-3.5 w-3.5 text-neutral-500" />
                               <span>View Score</span>
@@ -2012,7 +2012,7 @@ export default function StudentDashboard() {
                             <button
                               type="button"
                               onClick={() => handleOpenTakeExam(exam.id)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white text-xs font-semibold hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] text-xs font-semibold hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer"
                             >
                               <Play className="h-3.5 w-3.5 fill-current" />
                               <span>Take Exam</span>
@@ -2027,10 +2027,10 @@ export default function StudentDashboard() {
             )}
 
             {/* Section 2: Recent Graded Exam Results */}
-            <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-5 space-y-4">
+            <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+                  <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
                     <Award className="h-4 w-4 text-neutral-500" />
                     Recent Graded Results
                   </h2>
@@ -2041,7 +2041,7 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => handleTabSelect("grades")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors shrink-0 cursor-pointer whitespace-nowrap font-mono tabular-nums"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors shrink-0 cursor-pointer whitespace-nowrap font-mono tabular-nums"
                 >
                   <span>{`View All (${grades.length})`}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -2051,8 +2051,8 @@ export default function StudentDashboard() {
               {loading ? (
                 <SkeletonGradeCards count={2} />
               ) : grades.length === 0 ? (
-                <div className="py-8 text-center border border-dashed border-[#D6D3CD] dark:border-[#4D515C] rounded-lg p-4 space-y-1">
-                  <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">No Graded Submissions Yet</p>
+                <div className="py-8 text-center border border-dashed border-zinc-300 dark:border-white/[0.16] rounded-lg p-4 space-y-1">
+                  <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">No Graded Submissions Yet</p>
                   <p className="text-[11px] text-neutral-500">
                     Once your teacher grades and releases an exam, your score will appear here.
                   </p>
@@ -2072,11 +2072,11 @@ export default function StudentDashboard() {
                     return (
                       <div
                         key={grade.exam_id || gIdx}
-                        className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] p-4 flex flex-col justify-between space-y-3.5"
+                        className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] p-4 flex flex-col justify-between space-y-3.5"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]">
+                            <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                               <span
                                 className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                                   isPassed ? "bg-emerald-500" : isPending ? "bg-neutral-400" : "bg-rose-500"
@@ -2085,7 +2085,7 @@ export default function StudentDashboard() {
                               {isPassed ? "Passed" : isPending ? "No Score / Pending" : "Needs Improvement"}
                             </span>
 
-                            <div className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5] shrink-0">
+                            <div className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 shrink-0">
                               {isPending ? (
                                 <span className="text-neutral-500">— / {grade.max_score}</span>
                               ) : (
@@ -2103,7 +2103,7 @@ export default function StudentDashboard() {
                               )}
                             </div>
                           </div>
-                          <h3 className="text-sm sm:text-base font-semibold text-[#18181B] dark:text-[#F4F4F5] leading-snug">
+                          <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
                             {grade.exam_title}
                           </h3>
                           {grade.section_name && (
@@ -2113,11 +2113,11 @@ export default function StudentDashboard() {
                           )}
                         </div>
 
-                        <div className="pt-3 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-end gap-2 flex-wrap">
+                        <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.12] flex items-center justify-end gap-2 flex-wrap">
                           <button
                             type="button"
                             onClick={() => handleTabSelect("grades")}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                           >
                             <Eye className="h-3.5 w-3.5 text-neutral-500" />
                             <span>View Breakdown</span>
@@ -2130,7 +2130,7 @@ export default function StudentDashboard() {
                                   `/student/reviewer${grade.exam_title ? `?topic=${encodeURIComponent(grade.exam_title)}` : ""}`
                                 )
                               }
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                             >
                               <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                               <span>Practice Missed Items</span>
@@ -2147,16 +2147,16 @@ export default function StudentDashboard() {
             {/* Section 3: Dual Spotlight Hub (Reviewer & Study Circle) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Reviewer Spotlight Card */}
-              <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-5 flex flex-col justify-between space-y-4">
+              <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-neutral-500">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] text-neutral-500">
                     <BookOpen className="h-4 w-4" />
                   </div>
                   <div>
                     <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                       Study Tools
                     </span>
-                    <h3 className="font-display text-base font-bold text-[#18181B] dark:text-[#F4F4F5] mt-0.5">
+                    <h3 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100 mt-0.5">
                       Flashcards &amp; Practice Reviewer
                     </h3>
                   </div>
@@ -2169,7 +2169,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer")}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <BookOpen className="h-3.5 w-3.5 shrink-0" />
                     <span>Open Reviewer Studio</span>
@@ -2178,7 +2178,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer?upload=true")}
-                    className="inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] text-[#18181B] dark:text-[#F4F4F5] text-xs font-medium transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-950 dark:text-zinc-100 text-xs font-medium transition-colors cursor-pointer shrink-0"
                   >
                     <Upload className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                     <span>Upload Handout</span>
@@ -2187,16 +2187,16 @@ export default function StudentDashboard() {
               </div>
 
               {/* Study Circle Spotlight Card */}
-              <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-5 flex flex-col justify-between space-y-4">
+              <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-neutral-500">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] text-neutral-500">
                     <Users className="h-4 w-4" />
                   </div>
                   <div>
                     <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                       Classmate Circle
                     </span>
-                    <h3 className="font-display text-base font-bold text-[#18181B] dark:text-[#F4F4F5] mt-0.5">
+                    <h3 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100 mt-0.5">
                       Friends &amp; Study Circle
                     </h3>
                   </div>
@@ -2209,7 +2209,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => handleTabSelect("friends")}
-                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] text-[#18181B] dark:text-[#F4F4F5] text-xs font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-zinc-950 dark:text-zinc-100 text-xs font-medium transition-colors cursor-pointer"
                   >
                     <Users className="h-3.5 w-3.5 text-neutral-500" />
                     <span>View Study Circle</span>
@@ -2260,7 +2260,7 @@ export default function StudentDashboard() {
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         {exam.section_name ? (
-                          <span className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate">
+                          <span className="rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate">
                             {exam.section_name}{exam.subject ? ` · ${exam.subject}` : ""}
                           </span>
                         ) : <span />}
@@ -2475,7 +2475,7 @@ export default function StudentDashboard() {
                               {grade.exam_title}
                             </h3>
                             {grade.section_name && (
-                              <span className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+                              <span className="rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                                 {grade.section_name}{grade.subject ? ` · ${grade.subject}` : ""}
                               </span>
                             )}
@@ -2533,7 +2533,7 @@ export default function StudentDashboard() {
                                   onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "reviewer" })}
                                   className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                                     currentMode === "reviewer"
-                                      ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                                      ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B]"
                                       : "text-text-muted hover:text-text-primary"
                                   }`}
                                 >
@@ -2544,7 +2544,7 @@ export default function StudentDashboard() {
                                   onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "grid" })}
                                   className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                                     currentMode === "grid"
-                                      ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                                      ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B]"
                                       : "text-text-muted hover:text-text-primary"
                                   }`}
                                 >
@@ -2606,17 +2606,17 @@ export default function StudentDashboard() {
 
                                       <div className="flex items-center gap-2 shrink-0">
                                         {ans.is_correct ? (
-                                          <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]">
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                                             Correct
                                           </span>
                                         ) : isUnanswered ? (
-                                          <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                                             <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
                                             Unanswered
                                           </span>
                                         ) : (
-                                          <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]">
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                                             <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
                                             Incorrect
                                           </span>
@@ -2785,7 +2785,7 @@ export default function StudentDashboard() {
                   onClick={() => setReviewerSectionMode("ai_handout")}
                   className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-10 ${
                     reviewerSectionMode === "ai_handout"
-                      ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white shadow-sm shadow-steel/20"
+                      ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] shadow-sm shadow-steel/20"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2799,7 +2799,7 @@ export default function StudentDashboard() {
                   onClick={() => setReviewerSectionMode("public_exams")}
                   className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-10 ${
                     reviewerSectionMode === "public_exams"
-                      ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white shadow-sm shadow-steel/20"
+                      ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] shadow-sm shadow-steel/20"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2998,7 +2998,7 @@ export default function StudentDashboard() {
             <button
               type="button"
               onClick={() => setMobileBlockedOpen(false)}
-              className="w-full rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white font-medium py-2.5 text-sm transition-colors cursor-pointer"
+              className="w-full rounded-md bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] font-medium py-2.5 text-sm transition-colors cursor-pointer"
             >
               Understood
             </button>
@@ -3008,20 +3008,20 @@ export default function StudentDashboard() {
 
       {/* 2. Modal: Exam Lobby (Desktop Fullscreen & Anti-Cheat Preparation) */}
       {examLobbyOpen && lobbyExamInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F4F2EE] dark:bg-[#1A1B1E] p-4 select-none overflow-hidden">
-          <div className="w-full max-w-xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 sm:p-8 shadow-lg space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAFAFA] dark:bg-[#09090B] p-4 select-none overflow-hidden">
+          <div className="w-full max-w-xl rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-6 sm:p-8 shadow-lg space-y-5">
             {!isWaitingInLobby ? (
               /* Step 1: Pre-Lobby Honor Code & Fullscreen Entry */
               <>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="inline-block rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]">
+                    <span className="inline-block rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                       Examination Lobby
                     </span>
-                    <h2 className="text-xl font-bold text-[#18181B] dark:text-[#F4F4F5] mt-2">
+                    <h2 className="text-xl font-bold text-zinc-950 dark:text-zinc-100 mt-2">
                       {lobbyExamInfo.title}
                     </h2>
-                    <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 tabular-nums">
+                    <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
                       Instructor: {lobbyExamInfo.teacher_name} · {lobbyExamInfo.total_questions} Questions
                     </p>
                   </div>
@@ -3029,29 +3029,29 @@ export default function StudentDashboard() {
                     type="button"
                     onClick={handleLeaveLobby}
                     aria-label="Close lobby"
-                    className="rounded-md p-1.5 text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                    className="rounded-md p-1.5 text-[#71717A] dark:text-[#A1A1AA] hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
 
                 {/* Honor Code & Security Protocols */}
-                <div className="rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] border border-[#D6D3CD] dark:border-[#3A3D45] p-4 space-y-3 text-xs">
-                  <h4 className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+                <div className="rounded-md bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/[0.12] p-4 space-y-3 text-xs">
+                  <h4 className="font-semibold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
                     <ShieldAlert className="h-4 w-4 text-[#B45309] dark:text-[#FBBF24]" />
                     Examination Protocols &amp; Integrity Guidelines
                   </h4>
-                  <ul className="space-y-2.5 text-[#3F3F46] dark:text-[#D4D4D8] text-xs leading-relaxed">
+                  <ul className="space-y-2.5 text-zinc-700 dark:text-zinc-300 text-xs leading-relaxed">
                     <li className="flex items-start gap-2">
-                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">1.</span>
+                      <span className="font-mono text-[#7C3AED] dark:text-[#A78BFA] font-semibold shrink-0">1.</span>
                       <span><strong>Class Simultaneous Start:</strong> Clicking below enters the live lobby in full screen. You will wait until your instructor releases the exam for the entire class.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">2.</span>
+                      <span className="font-mono text-[#7C3AED] dark:text-[#A78BFA] font-semibold shrink-0">2.</span>
                       <span><strong>Full Screen Mode Required:</strong> You must remain in full screen. Leaving full-screen mode is recorded as a violation.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">3.</span>
+                      <span className="font-mono text-[#7C3AED] dark:text-[#A78BFA] font-semibold shrink-0">3.</span>
                       <span><strong>Alt-Tab &amp; Window Switch Forbidden:</strong> Leaving the exam window or switching tabs is strictly forbidden (3 strikes auto-submits).</span>
                     </li>
                   </ul>
@@ -3061,7 +3061,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={handleLeaveLobby}
-                    className="flex-1 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent py-2.5 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                    className="flex-1 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     Cancel &amp; Return
                   </button>
@@ -3079,45 +3079,45 @@ export default function StudentDashboard() {
               /* Step 2: Active Fullscreen Waiting Lobby */
               <div className="text-center py-4 space-y-6">
                 <div className="space-y-2">
-                  <span className="inline-flex items-center gap-2 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1 font-mono text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                  <span className="inline-flex items-center gap-2 rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-1 font-mono text-xs font-medium text-zinc-950 dark:text-zinc-100">
                     <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Checked Into Class Lobby
                   </span>
-                  <h2 className="text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] pt-1">
+                  <h2 className="text-2xl font-bold text-zinc-950 dark:text-zinc-100 pt-1">
                     {lobbyExamInfo.title}
                   </h2>
-                  <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
+                  <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                     Instructor: {lobbyExamInfo.teacher_name} · {lobbyExamInfo.total_questions} Questions
                   </p>
                 </div>
 
                 {/* Clean 2-Column Hairline Status Strip */}
-                <div className="grid grid-cols-2 max-w-md mx-auto border border-[#D6D3CD] dark:border-[#3A3D45] divide-x divide-[#D6D3CD] dark:divide-[#3A3D45] rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] text-left">
+                <div className="grid grid-cols-2 max-w-md mx-auto border border-zinc-200 dark:border-white/[0.12] divide-x divide-zinc-200 dark:divide-white/[0.10] rounded-md bg-zinc-100 dark:bg-white/[0.05] text-left">
                   <div className="px-4 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] block">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
                       Screen Mode
                     </span>
-                    <strong className="text-[#165B33] dark:text-[#34D399] flex items-center gap-1.5 mt-1 text-xs font-semibold">
+                    <strong className="text-[#7C3AED] dark:text-[#A78BFA] flex items-center gap-1.5 mt-1 text-xs font-semibold">
                       <Maximize className="h-3.5 w-3.5" /> Fullscreen Locked
                     </strong>
                   </div>
                   <div className="px-4 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] block">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
                       Anti-Cheat
                     </span>
-                    <strong className="text-[#165B33] dark:text-[#34D399] flex items-center gap-1.5 mt-1 text-xs font-semibold">
+                    <strong className="text-[#7C3AED] dark:text-[#A78BFA] flex items-center gap-1.5 mt-1 text-xs font-semibold">
                       <ShieldCheck className="h-3.5 w-3.5" /> Proctored Active
                     </strong>
                   </div>
                 </div>
 
                 {/* Waiting Banner */}
-                <div className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] p-4 max-w-md mx-auto text-xs text-left space-y-2">
-                  <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-[#165B33] dark:text-[#34D399] shrink-0" />
+                <div className="rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] p-4 max-w-md mx-auto text-xs text-left space-y-2">
+                  <div className="font-semibold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
                     <span>Waiting for instructor to start the exam...</span>
                   </div>
-                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                     Your instructor is reviewing the live lobby roster. As soon as the teacher clicks <strong>Start Exam</strong>, this window will automatically load your test questions.
                   </p>
                   <p className="text-[11px] text-rose-700 dark:text-rose-400 font-medium pt-1 flex items-center gap-1.5">
@@ -3130,7 +3130,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={handleLeaveLobby}
-                    className="rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-5 py-2 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                    className="rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent px-5 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     Leave Lobby &amp; Exit Fullscreen
                   </button>
@@ -3149,25 +3149,25 @@ export default function StudentDashboard() {
           onCopy={(e) => e.preventDefault()}
           onCut={(e) => e.preventDefault()}
           onContextMenu={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 flex flex-col bg-[#F4F2EE] dark:bg-[#1A1B1E] select-none overflow-hidden"
+          className="fixed inset-0 z-50 flex flex-col bg-[#FAFAFA] dark:bg-[#09090B] select-none overflow-hidden"
         >
           {/* Top Bar (h-14 border-b) */}
-          <header className="h-14 shrink-0 border-b border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="h-14 shrink-0 border-b border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-4 sm:px-6 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen((prev) => !prev)}
-                className="md:hidden inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-2.5 py-1.5 font-mono text-xs text-[#3F3F46] dark:text-[#D4D4D8] cursor-pointer"
+                className="md:hidden inline-flex items-center gap-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] px-2.5 py-1.5 font-mono text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer"
                 title="Toggle Question Navigator"
               >
                 <ListOrdered className="h-4 w-4" />
                 <span>{activeQuestionIndex + 1}/{activeTakingExam.questions.length}</span>
               </button>
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8] shrink-0">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 shrink-0">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Proctored
               </span>
-              <h2 className="truncate text-sm sm:text-base font-semibold tracking-[-0.01em] text-[#18181B] dark:text-[#F4F4F5]">
+              <h2 className="truncate text-sm sm:text-base font-semibold tracking-[-0.01em] text-zinc-950 dark:text-zinc-100">
                 {activeTakingExam.title}
               </h2>
             </div>
@@ -3178,7 +3178,7 @@ export default function StudentDashboard() {
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
                     timeRemaining <= 60
                       ? "border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400"
-                      : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#18181B] dark:text-[#F4F4F5]"
+                      : "border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] text-zinc-950 dark:text-zinc-100"
                   }`}
                 >
                   <Timer className="h-3.5 w-3.5 text-neutral-500" />
@@ -3187,7 +3187,7 @@ export default function StudentDashboard() {
               )}
               <span className="font-mono text-xs tabular-nums text-neutral-500">
                 Answered:{" "}
-                <strong className="text-[#18181B] dark:text-[#F4F4F5]">
+                <strong className="text-zinc-950 dark:text-zinc-100">
                   {Object.keys(takingAnswers).length} / {activeTakingExam.questions.length}
                 </strong>
               </span>
@@ -3198,14 +3198,14 @@ export default function StudentDashboard() {
           <div className="flex flex-1 overflow-hidden relative">
             {/* Left Sidebar */}
             <aside
-              className={`border-r border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] flex flex-col shrink-0 ${
+              className={`border-r border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] flex flex-col shrink-0 ${
                 mobileNavOpen
                   ? "absolute inset-y-0 left-0 z-30 w-[260px] shadow-xl flex"
                   : "hidden md:flex md:w-[260px]"
               }`}
             >
               {/* Progress Bar */}
-              <div className="p-4 border-b border-[#D6D3CD] dark:border-[#3A3D45] space-y-2 shrink-0">
+              <div className="p-4 border-b border-zinc-200 dark:border-white/[0.12] space-y-2 shrink-0">
                 <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-neutral-500">
                   <span>PROGRESS</span>
                   <span>
@@ -3219,7 +3219,7 @@ export default function StudentDashboard() {
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2DED5] dark:bg-[#353841]">
                   <div
-                    className="h-full bg-[#165B33] dark:bg-[#227A48] transition-all duration-200"
+                    className="h-full bg-[#18181B] dark:bg-[#E4E4E7] transition-all duration-200"
                     style={{
                       width: `${
                         (Object.keys(takingAnswers).length /
@@ -3232,8 +3232,8 @@ export default function StudentDashboard() {
               </div>
 
               {/* Filter Tabs */}
-              <div className="p-3 border-b border-[#D6D3CD] dark:border-[#3A3D45] shrink-0">
-                <div className="grid grid-cols-3 gap-1 rounded-md bg-[#ECE9E2] dark:bg-[#2E3138] p-1 border border-[#D6D3CD] dark:border-[#3A3D45] text-[11px] font-medium">
+              <div className="p-3 border-b border-zinc-200 dark:border-white/[0.12] shrink-0">
+                <div className="grid grid-cols-3 gap-1 rounded-md bg-zinc-100 dark:bg-white/[0.06] p-1 border border-zinc-200 dark:border-white/[0.12] text-[11px] font-medium">
                   {(
                     [
                       { id: "all", label: "All" },
@@ -3249,8 +3249,8 @@ export default function StudentDashboard() {
                         onClick={() => setQuestionFilter(tab.id)}
                         className={`rounded py-1 transition-colors cursor-pointer ${
                           isTabActive
-                            ? "bg-white dark:bg-[#353841] text-[#18181B] dark:text-[#F4F4F5] font-semibold shadow-xs"
-                            : "text-neutral-500 hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                            ? "bg-white dark:bg-[#353841] text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs"
+                            : "text-neutral-500 hover:text-zinc-950 dark:hover:text-zinc-100"
                         }`}
                       >
                         {tab.label}
@@ -3278,10 +3278,10 @@ export default function StudentDashboard() {
                         }}
                         className={`h-9 rounded-md font-mono text-xs tabular-nums transition-colors cursor-pointer ${
                           isActive
-                            ? "border-2 border-[#165B33] dark:border-[#34D399] bg-[#FFFFFF] dark:bg-[#2E3138] text-[#18181B] dark:text-white font-bold"
+                            ? "border-2 border-[#18181B] dark:border-[#E4E4E7] bg-[#FFFFFF] dark:bg-white/[0.05] text-[#18181B] dark:text-white font-bold"
                             : isAnswered
-                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white font-medium"
-                            : "border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent text-neutral-500 hover:border-neutral-500 dark:hover:border-neutral-500"
+                            ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B] font-medium"
+                            : "border border-zinc-300 dark:border-white/[0.16] bg-transparent text-neutral-500 hover:border-neutral-500 dark:hover:border-neutral-500"
                         }`}
                       >
                         {q.question_number}
@@ -3294,7 +3294,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={handleJumpToNextUnanswered}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-3 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent px-3 py-2 text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     <span>Jump to Next Unanswered</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -3303,7 +3303,7 @@ export default function StudentDashboard() {
               </div>
 
               {/* Pinned Submit Answers Footer */}
-              <div className="p-3.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] shrink-0 bg-[#FFFFFF] dark:bg-[#24262B]">
+              <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.12] shrink-0 bg-white dark:bg-[#111114]">
                 <button
                   type="button"
                   disabled={submittingOnlineExam || activeTakingExam.questions.length === 0}
@@ -3314,7 +3314,7 @@ export default function StudentDashboard() {
                       handleConfirmSubmit();
                     }
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#18181B] dark:bg-[#E4E4E7] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] dark:text-[#09090B] hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {submittingOnlineExam ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3337,7 +3337,7 @@ export default function StudentDashboard() {
                 )}
 
                 {activeTakingExam.questions.length === 0 ? (
-                  <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-12 text-center text-xs text-neutral-500">
+                  <div className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-12 text-center text-xs text-neutral-500">
                     No questions found in this exam.
                   </div>
                 ) : (() => {
@@ -3358,13 +3358,13 @@ export default function StudentDashboard() {
                     <div
                       key={q.question_number}
                       id={`exam-question-${q.question_number}`}
-                      className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 sm:p-8 space-y-6"
+                      className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-6 sm:p-8 space-y-6"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 tabular-nums">
                           Question {activeQuestionIndex + 1} of {activeTakingExam.questions.length}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] uppercase text-[#3F3F46] dark:text-[#D4D4D8]">
+                        <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-700 dark:text-zinc-300">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
                               selectedOption ? "bg-emerald-500" : "bg-neutral-400"
@@ -3374,7 +3374,7 @@ export default function StudentDashboard() {
                         </span>
                       </div>
 
-                      <p className="text-base sm:text-lg font-medium text-[#18181B] dark:text-[#F4F4F5] leading-relaxed">
+                      <p className="text-base sm:text-lg font-medium text-zinc-950 dark:text-zinc-100 leading-relaxed">
                         {q.question_text || `Question ${q.question_number}`}
                       </p>
 
@@ -3388,15 +3388,15 @@ export default function StudentDashboard() {
                               onClick={() => handleSelectOption(q.question_number, key)}
                               className={`flex w-full items-center gap-3.5 rounded-md border p-3.5 text-left transition-colors cursor-pointer select-none ${
                                 isSelected
-                                  ? "border-[#165B33] dark:border-[#34D399] bg-[#165B33]/8 dark:bg-emerald-500/12 text-[#18181B] dark:text-[#F4F4F5]"
-                                  : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#B8B3AA] dark:hover:border-[#4D515C]"
+                                  ? "border-[#18181B] dark:border-[#E4E4E7] bg-[#165B33]/8 dark:bg-emerald-500/12 text-zinc-950 dark:text-zinc-100"
+                                  : "border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] text-zinc-700 dark:text-zinc-300 hover:border-[#B8B3AA] dark:hover:border-[#4D515C]"
                               }`}
                             >
                               <span
                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-bold transition-colors ${
                                   isSelected
-                                    ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
-                                    : "border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] text-[#52525B] dark:text-[#A1A1AA]"
+                                    ? "bg-[#18181B] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:text-[#09090B]"
+                                    : "border border-zinc-300 dark:border-white/[0.16] bg-white dark:bg-[#111114] text-zinc-500 dark:text-zinc-400"
                                 }`}
                               >
                                 {key}
@@ -3405,7 +3405,7 @@ export default function StudentDashboard() {
                                 {text || `Option ${key}`}
                               </span>
                               {isSelected && (
-                                <Check className="h-4 w-4 shrink-0 text-[#165B33] dark:text-[#34D399]" />
+                                <Check className="h-4 w-4 shrink-0 text-[#7C3AED] dark:text-[#A78BFA]" />
                               )}
                             </button>
                           );
@@ -3413,12 +3413,12 @@ export default function StudentDashboard() {
                       </div>
 
                       {/* Previous / Next Controls */}
-                      <div className="pt-4 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-between gap-3">
+                      <div className="pt-4 border-t border-zinc-200 dark:border-white/[0.12] flex items-center justify-between gap-3">
                         <button
                           type="button"
                           disabled={isFirst}
                           onClick={() => setActiveQuestionIndex((prev) => Math.max(0, prev - 1))}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-4 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent px-4 py-2 text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                         >
                           <span>&larr; Previous</span>
                         </button>
@@ -3439,7 +3439,7 @@ export default function StudentDashboard() {
                                 handleConfirmSubmit();
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] dark:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#FAFAFA] dark:text-[#09090B] hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer"
                           >
                             <span>Submit Answers</span>
                           </button>
@@ -3451,7 +3451,7 @@ export default function StudentDashboard() {
                                 Math.min(activeTakingExam.questions.length - 1, prev + 1)
                               )
                             }
-                            className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] dark:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-[#FAFAFA] dark:text-[#09090B] hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer"
                           >
                             <span>Next &rarr;</span>
                           </button>
@@ -3469,8 +3469,8 @@ export default function StudentDashboard() {
       {/* 4. Mandatory Fullscreen, Side-Panel & Security Violation Screen */}
       {(isExamInProgress || isWaitingInLobby) &&
         (!isFullscreenActive || isWindowAway || isSidePanelBlocked) && (
-          <div className="fixed inset-0 z-70 flex items-center justify-center bg-[#1A1B1E] p-4 select-none">
-            <div className="bg-[#24262B] border border-[#3A3D45] rounded-lg max-w-md w-full p-6 space-y-5">
+          <div className="fixed inset-0 z-70 flex items-center justify-center bg-[#09090B] p-4 select-none">
+            <div className="bg-[#111114] border border-white/[0.12] rounded-lg max-w-md w-full p-6 space-y-5">
               {isSidePanelBlocked ? (
                 <>
                   <div className="space-y-2.5">
@@ -3488,7 +3488,7 @@ export default function StudentDashboard() {
               ) : !isFullscreenActive && antiCheatStrikes === 0 && tabSwitchCount === 0 ? (
                 <>
                   <div className="space-y-2.5">
-                    <span className="inline-block rounded border border-[#3A3D45] bg-[#2E3138] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D4D4D8]">
+                    <span className="inline-block rounded border border-white/[0.12] bg-[#2E3138] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D4D4D8]">
                       Proctored Fullscreen
                     </span>
                     <h2 className="text-lg font-semibold tracking-[-0.01em] text-white">
@@ -3515,7 +3515,7 @@ export default function StudentDashboard() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 border border-[#3A3D45] divide-x divide-neutral-800 rounded-md overflow-hidden">
+                  <div className="grid grid-cols-2 border border-white/[0.12] divide-x divide-neutral-800 rounded-md overflow-hidden">
                     <div className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-neutral-300">
                       STRIKES: <span className="text-white font-semibold">{antiCheatStrikes} / 3</span>
                     </div>

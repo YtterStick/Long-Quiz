@@ -73,7 +73,7 @@ export function MobileNav() {
     const isReviewerRoute = pathname.startsWith("/student/reviewer");
 
     return (
-      <div className="fixed bottom-0 left-0 right-0 z-40 block sm:hidden bg-[#FFFFFF]/95 dark:bg-[#24262B]/95 backdrop-blur-xl border-t border-[#D6D3CD] dark:border-[#3A3D45] safe-area-bottom shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 z-40 block sm:hidden bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.12] safe-area-bottom shadow-lg">
         <div className="flex items-center justify-around px-2 py-2">
           {studentNav.map((item) => {
             const Icon = item.icon;
@@ -102,8 +102,8 @@ export function MobileNav() {
                 }}
                 className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 transition-all cursor-pointer ${
                   isActive
-                    ? "bg-[#165B33]/12 text-[#165B33] dark:bg-emerald-500/15 dark:text-[#34D399] font-semibold"
-                    : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] active:scale-95"
+                    ? "bg-violet-500/10 text-[#7C3AED] dark:bg-violet-500/15 dark:text-[#A78BFA] font-semibold"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 active:scale-95"
                 }`}
               >
                 <Icon className={`${isActive ? "h-5 w-5" : "h-4.5 w-4.5"} transition-all`} />
@@ -119,7 +119,7 @@ export function MobileNav() {
   const items = user.role === "TEACHER" ? teacherNav : adminNav;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 block sm:hidden bg-[#FFFFFF]/95 dark:bg-[#24262B]/95 backdrop-blur-xl border-t border-[#D6D3CD] dark:border-[#3A3D45] safe-area-bottom shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 z-40 block sm:hidden bg-white/95 dark:bg-[#111114]/95 backdrop-blur-xl border-t border-zinc-200 dark:border-white/[0.12] safe-area-bottom shadow-lg">
       <div className="flex items-center justify-around px-2 py-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -131,8 +131,8 @@ export function MobileNav() {
               href={item.href}
               className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 transition-all ${
                 isActive
-                  ? "bg-[#165B33]/12 text-[#165B33] dark:bg-emerald-500/15 dark:text-[#34D399] font-semibold"
-                  : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] active:scale-95"
+                  ? "bg-violet-500/10 text-[#7C3AED] dark:bg-violet-500/15 dark:text-[#A78BFA] font-semibold"
+                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 active:scale-95"
               }`}
             >
               <Icon className={`${isActive ? "h-5 w-5" : "h-4.5 w-4.5"} transition-all`} />

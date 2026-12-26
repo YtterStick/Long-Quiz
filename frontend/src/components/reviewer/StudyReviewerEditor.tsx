@@ -485,7 +485,7 @@ export function StudyReviewerEditor({
   return (
     <div className="space-y-4">
       {/* ── Sticky Editor Header & Tab Bar ── */}
-      <div className="sticky top-14 z-20 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF]/95 dark:bg-[#24262B]/95 backdrop-blur-sm">
+      <div className="sticky top-14 z-20 rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white/95 dark:bg-[#111114]/95 backdrop-blur-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2.5">
             <input
@@ -494,13 +494,13 @@ export function StudyReviewerEditor({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Deck title"
               aria-label="Deck title"
-              className="flex-1 min-w-0 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+              className="flex-1 min-w-0 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-1.5 text-sm font-semibold text-zinc-950 dark:text-zinc-100 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
             />
             <select
               value={folderId}
               onChange={(e) => setFolderId(e.target.value)}
               aria-label="Deck folder"
-              className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 font-mono text-xs text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+              className="rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-1.5 font-mono text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
             >
               {folders.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -512,7 +512,7 @@ export function StudyReviewerEditor({
 
           <div className="flex items-center justify-end gap-2.5 shrink-0">
             {isDirty && (
-              <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
+              <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#165B33] dark:bg-[#34D399]" />
                 Unsaved changes
               </span>
@@ -521,7 +521,7 @@ export function StudyReviewerEditor({
               type="button"
               onClick={handleCancelClick}
               disabled={saving}
-              className="rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-3.5 py-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer disabled:opacity-50"
+              className="rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent px-3.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -531,8 +531,8 @@ export function StudyReviewerEditor({
               disabled={!isDirty || saving}
               className={`inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
                 isDirty && !saving
-                  ? "bg-[#165B33] dark:bg-[#227A48] text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] cursor-pointer"
-                  : "border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#71717A] dark:text-[#71717A] cursor-not-allowed"
+                  ? "bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] cursor-pointer"
+                  : "border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] text-[#71717A] dark:text-[#71717A] cursor-not-allowed"
               }`}
             >
               {saving ? (
@@ -546,7 +546,7 @@ export function StudyReviewerEditor({
         </div>
 
         {/* Underline Tab Bar */}
-        <div className="flex items-center gap-5 sm:gap-6 px-4 border-t border-[#D6D3CD] dark:border-[#3A3D45] overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-5 sm:gap-6 px-4 border-t border-zinc-200 dark:border-white/[0.12] overflow-x-auto no-scrollbar">
           {tabs.map((t) => {
             const active = activeTab === t.id;
             return (
@@ -556,8 +556,8 @@ export function StudyReviewerEditor({
                 onClick={() => setActiveTab(t.id)}
                 className={`inline-flex items-center gap-2 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
-                    : "border-transparent text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                    ? "border-[#18181B] text-[#09090B] dark:border-[#E4E4E7] dark:text-[#F4F4F5]"
+                    : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
                 <span>{t.label}</span>
@@ -578,13 +578,13 @@ export function StudyReviewerEditor({
 
       {/* ── TAB 1: FLASHCARDS ── */}
       {activeTab === "flashcards" && (
-        <section className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] overflow-hidden">
+        <section className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] overflow-hidden">
           {/* Compact Sub-Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 border-b border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE]/60 dark:bg-[#1F2126]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 border-b border-zinc-200 dark:border-white/[0.12] bg-zinc-100/70 dark:bg-[#0F0F13]">
             <button
               type="button"
               onClick={handleAddFlashcard}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer self-start"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-white dark:bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer self-start"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Flashcard
@@ -598,12 +598,12 @@ export function StudyReviewerEditor({
                 onChange={(e) => setCardSearch(e.target.value)}
                 placeholder="Search flashcards..."
                 aria-label="Search flashcards"
-                className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#2E3138] pl-8 pr-3 py-1.5 text-xs text-[#18181B] dark:text-[#F4F4F5] placeholder:text-[#71717A] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                className="w-full rounded-md border border-zinc-200 dark:border-white/[0.12] bg-[#FFFFFF] dark:bg-white/[0.05] pl-8 pr-3 py-1.5 text-xs text-zinc-950 dark:text-zinc-100 placeholder:text-[#71717A] focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="hidden sm:grid sm:grid-cols-[52px_1fr_1fr_36px] gap-3 px-4 py-2 border-b border-[#D6D3CD] dark:border-[#3A3D45] font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
+          <div className="hidden sm:grid sm:grid-cols-[52px_1fr_1fr_36px] gap-3 px-4 py-2 border-b border-zinc-200 dark:border-white/[0.12] font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
             <span />
             <span>Front / Term</span>
             <span>Back / Definition</span>
@@ -611,13 +611,13 @@ export function StudyReviewerEditor({
           </div>
 
           {visibleFlashcards.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <div className="p-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {normalizedSearch
                 ? "No flashcards match your search."
                 : "No flashcards yet. Click Add Flashcard above to start."}
             </div>
           ) : (
-            <div className="divide-y divide-[#D6D3CD] dark:divide-[#3A3D45]">
+            <div className="divide-y divide-zinc-200 dark:divide-white/[0.10]">
               {visibleFlashcards.map(({ card, index }) => {
                 const isDragOver = dragOverCardIdx === index && dragCardIdx !== index;
                 return (
@@ -652,7 +652,7 @@ export function StudyReviewerEditor({
                       <span
                         title={normalizedSearch ? "Clear search to reorder" : "Drag to reorder"}
                         className={`text-[#71717A] ${
-                          normalizedSearch ? "opacity-30" : "cursor-grab active:cursor-grabbing hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                          normalizedSearch ? "opacity-30" : "cursor-grab active:cursor-grabbing hover:text-zinc-950 dark:hover:text-zinc-100"
                         }`}
                       >
                         <GripVertical className="h-3.5 w-3.5" />
@@ -671,7 +671,7 @@ export function StudyReviewerEditor({
                         );
                       }}
                       placeholder="Front / Term"
-                      className="w-full h-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs font-medium leading-relaxed text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                      className="w-full h-full rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-2 text-xs font-medium leading-relaxed text-zinc-950 dark:text-zinc-100 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
                     />
 
                     <AutoGrowTextarea
@@ -683,7 +683,7 @@ export function StudyReviewerEditor({
                         );
                       }}
                       placeholder="Back / Definition"
-                      className="w-full h-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs leading-relaxed text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                      className="w-full h-full rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-2 text-xs leading-relaxed text-zinc-950 dark:text-zinc-100 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
                     />
 
                     <button
@@ -706,11 +706,11 @@ export function StudyReviewerEditor({
       {activeTab === "quiz" && (
         <section className="space-y-3">
           {/* Compact Sub-Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-4 py-3">
             <button
               type="button"
               onClick={handleAddQuestion}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#353841] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-zinc-100 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-[#ECE9E2] dark:hover:bg-[#353841] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Question
@@ -720,7 +720,7 @@ export function StudyReviewerEditor({
               <button
                 type="button"
                 onClick={toggleAllQuiz}
-                className="rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                className="rounded-md border border-zinc-300 dark:border-white/[0.16] bg-transparent px-3 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 {allQuizExpanded ? "Collapse All" : "Expand All"}
               </button>
@@ -728,7 +728,7 @@ export function StudyReviewerEditor({
           </div>
 
           {quizCards.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] p-8 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <div className="rounded-lg border border-dashed border-zinc-300 dark:border-white/[0.16] bg-white dark:bg-[#111114] p-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No quiz questions yet. Click Add Question above to start.
             </div>
           ) : (
@@ -739,7 +739,7 @@ export function StudyReviewerEditor({
               return (
                 <div
                   key={q.id}
-                  className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] overflow-hidden"
+                  className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] overflow-hidden"
                 >
                   {/* Question Card Header */}
                   <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-transparent">
@@ -757,7 +757,7 @@ export function StudyReviewerEditor({
                         Q{pad2(idx + 1)}
                       </span>
                       {!isExpanded && (
-                        <span className="truncate text-xs text-[#3F3F46] dark:text-[#D4D4D8]">
+                        <span className="truncate text-xs text-zinc-700 dark:text-zinc-300">
                           {q.question.trim() || "Untitled question"}
                         </span>
                       )}
@@ -769,7 +769,7 @@ export function StudyReviewerEditor({
                         onClick={() => handleDuplicateQuestion(idx)}
                         title="Duplicate question"
                         aria-label={`Duplicate question Q${pad2(idx + 1)}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -787,7 +787,7 @@ export function StudyReviewerEditor({
 
                   {/* Expanded Editor Body */}
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-3 border-t border-[#D6D3CD] dark:border-[#3A3D45] space-y-3">
+                    <div className="px-4 pb-4 pt-3 border-t border-zinc-200 dark:border-white/[0.12] space-y-3">
                       <AutoGrowTextarea
                         value={q.question}
                         onChange={(e) => {
@@ -799,7 +799,7 @@ export function StudyReviewerEditor({
                           );
                         }}
                         placeholder="Question stem..."
-                        className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs font-medium leading-relaxed text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                        className="w-full rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-2 text-xs font-medium leading-relaxed text-zinc-950 dark:text-zinc-100 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
                       />
 
                       {/* 2x2 Options Grid */}
@@ -812,7 +812,7 @@ export function StudyReviewerEditor({
                               className={`flex items-center gap-2.5 rounded-md border px-3 py-2 transition-colors ${
                                 isKey
                                   ? "border-[#165B33] bg-[#165B33]/10 dark:border-[#34D399] dark:bg-emerald-500/10"
-                                  : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138]"
+                                  : "border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05]"
                               }`}
                             >
                               <button
@@ -829,7 +829,7 @@ export function StudyReviewerEditor({
                                 }}
                                 className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
                                   isKey
-                                    ? "border-[#165B33] dark:border-[#34D399]"
+                                    ? "border-[#18181B] dark:border-[#E4E4E7]"
                                     : "border-[#71717A] dark:border-[#71717A]"
                                 }`}
                               >
@@ -840,7 +840,7 @@ export function StudyReviewerEditor({
                               <span
                                 className={`font-mono text-[11px] font-semibold shrink-0 ${
                                   isKey
-                                    ? "text-[#165B33] dark:text-[#34D399]"
+                                    ? "text-[#7C3AED] dark:text-[#A78BFA]"
                                     : "text-[#71717A]"
                                 }`}
                               >
@@ -863,7 +863,7 @@ export function StudyReviewerEditor({
                                   );
                                 }}
                                 placeholder={`Choice ${optKey}`}
-                                className="flex-1 min-w-0 bg-transparent text-xs text-[#18181B] dark:text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
+                                className="flex-1 min-w-0 bg-transparent text-xs text-zinc-950 dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none"
                               />
                             </div>
                           );
@@ -887,7 +887,7 @@ export function StudyReviewerEditor({
                               );
                             }}
                             placeholder="Optional explanation shown after answering..."
-                            className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs leading-relaxed text-[#3F3F46] dark:text-[#D4D4D8] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                            className="w-full rounded-md border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-3 py-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 focus:border-[#7C3AED] dark:focus:border-[#A78BFA] focus:outline-none"
                           />
                         </div>
                       ) : (
@@ -900,7 +900,7 @@ export function StudyReviewerEditor({
                               return next;
                             })
                           }
-                          className="text-xs font-medium text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                          className="text-xs font-medium text-[#71717A] hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                         >
                           + Add explanation
                         </button>
@@ -918,11 +918,11 @@ export function StudyReviewerEditor({
       {activeTab === "pointers" && (
         <section className="space-y-3">
           {/* Compact Sub-Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-4 py-3">
             <button
               type="button"
               onClick={handleAddTopic}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#353841] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-white/[0.16] bg-zinc-100 dark:bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-zinc-950 dark:text-zinc-100 hover:bg-[#ECE9E2] dark:hover:bg-[#353841] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Topic Section
@@ -934,7 +934,7 @@ export function StudyReviewerEditor({
           </div>
 
           {topics.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] p-8 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
+            <div className="rounded-lg border border-dashed border-zinc-300 dark:border-white/[0.16] bg-white dark:bg-[#111114] p-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No topic sections yet. Click Add Topic Section above to start.
             </div>
           ) : (
@@ -965,16 +965,16 @@ export function StudyReviewerEditor({
                     setDragTopicIdx(null);
                     setDragOverTopicIdx(null);
                   }}
-                  className={`rounded-lg border bg-[#FFFFFF] dark:bg-[#24262B] p-4 space-y-3 transition-colors ${
+                  className={`rounded-lg border bg-white dark:bg-[#111114] p-4 space-y-3 transition-colors ${
                     isDragOver
-                      ? "border-[#165B33] dark:border-[#34D399]"
-                      : "border-[#D6D3CD] dark:border-[#3A3D45]"
+                      ? "border-[#18181B] dark:border-[#E4E4E7]"
+                      : "border-zinc-200 dark:border-white/[0.12]"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span
                       title="Drag to reorder topic section"
-                      className="text-[#71717A] cursor-grab active:cursor-grabbing hover:text-[#18181B] dark:hover:text-[#F4F4F5] shrink-0"
+                      className="text-[#71717A] cursor-grab active:cursor-grabbing hover:text-zinc-950 dark:hover:text-zinc-100 shrink-0"
                     >
                       <GripVertical className="h-4 w-4" />
                     </span>
@@ -990,7 +990,7 @@ export function StudyReviewerEditor({
                         );
                       }}
                       placeholder="Topic title..."
-                      className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none border-b border-transparent focus:border-[#D6D3CD] dark:focus:border-[#4D515C] pb-0.5"
+                      className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-zinc-950 dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none border-b border-transparent focus:border-zinc-200 dark:focus:border-[#4D515C] pb-0.5"
                     />
                     <button
                       type="button"
@@ -1059,14 +1059,14 @@ export function StudyReviewerEditor({
                             }
                           }}
                           placeholder="Type a key point (use **bold** or `code`)..."
-                          className="flex-1 min-w-0 rounded px-2 py-1 bg-transparent hover:bg-[#F4F2EE] dark:hover:bg-[#2E3138]/60 focus:bg-[#F4F2EE] dark:focus:bg-[#2E3138] text-xs text-[#18181B] dark:text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none transition-colors"
+                          className="flex-1 min-w-0 rounded px-2 py-1 bg-transparent hover:bg-zinc-50 dark:hover:bg-white/[0.04] focus:bg-[#F4F2EE] dark:focus:bg-[#2E3138] text-xs text-zinc-950 dark:text-zinc-100 placeholder:text-[#71717A] focus:outline-none transition-colors"
                         />
                         {bullet.trim() && (
                           <button
                             type="button"
                             onClick={() => handlePointerToCard(topic.topic_name, bullet)}
                             title="Convert this bullet into a flashcard"
-                            className="shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100 rounded border border-[#D6D3CD] dark:border-[#4D515C] bg-[#F4F2EE] dark:bg-[#2E3138] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#165B33] hover:text-[#165B33] dark:hover:border-[#34D399] dark:hover:text-[#34D399] transition-all cursor-pointer"
+                            className="shrink-0 opacity-0 group-hover:opacity-100 focus:opacity-100 rounded border border-zinc-300 dark:border-white/[0.16] bg-zinc-100 dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#165B33] hover:text-[#165B33] dark:hover:border-[#34D399] dark:hover:text-[#34D399] transition-all cursor-pointer"
                           >
                             &rarr; Card
                           </button>
@@ -1086,7 +1086,7 @@ export function StudyReviewerEditor({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 rounded-lg border border-[#3A3D45] bg-[#1A1B1E] px-4 py-2.5 text-xs text-[#F4F4F5] shadow-lg"
+          className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-3 rounded-lg border border-white/[0.12] bg-[#09090B] px-4 py-2.5 text-xs text-[#F4F4F5] shadow-lg"
         >
           <span>{undoToast.message}</span>
           <span className="text-[#52525B]" aria-hidden>

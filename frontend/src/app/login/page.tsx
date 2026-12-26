@@ -87,26 +87,26 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F2EE] text-[#18181B] dark:bg-[#1A1B1E] dark:text-[#F4F4F5] flex items-center justify-center px-6 py-20 antialiased">
-      <main className="w-full max-w-md rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-8 sm:p-10 space-y-6">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#F4F4F5] flex items-center justify-center px-6 py-20 antialiased">
+      <main className="w-full max-w-md rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-8 sm:p-10 space-y-6">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <ExamIcon className="h-7 w-7 shrink-0" />
             <span className="font-display text-lg font-bold tracking-[-0.02em]">Evalo</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] dark:text-[#A1A1AA]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
             <ShieldCheck className="h-3.5 w-3.5 text-neutral-500" />
             Microsoft 365 SSO
           </span>
         </div>
 
-        <div className="space-y-2 border-t border-[#D6D3CD] dark:border-[#3A3D45] pt-6">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#18181B] dark:text-[#F4F4F5]">
+        <div className="space-y-2 border-t border-zinc-200 dark:border-white/[0.12] pt-6">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-zinc-950 dark:text-zinc-100">
             Sign In to Evalo
           </h1>
-          <p className="font-sans text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+          <p className="font-sans text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
             Use your institutional{" "}
-            <span className="font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]">
+            <span className="font-mono text-xs text-zinc-950 dark:text-zinc-100">
               @fairview.sti.edu.ph
             </span>{" "}
             Microsoft account. Faculty and students are routed automatically.
@@ -140,8 +140,8 @@ export default function LoginPage() {
           )}
         </button>
 
-        <div className="border-t border-[#D6D3CD] dark:border-[#3A3D45] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A] dark:text-[#A1A1AA]">
-          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors">
+        <div className="border-t border-zinc-200 dark:border-white/[0.12] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A] dark:text-[#A1A1AA]">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors">
             <ArrowLeft className="h-3 w-3" />
             Home
           </Link>

@@ -540,46 +540,46 @@ export function LiveExamMonitorModal({
       }}
     >
       <div
-        className="w-full max-w-5xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] shadow-xl flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all"
+        className="w-full max-w-5xl rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] shadow-xl flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Top Header ─────────────────────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 px-4 py-3.5 sm:p-5 border-b border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#1A1B1E] shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 px-4 py-3.5 sm:p-5 border-b border-zinc-200 dark:border-white/[0.12] bg-[#FAFAFA] dark:bg-[#09090B] shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1.5">
-              <span className="rounded border border-[#D6D3CD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#3A3D45] dark:bg-[#24262B] dark:text-[#A1A1AA]">
+              <span className="rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-white/[0.12] dark:bg-[#111114] dark:text-[#A1A1AA]">
                 Section: {sectionName}
               </span>
               {data?.is_started ? (
-                <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#18181B] dark:border-[#3A3D45] dark:bg-[#24262B] dark:text-[#F4F4F5]">
+                <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#18181B] dark:border-white/[0.12] dark:bg-[#111114] dark:text-[#F4F4F5]">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                   Live Exam Active
                 </span>
               ) : data?.is_online_active ? (
-                <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#3A3D45] dark:bg-[#24262B] dark:text-[#A1A1AA]">
+                <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-white/[0.12] dark:bg-[#111114] dark:text-[#A1A1AA]">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
                   Waiting in Lobby
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#3A3D45] dark:bg-[#24262B] dark:text-[#A1A1AA]">
+                <span className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-white/[0.12] dark:bg-[#111114] dark:text-[#A1A1AA]">
                   <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 shrink-0" />
                   Exam Ended / Closed
                 </span>
               )}
 
               {data?.is_lobby_locked && (
-                <span className="inline-flex items-center gap-1 rounded border border-[#D6D3CD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#3A3D45] dark:bg-[#24262B] dark:text-[#A1A1AA]">
+                <span className="inline-flex items-center gap-1 rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-white/[0.12] dark:bg-[#111114] dark:text-[#A1A1AA]">
                   <Lock className="h-3 w-3 text-neutral-500" />
                   Lobby Locked
                 </span>
               )}
             </div>
 
-            <h2 className="font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+            <h2 className="font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
               <Monitor className="h-5 w-5 text-neutral-500 shrink-0" />
               <span className="truncate">{examTitle}</span>
             </h2>
-            <p className="text-[11px] sm:text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
+            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Live attendance, proctored focus detection, student answers, and instant gradebook records.
             </p>
           </div>
@@ -1128,7 +1128,7 @@ export function LiveExamMonitorModal({
                 return (
                   <div
                     key={student.student_id}
-                    className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors hover:border-[#B8B3AA] dark:hover:border-[#4D515C] relative flex flex-col justify-between"
+                    className="rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-4 transition-colors hover:border-[#B8B3AA] dark:hover:border-[#4D515C] relative flex flex-col justify-between"
                   >
                     {/* Top Row: Avatar + Info + Status */}
                     <div>
@@ -1140,7 +1140,7 @@ export function LiveExamMonitorModal({
                             size="md"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-sm text-[#18181B] dark:text-[#F4F4F5] leading-tight truncate">
+                            <div className="font-semibold text-sm text-zinc-950 dark:text-zinc-100 leading-tight truncate">
                               {student.name}
                             </div>
                             <div className="font-mono text-[11px] text-neutral-500 tabular-nums mt-0.5 truncate">
@@ -1152,22 +1152,22 @@ export function LiveExamMonitorModal({
                         {/* Compact Status Indicator */}
                         <div className="shrink-0 pt-0.5">
                           {isAbsent ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                               <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
                               Absent
                             </span>
                           ) : student.status === "SUBMITTED" ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                               Submitted
                             </span>
                           ) : student.status === "TAKING" ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-950 dark:text-zinc-100">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                               Taking
                             </span>
                           ) : student.status === "IN_LOBBY" ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                               <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
                               Lobby
                             </span>
@@ -1181,11 +1181,11 @@ export function LiveExamMonitorModal({
                       </div>
 
                       {/* Proctoring & Integrity Health */}
-                      <div className="space-y-2 py-2.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] text-xs">
+                      <div className="space-y-2 py-2.5 border-t border-zinc-200 dark:border-white/[0.12] text-xs">
                         {isAbsent ? (
-                          <div className="flex items-center justify-between text-xs text-[#52525B] dark:text-[#A1A1AA]">
+                          <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                             <span>Exam Score:</span>
-                            <span className="font-mono font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                            <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                               0 / {totalQuestions} <span className="text-neutral-500 font-normal">(0%)</span>
                             </span>
                           </div>
@@ -1194,11 +1194,11 @@ export function LiveExamMonitorModal({
                             {/* Focus & Fullscreen status */}
                             {(student.status === "IN_LOBBY" || student.status === "TAKING") && (
                               <div className="flex items-center justify-between text-xs">
-                                <span className="text-[#52525B] dark:text-[#A1A1AA] flex items-center gap-1">
+                                <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                                   <Maximize2 className="h-3.5 w-3.5 text-neutral-400" />
                                   Screen:
                                 </span>
-                                <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                                <span className="font-medium text-zinc-950 dark:text-zinc-100">
                                   {student.is_fullscreen ? "Fullscreen Locked" : "Windowed"}
                                 </span>
                               </div>
@@ -1207,8 +1207,8 @@ export function LiveExamMonitorModal({
                             {/* Live Answer progress if taking */}
                             {student.status === "TAKING" && (
                               <div className="flex items-center justify-between text-xs">
-                                <span className="text-[#52525B] dark:text-[#A1A1AA]">Progress:</span>
-                                <span className="font-mono font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                                <span className="text-zinc-500 dark:text-zinc-400">Progress:</span>
+                                <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                                   {student.answers?.length || 0} / {totalQuestions} answered
                                 </span>
                               </div>
@@ -1217,8 +1217,8 @@ export function LiveExamMonitorModal({
                             {/* Score if submitted */}
                             {student.status === "SUBMITTED" && student.total_score !== null && (
                               <div className="flex items-center justify-between text-xs">
-                                <span className="text-[#52525B] dark:text-[#A1A1AA]">Final Score:</span>
-                                <span className="font-mono font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
+                                <span className="text-zinc-500 dark:text-zinc-400">Final Score:</span>
+                                <span className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-100">
                                   {student.total_score} / {student.max_score || totalQuestions}
                                   <span className="text-neutral-500 font-normal ml-1">
                                     ({student.max_score ? Math.round((student.total_score / student.max_score) * 100) : 0}%)
@@ -1229,7 +1229,7 @@ export function LiveExamMonitorModal({
 
                             {/* Violation Indicator */}
                             {hasViolations && (
-                              <div className="flex items-center justify-between rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2.5 py-1 text-[11px] font-mono text-rose-600 dark:text-rose-400">
+                              <div className="flex items-center justify-between rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-2.5 py-1 text-[11px] font-mono text-rose-600 dark:text-rose-400">
                                 <span className="flex items-center gap-1">
                                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                                   {student.tab_switches} alt-tab{student.tab_switches === 1 ? "" : "s"}
@@ -1245,13 +1245,13 @@ export function LiveExamMonitorModal({
                     </div>
 
                     {/* Bottom Action Footer on Card */}
-                    <div className="pt-2.5 mt-1 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-end gap-1.5 flex-wrap">
+                    <div className="pt-2.5 mt-1 border-t border-zinc-200 dark:border-white/[0.12] flex items-center justify-end gap-1.5 flex-wrap">
                       {student.scanned_image_url && (
                         <a
                           href={student.scanned_image_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2.5 py-1 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2.5 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                           title="View scanned bubble sheet"
                         >
                           <ExternalLink className="h-3.5 w-3.5 text-neutral-500" />
@@ -1264,7 +1264,7 @@ export function LiveExamMonitorModal({
                           type="button"
                           disabled={loadingAnswersForStudentId === student.student_id}
                           onClick={() => handleViewAnswers(student)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2.5 py-1 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2.5 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {loadingAnswersForStudentId === student.student_id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-500" />
@@ -1282,7 +1282,7 @@ export function LiveExamMonitorModal({
                             setResetCounters(true);
                             setRetakeTarget(student);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-2.5 py-1 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-2.5 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                           title="Allow student another attempt"
                         >
                           <RotateCcw className="h-3.5 w-3.5 text-neutral-500" />
@@ -1478,11 +1478,11 @@ export function LiveExamMonitorModal({
         </div>
 
         {/* ── Footer note ────────────────────────────────────────────── */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#1A1B1E] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-[#52525B] dark:text-[#A1A1AA] shrink-0">
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-zinc-200 dark:border-white/[0.12] bg-[#FAFAFA] dark:bg-[#09090B] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-neutral-400 shrink-0" />
             <span>
-              Showing <strong className="font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">{filteredStudents.length}</strong> of{" "}
+              Showing <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">{filteredStudents.length}</strong> of{" "}
               <span className="font-mono tabular-nums">{data?.total_students || 0}</span> enrolled students
             </span>
           </div>
@@ -1492,7 +1492,7 @@ export function LiveExamMonitorModal({
               type="button"
               onClick={handleExportExcel}
               disabled={exportingExcel}
-              className="rounded-md bg-[#165B33] dark:bg-[#227A48] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              className="rounded-md bg-[#18181B] dark:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-semibold text-[#FAFAFA] dark:text-[#09090B] hover:bg-[#27272A] dark:hover:bg-white transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
               title="Download official section gradebook (.xlsx)"
             >
               {exportingExcel ? (
@@ -1505,7 +1505,7 @@ export function LiveExamMonitorModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
+              className="rounded-md border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] px-4 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               Close
             </button>

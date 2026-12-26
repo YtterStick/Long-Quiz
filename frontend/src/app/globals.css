@@ -67,30 +67,30 @@
   :root {
     color-scheme: light;
 
-    /* Surface palette — Warm Academic Paper (Light) */
-    --color-surface-base: #f4f2ee;
+    /* Surface palette — Tactiq Crisp Zinc (Light Mode Default) */
+    --color-surface-base: #fafafa;
     --color-surface-raised: #ffffff;
     --color-surface-overlay: #ffffff;
-    --color-surface-subtle: #ece9e2;
-    --color-surface-muted: #e2ded5;
+    --color-surface-subtle: #f4f4f5;
+    --color-surface-muted: #e4e4e7;
 
-    /* Border palette — Crisp Warm Borders */
-    --color-border-default: #d6d3cd;
-    --color-border-subtle: #e7e4de;
-    --color-border-emphasis: #b8b3aa;
+    /* Border palette — Tactiq Hairlines */
+    --color-border-default: rgba(0, 0, 0, 0.09);
+    --color-border-subtle: rgba(0, 0, 0, 0.05);
+    --color-border-emphasis: rgba(0, 0, 0, 0.16);
 
-    /* Text palette — Rich Charcoal Ink */
-    --color-text-primary: #18181b;
+    /* Text palette — Zinc Ink */
+    --color-text-primary: #09090b;
     --color-text-secondary: #3f3f46;
-    --color-text-muted: #52525b;
-    --color-text-faint: #71717a;
+    --color-text-muted: #71717a;
+    --color-text-faint: #a1a1aa;
 
-    /* Accent: Editorial Forest Green */
-    --color-steel: #165b33;
-    --color-steel-light: #1e7442;
-    --color-steel-dim: #114627;
-    --color-steel-ghost: rgba(22, 91, 51, 0.08);
-    --color-steel-border: rgba(22, 91, 51, 0.25);
+    /* Accent: Tactiq Violet & Zinc */
+    --color-steel: #7c3aed;
+    --color-steel-light: #8b5cf6;
+    --color-steel-dim: #6d28d9;
+    --color-steel-ghost: rgba(124, 58, 237, 0.08);
+    --color-steel-border: rgba(124, 58, 237, 0.24);
 
     /* Accent: Warm Honey Cream */
     --color-cream: #92400e;
@@ -121,43 +121,43 @@
     --color-sage-border: rgba(21, 128, 61, 0.24);
 
     --card-bg-glass: #ffffff;
-    --card-shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
-    --card-hover-shadow: 0 8px 20px -6px rgba(24, 24, 27, 0.10);
+    --card-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+    --card-hover-shadow: 0 8px 20px -6px rgba(9, 9, 11, 0.08);
 
-    /* Primary tactile button tokens (Editorial Forest Green) */
-    --btn-primary-bg: #165b33;
-    --btn-primary-hover: #114627;
-    --btn-primary-edge: #0d361e;
-    --btn-primary-text: #ffffff;
+    /* Primary tactile button tokens (Tactiq Light: #18181B) */
+    --btn-primary-bg: #18181b;
+    --btn-primary-hover: #27272a;
+    --btn-primary-edge: #18181b;
+    --btn-primary-text: #fafafa;
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Surface palette — Lifted Warm Graphite (Dark, high visibility on low-Hz monitors) */
-    --color-surface-base: #1a1b1e;
-    --color-surface-raised: #24262b;
-    --color-surface-overlay: #2a2d34;
-    --color-surface-subtle: #2e3138;
-    --color-surface-muted: #353841;
+    /* Surface palette — Tactiq Zinc Layering (#09090B canvas, #0F0F13 sidebar, 5% white controls) */
+    --color-surface-base: #09090b;
+    --color-surface-raised: #111114;
+    --color-surface-overlay: #141418;
+    --color-surface-subtle: rgba(255, 255, 255, 0.05);
+    --color-surface-muted: #27272a;
 
-    /* Border palette — Crisp Graphite Borders */
-    --color-border-default: #3a3d45;
-    --color-border-subtle: #2e3138;
-    --color-border-emphasis: #4d515c;
+    /* Border palette — Tactiq Alpha Hairlines */
+    --color-border-default: rgba(255, 255, 255, 0.12);
+    --color-border-subtle: rgba(255, 255, 255, 0.06);
+    --color-border-emphasis: rgba(255, 255, 255, 0.18);
 
-    /* Text palette — Crisp Legible Light */
+    /* Text palette — Tactiq Crisp Zinc */
     --color-text-primary: #f4f4f5;
     --color-text-secondary: #d4d4d8;
     --color-text-muted: #a1a1aa;
     --color-text-faint: #71717a;
 
-    /* Accent: Forest Green (legible calm sage/emerald on dark) */
-    --color-steel: #2e8b57;
-    --color-steel-light: #34d399;
-    --color-steel-dim: #227a48;
-    --color-steel-ghost: rgba(46, 139, 87, 0.14);
-    --color-steel-border: rgba(52, 211, 153, 0.28);
+    /* Accent: Tactiq Violet */
+    --color-steel: #7c3aed;
+    --color-steel-light: #a78bfa;
+    --color-steel-dim: #6d28d9;
+    --color-steel-ghost: rgba(124, 58, 237, 0.14);
+    --color-steel-border: rgba(167, 139, 250, 0.28);
 
     /* Accent: Honey */
     --color-cream: #fcd34d;
@@ -187,15 +187,15 @@
     --color-sage-ghost: rgba(74, 222, 128, 0.11);
     --color-sage-border: rgba(74, 222, 128, 0.26);
 
-    --card-bg-glass: #24262b;
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
-    --card-hover-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.42);
+    --card-bg-glass: #111114;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --card-hover-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.55);
 
-    /* Primary tactile button tokens (Forest Green on dark) */
-    --btn-primary-bg: #227a48;
-    --btn-primary-hover: #1d6b3f;
-    --btn-primary-edge: #165b33;
-    --btn-primary-text: #ffffff;
+    /* Primary tactile button tokens (Tactiq Dark: High-Contrast #E4E4E7 with #09090B ink) */
+    --btn-primary-bg: #e4e4e7;
+    --btn-primary-hover: #ffffff;
+    --btn-primary-edge: #e4e4e7;
+    --btn-primary-text: #09090b;
   }
 }
 
