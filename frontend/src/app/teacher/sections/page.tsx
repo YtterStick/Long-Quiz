@@ -1373,23 +1373,23 @@ export default function TeacherSectionsPage() {
                 </button>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
                       {selectedSection.name}
                     </h1>
-                    <span className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#263042] dark:text-[#A1A1AA]">
+                    <span className="rounded border border-[#D6D3CD] bg-[#F4F2EE] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#3A3D45] dark:bg-[#2E3138] dark:text-[#A1A1AA]">
                       {formatCourseLabel(selectedSection.subject)}
                     </span>
                     <button
                       type="button"
                       onClick={() => openEditSectionModal(selectedSection)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer ml-1"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer ml-1"
                       title="Edit Section Name & Subject"
                     >
                       <Pencil className="h-3.5 w-3.5 text-neutral-500" />
                       <span>Edit Section</span>
                     </button>
                   </div>
-                  <p className="font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA] mt-1">
+                  <p className="font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA] mt-1">
                     {students.length} Enrolled {students.length === 1 ? "Student" : "Students"} · {sectionExams.length} {sectionExams.length === 1 ? "Assigned Exam" : "Assigned Exams"}
                   </p>
                 </div>
@@ -1406,7 +1406,7 @@ export default function TeacherSectionsPage() {
                         setSelectedEnrollIds([]);
                         setIsEnrollExistingOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                     >
                       <UserCheck className="h-4 w-4 text-neutral-500" />
                       Enroll Registered Student
@@ -1416,7 +1416,7 @@ export default function TeacherSectionsPage() {
                         setCsvResult(null);
                         setIsCsvUploadOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                     >
                       <FileSpreadsheet className="h-4 w-4 text-neutral-500" />
                       Import Excel / CSV
@@ -1427,7 +1427,7 @@ export default function TeacherSectionsPage() {
                         setStudentTargetSection(selectedSection.id);
                         setIsAddStudentOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-md bg-blue-700 dark:bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
                     >
                       <UserPlus className="h-4 w-4" />
                       Register & Add
@@ -1436,7 +1436,7 @@ export default function TeacherSectionsPage() {
                 ) : (
                   <button
                     onClick={handleOpenAssignModal}
-                    className="flex items-center justify-center gap-1.5 rounded-md bg-blue-700 dark:bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     Assign Exam to Class
@@ -1446,7 +1446,7 @@ export default function TeacherSectionsPage() {
             </div>
 
             {/* Class Sub-navigation Underline Tabs */}
-            <div className="flex items-center gap-6 mb-6 border-b border-[#E5E5E5] dark:border-[#27272A]">
+            <div className="flex items-center gap-6 mb-6 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
               <button
                 onClick={() => setSectionViewTab("students")}
                 className={`-mb-px flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
@@ -1515,14 +1515,14 @@ export default function TeacherSectionsPage() {
                       )}
 
                       {/* View Switcher: Cards | Table | List */}
-                      <div className="inline-flex rounded-md bg-white dark:bg-[#1D2432] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
+                      <div className="inline-flex rounded-md bg-[#FFFFFF] dark:bg-[#24262B] p-0.5 border border-[#D6D3CD] dark:border-[#3A3D45]">
                         <button
                           type="button"
                           onClick={() => handleRosterViewModeChange("grid")}
                           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "grid"
-                              ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                              ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                              : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                           }`}
                           title="Card Grid View"
                         >
@@ -1534,8 +1534,8 @@ export default function TeacherSectionsPage() {
                           onClick={() => handleRosterViewModeChange("table")}
                           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "table"
-                              ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                              ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                              : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                           }`}
                           title="Table View"
                         >
@@ -1547,8 +1547,8 @@ export default function TeacherSectionsPage() {
                           onClick={() => handleRosterViewModeChange("list")}
                           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "list"
-                              ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                              ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                              : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                           }`}
                           title="List View"
                         >
@@ -1648,7 +1648,7 @@ export default function TeacherSectionsPage() {
                                     ID: 02000{String(s.student_number).padStart(6, "0")}
                                   </span>
                                   {s.has_pending_reset_request && (
-                                    <span className="inline-flex items-center gap-1 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                                    <span className="inline-flex items-center gap-1 rounded border border-[#D6D3CD] dark:border-[#3A3D45] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                                       <KeyRound className="h-2.5 w-2.5" />
                                       Reset Requested
                                     </span>
@@ -1661,7 +1661,7 @@ export default function TeacherSectionsPage() {
                                       e.stopPropagation();
                                       openEditStudentModal(s);
                                     }}
-                                    className="rounded-md p-1.5 text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                                    className="rounded-md p-1.5 text-neutral-400 hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                                     title="Edit Student Name & Info"
                                   >
                                     <Pencil className="h-4 w-4" />
@@ -1672,7 +1672,7 @@ export default function TeacherSectionsPage() {
                                       e.stopPropagation();
                                       setStudentToUnenroll(s);
                                     }}
-                                    className="rounded-md p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                                    className="rounded-md p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                                     title="Remove from Section (Unenroll)"
                                   >
                                     <UserX className="h-4 w-4" />
@@ -1687,7 +1687,7 @@ export default function TeacherSectionsPage() {
                                   size="lg"
                                 />
                                 <div className="min-w-0 flex-1">
-                                  <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-50 truncate">
+                                  <h3 className="font-semibold text-sm text-[#18181B] dark:text-[#F4F4F5] truncate">
                                     {s.user.first_name} {s.user.last_name}
                                   </h3>
                                   <p className="font-mono text-xs text-neutral-500 truncate">
@@ -1697,8 +1697,8 @@ export default function TeacherSectionsPage() {
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-end pt-3 border-t border-[#E5E5E5] dark:border-[#27272A]">
-                              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] group-hover:bg-[#F4F4F5] dark:group-hover:bg-[#18181B] group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] transition-colors">
+                            <div className="flex items-center justify-end pt-3 border-t border-[#D6D3CD] dark:border-[#3A3D45]">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-2.5 py-1 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] group-hover:bg-[#ECE9E2] dark:group-hover:bg-[#2E3138] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] transition-colors">
                                 Student Info &rarr;
                               </span>
                             </div>
@@ -1741,7 +1741,7 @@ export default function TeacherSectionsPage() {
                                         avatarUrl={s.user.avatar_url}
                                         size="sm"
                                       />
-                                      <span className="font-semibold text-slate-900 dark:text-slate-50">
+                                      <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                                         {s.user.first_name} {s.user.last_name}
                                       </span>
                                     </div>
@@ -1833,7 +1833,7 @@ export default function TeacherSectionsPage() {
                               />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-50 truncate">
+                                  <h3 className="font-semibold text-sm text-[#18181B] dark:text-[#F4F4F5] truncate">
                                     {s.user.first_name} {s.user.last_name}
                                   </h3>
                                   <span className="font-mono text-xs text-neutral-500">
@@ -1893,7 +1893,7 @@ export default function TeacherSectionsPage() {
                                   e.stopPropagation();
                                   openStudentDetail(s);
                                 }}
-                                className="flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                                className="flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-2.5 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
                               >
                                 <span>Student Info</span>
                                 <ArrowRight className="h-3 w-3" />
@@ -1959,9 +1959,9 @@ export default function TeacherSectionsPage() {
                         className="glass-card rounded-2xl p-5 sm:p-6 border border-border-default space-y-5 transition-all"
                       >
                         {/* Top: Title, Monospace Metadata, and Unassign */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
                           <div className="space-y-1">
-                            <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50">
+                            <h3 className="font-display font-bold text-base sm:text-lg text-[#18181B] dark:text-[#F4F4F5]">
                               {se.exam?.title || "Class Exam"}
                             </h3>
                             <p className="font-mono text-xs text-neutral-500 tabular-nums">
@@ -1979,7 +1979,7 @@ export default function TeacherSectionsPage() {
                             <button
                               type="button"
                               onClick={() => setExamToUnassign(se)}
-                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition-colors cursor-pointer"
                               title="Remove exam from this section"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1991,14 +1991,14 @@ export default function TeacherSectionsPage() {
                         {/* Middle: DUAL CONTROLS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {/* Control 1: Online Web Quiz */}
-                          <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-4 transition-colors flex flex-col justify-between space-y-4">
+                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] text-neutral-500">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-neutral-500">
                                   <Globe className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                                  <h4 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                                     Online Desktop Quiz
                                   </h4>
                                   <p className="text-[11px] text-neutral-500">
@@ -2007,7 +2007,7 @@ export default function TeacherSectionsPage() {
                                 </div>
                               </div>
 
-                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] shrink-0">
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] shrink-0">
                                 <span
                                   className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                                     se.is_online_active ? "bg-emerald-500" : "bg-neutral-400"
@@ -2017,13 +2017,13 @@ export default function TeacherSectionsPage() {
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                               {se.is_online_active
                                 ? "Students in this class can take this quiz online in desktop full-screen mode."
                                 : "Online quiz closed for this class. Use printed paper OMR bubble sheets or activate when ready."}
                             </p>
 
-                            <div className="pt-2.5 border-t border-[#E5E5E5] dark:border-[#27272A] flex items-center justify-between">
+                            <div className="pt-2.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-between">
                               <span className="text-xs font-medium text-neutral-500">
                                 {se.is_online_active ? "Online quiz enabled" : "Online quiz disabled"}
                               </span>
@@ -2033,7 +2033,7 @@ export default function TeacherSectionsPage() {
                                 disabled={togglingSectionOnlineId === se.id}
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_online_active
-                                    ? "bg-blue-700 dark:bg-blue-600"
+                                    ? "bg-[#165B33] dark:bg-[#227A48]"
                                     : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
@@ -2043,7 +2043,7 @@ export default function TeacherSectionsPage() {
                                   aria-hidden="true"
                                   className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
                                     se.is_online_active
-                                      ? "translate-x-4 bg-white dark:bg-[#111111]"
+                                      ? "translate-x-4 bg-white"
                                       : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
                                   }`}
                                 />
@@ -2052,14 +2052,14 @@ export default function TeacherSectionsPage() {
                           </div>
 
                           {/* Control 2: Grades & Reviewer Release */}
-                          <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-4 transition-colors flex flex-col justify-between space-y-4">
+                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] text-neutral-500">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-neutral-500">
                                   <FileSpreadsheet className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                                  <h4 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                                     Grades &amp; Reviewer
                                   </h4>
                                   <p className="text-[11px] text-neutral-500">
@@ -2068,7 +2068,7 @@ export default function TeacherSectionsPage() {
                                 </div>
                               </div>
 
-                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] shrink-0">
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] shrink-0">
                                 <span
                                   className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                                     se.is_grades_released ? "bg-emerald-500" : "bg-neutral-400"
@@ -2078,7 +2078,7 @@ export default function TeacherSectionsPage() {
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                               {!se.is_grades_released
                                 ? "Grades and questions are strictly confidential. Students cannot see scores or reviewer."
                                 : (se.release_mode || "FULL") === "SCORES_ONLY"
@@ -2091,7 +2091,7 @@ export default function TeacherSectionsPage() {
                               <span className="block font-mono text-[10px] uppercase tracking-wider text-neutral-500 mb-1.5">
                                 What to release
                               </span>
-                              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-[#F8FAFC] dark:bg-[#263042] border border-[#E5E5E5] dark:border-[#27272A]">
+                              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] border border-[#D6D3CD] dark:border-[#3A3D45]">
                                 {([
                                   { key: "SCORES_ONLY", label: "Scores only", hint: "Score & %" },
                                   { key: "FULL", label: "Full review", hint: "Score + questions + key" },
@@ -2106,8 +2106,8 @@ export default function TeacherSectionsPage() {
                                       disabled={togglingSectionGradesId === se.id}
                                       className={`rounded px-2.5 py-1.5 text-left transition-colors cursor-pointer disabled:opacity-60 ${
                                         active
-                                          ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                                          : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                                          ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                                          : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                                       }`}
                                     >
                                       <span className="block text-[11px] font-semibold">{opt.label}</span>
@@ -2124,7 +2124,7 @@ export default function TeacherSectionsPage() {
                               </div>
                             </div>
 
-                            <div className="pt-2.5 border-t border-[#E5E5E5] dark:border-[#27272A] flex items-center justify-between">
+                            <div className="pt-2.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-between">
                               <span className="text-xs font-medium text-neutral-500">
                                 {se.is_grades_released
                                   ? (se.release_mode || "FULL") === "SCORES_ONLY"
@@ -2138,7 +2138,7 @@ export default function TeacherSectionsPage() {
                                 disabled={togglingSectionGradesId === se.id}
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_grades_released
-                                    ? "bg-blue-700 dark:bg-blue-600"
+                                    ? "bg-[#165B33] dark:bg-[#227A48]"
                                     : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
@@ -2148,7 +2148,7 @@ export default function TeacherSectionsPage() {
                                   aria-hidden="true"
                                   className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
                                     se.is_grades_released
-                                      ? "translate-x-4 bg-white dark:bg-[#111111]"
+                                      ? "translate-x-4 bg-white"
                                       : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
                                   }`}
                                 />
@@ -2158,15 +2158,15 @@ export default function TeacherSectionsPage() {
                         </div>
 
                         {/* Bottom: Class Stats & Actions */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#E5E5E5] dark:border-[#27272A] text-xs">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#D6D3CD] dark:border-[#3A3D45] text-xs">
                           <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-neutral-500">
                             <span>
-                              <strong className="text-slate-900 dark:text-slate-50">{se.submission_count}</strong> of {students.length} submitted
+                              <strong className="text-[#18181B] dark:text-[#F4F4F5]">{se.submission_count}</strong> of {students.length} submitted
                             </span>
                             <span className="text-neutral-300 dark:text-neutral-700">·</span>
                             <span>
                               Avg:{" "}
-                              <strong className="text-slate-900 dark:text-slate-50">
+                              <strong className="text-[#18181B] dark:text-[#F4F4F5]">
                                 {se.average_score !== null && se.average_score !== undefined
                                   ? `${se.average_score.toFixed(1)} / ${se.max_score || se.exam?.total_questions || 0}`
                                   : "N/A"}
@@ -2178,7 +2178,7 @@ export default function TeacherSectionsPage() {
                             <button
                               type="button"
                               onClick={() => setMonitoringSectionExam(se)}
-                              className="flex items-center gap-1.5 rounded-md bg-blue-700 dark:bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
                               title="Open section gradebook, student submissions, and live monitoring"
                             >
                               {se.is_started ? (
@@ -2203,14 +2203,14 @@ export default function TeacherSectionsPage() {
 
                             <Link
                               href={`/teacher/scan?section_id=${selectedSection.id}&exam_id=${se.exam_id}`}
-                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-slate-900 dark:hover:text-white transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
                             >
                               <Upload className="h-3.5 w-3.5 text-neutral-500" />
                               Scan Bubble Sheets
                             </Link>
                             <Link
                               href="/teacher/exams"
-                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-slate-900 dark:hover:text-white transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
                             >
                               <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                               Exam Bank
@@ -2239,13 +2239,13 @@ export default function TeacherSectionsPage() {
           /* Main View: Class Sections & Student Directory Tabs */
           <div className="space-y-6">
             {/* Header + Underline Tabs */}
-            <div className="space-y-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+            <div className="space-y-4 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
                     Sections &amp; Student Directory
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#525252] dark:text-[#A1A1AA] mt-1">
+                  <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] mt-1">
                     Manage academic classes, class rosters, and registered student accounts.
                   </p>
                 </div>
@@ -2253,7 +2253,7 @@ export default function TeacherSectionsPage() {
                 {activeTab === "sections" && (
                   <button
                     onClick={() => setIsCreateSectionOpen(true)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-700 dark:bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer self-start sm:self-auto"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer self-start sm:self-auto"
                   >
                     <Plus className="h-3.5 w-3.5 shrink-0" />
                     <span>Create Section</span>
@@ -2300,15 +2300,15 @@ export default function TeacherSectionsPage() {
                 {loading ? (
                   <SkeletonSectionGrid count={3} />
                 ) : sections.length === 0 ? (
-                  <div className="rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#1D2432] p-8 text-center">
+                  <div className="rounded-md border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] p-8 text-center">
                     <School className="mx-auto h-8 w-8 text-neutral-400 mb-2" />
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">No Sections Created</h3>
-                    <p className="text-xs text-[#525252] dark:text-[#A1A1AA] max-w-sm mx-auto mt-1 mb-4">
+                    <h3 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">No Sections Created</h3>
+                    <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-sm mx-auto mt-1 mb-4">
                       Create your first section (e.g. BT401) to begin enrolling students.
                     </p>
                     <button
                       onClick={() => setIsCreateSectionOpen(true)}
-                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3.5 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
+                      className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-3.5 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] cursor-pointer"
                     >
                       + Create First Section
                     </button>
@@ -2319,11 +2319,11 @@ export default function TeacherSectionsPage() {
                       {paginatedSections.map((sec) => (
                       <div
                         key={sec.id}
-                        className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-5 flex flex-col justify-between hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors"
+                        className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-5 flex flex-col justify-between hover:border-[#B8B3AA] dark:hover:border-[#4D515C] transition-colors"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-3">
-                            <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] truncate">
+                            <span className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] truncate">
                               {formatCourseLabel(sec.subject)}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
@@ -2333,7 +2333,7 @@ export default function TeacherSectionsPage() {
                                   e.stopPropagation();
                                   openEditSectionModal(sec);
                                 }}
-                                className="text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors p-1 cursor-pointer rounded hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
+                                className="text-neutral-400 hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors p-1 cursor-pointer rounded hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138]"
                                 title="Edit Section & Subject Name"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -2341,23 +2341,23 @@ export default function TeacherSectionsPage() {
                               <button
                                 type="button"
                                 onClick={() => setSectionToDelete(sec)}
-                                className="text-neutral-400 hover:text-rose-600 transition-colors p-1 cursor-pointer rounded hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
+                                className="text-neutral-400 hover:text-rose-600 transition-colors p-1 cursor-pointer rounded hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138]"
                                 title="Delete Section"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
-                          <h3 className="font-mono text-lg font-semibold text-slate-900 dark:text-slate-50">
+                          <h3 className="font-mono text-lg font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                             {sec.name}
                           </h3>
-                          <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                          <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
                             <Users className="h-3.5 w-3.5 text-neutral-500" />
                             <span>{sec.student_count} Enrolled Students</span>
                           </div>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-[#E5E5E5] dark:border-[#27272A]">
+                        <div className="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-[#D6D3CD] dark:border-[#3A3D45]">
                           <button
                             onClick={() => {
                               setSelectedSection(sec);
@@ -2365,7 +2365,7 @@ export default function TeacherSectionsPage() {
                               loadStudents(sec.id);
                               loadSectionExams(sec.id);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                           >
                             <Users className="h-3.5 w-3.5 text-neutral-500" />
                             <span>Roster</span>
@@ -2377,7 +2377,7 @@ export default function TeacherSectionsPage() {
                               loadStudents(sec.id);
                               loadSectionExams(sec.id);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                           >
                             <FileCheck className="h-3.5 w-3.5 text-neutral-500" />
                             <span>Exams &amp; Quizzes</span>
@@ -2420,14 +2420,14 @@ export default function TeacherSectionsPage() {
                     </div>
 
                     {/* Filter Pills */}
-                    <div className="inline-flex rounded-md bg-[#F4F4F5] dark:bg-[#263042] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
+                    <div className="inline-flex rounded-md bg-[#F4F4F5] dark:bg-[#2E3138] p-0.5 border border-[#D6D3CD] dark:border-[#3A3D45]">
                       <button
                         type="button"
                         onClick={() => setDirectoryFilter("all")}
                         className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           directoryFilter === "all"
-                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                       >
                         All {directoryLoading ? "..." : `(${allStudents.length})`}
@@ -2437,8 +2437,8 @@ export default function TeacherSectionsPage() {
                         onClick={() => setDirectoryFilter("unassigned")}
                         className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           directoryFilter === "unassigned"
-                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                       >
                         Not in Roster{" "}
@@ -2453,7 +2453,7 @@ export default function TeacherSectionsPage() {
                       aria-label="Filter by Section"
                       value={directorySectionFilter}
                       onChange={(e) => setDirectorySectionFilter(e.target.value)}
-                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-50 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none cursor-pointer"
+                      className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none cursor-pointer"
                     >
                       <option value="all">All Sections</option>
                       {sortedSections.map((sec) => (
@@ -2467,14 +2467,14 @@ export default function TeacherSectionsPage() {
                   {/* Right Group: View Switcher + Export CSV + Register Student */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {/* View Switcher: Cards | Table | List */}
-                    <div className="inline-flex rounded-md bg-white dark:bg-[#1D2432] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
+                    <div className="inline-flex rounded-md bg-[#FFFFFF] dark:bg-[#24262B] p-0.5 border border-[#D6D3CD] dark:border-[#3A3D45]">
                       <button
                         type="button"
                         onClick={() => handleDirectoryViewModeChange("grid")}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "grid"
-                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                         title="Card Grid View"
                       >
@@ -2486,8 +2486,8 @@ export default function TeacherSectionsPage() {
                         onClick={() => handleDirectoryViewModeChange("table")}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "table"
-                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                         title="Table View"
                       >
@@ -2499,8 +2499,8 @@ export default function TeacherSectionsPage() {
                         onClick={() => handleDirectoryViewModeChange("list")}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "list"
-                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
+                            : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                         title="List View"
                       >
@@ -2513,7 +2513,7 @@ export default function TeacherSectionsPage() {
                       type="button"
                       onClick={() => handleExportDirectoryCsv(false)}
                       disabled={sortedDirectoryStudents.length === 0}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 transition-colors cursor-pointer disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] transition-colors cursor-pointer disabled:opacity-40"
                       title="Export visible student directory to CSV"
                     >
                       <Download className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
@@ -2527,7 +2527,7 @@ export default function TeacherSectionsPage() {
                         setStudentTargetSection("");
                         setIsAddStudentOpen(true);
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
                     >
                       <UserPlus className="h-3.5 w-3.5 shrink-0" />
                       <span>Register Student</span>
@@ -3174,7 +3174,7 @@ export default function TeacherSectionsPage() {
 
                 {/* Floating Bulk-Action Bar */}
                 {selectedDirIds.size > 0 && (
-                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432]/95 backdrop-blur-xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
+                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B]/95 backdrop-blur-xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-steel text-white px-2.5 py-0.5 text-xs font-bold">
                         {selectedDirIds.size} selected
@@ -3244,7 +3244,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Student Info & Management (Clicking any student) */}
       {selectedStudentDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432]/95 p-6 shadow-lg backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B]/95 p-6 shadow-lg backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border-default pb-4">
               <div className="flex items-center gap-3.5">
@@ -3559,23 +3559,23 @@ export default function TeacherSectionsPage() {
           onClick={() => setIsEnrollExistingOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] shadow-lg overflow-hidden flex flex-col"
+            className="w-full max-w-2xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] shadow-lg overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-300/90 dark:border-slate-700">
+            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
               <div>
-                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
                   Enroll into {selectedSection.name}
                 </h2>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
                   Select one or more registered students from the global directory to enroll into this class.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEnrollExistingOpen(false)}
-                className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="rounded-md p-1.5 text-neutral-400 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -3583,7 +3583,7 @@ export default function TeacherSectionsPage() {
             </div>
 
             {/* Sticky Filter Toolbar */}
-            <div className="px-5 py-3 border-b border-slate-300/90 dark:border-slate-700 bg-[#EEF2F6] dark:bg-[#141923] flex flex-col sm:flex-row gap-2.5">
+            <div className="px-5 py-3 border-b border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#1A1B1E] flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
                 <input
@@ -3591,14 +3591,14 @@ export default function TeacherSectionsPage() {
                   value={enrollSearch}
                   onChange={(e) => setEnrollSearch(e.target.value)}
                   placeholder="Search by student ID, name, or username..."
-                  className="w-full rounded-md border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-50 placeholder:text-neutral-400 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none"
+                  className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] pl-9 pr-3 py-1.5 text-xs text-[#18181B] dark:text-[#F4F4F5] placeholder:text-neutral-400 focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
                 />
               </div>
               <select
                 aria-label="Filter by Section"
                 value={enrollSectionFilter}
                 onChange={(e) => setEnrollSectionFilter(e.target.value)}
-                className="rounded-md border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none cursor-pointer sm:w-44"
+                className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none cursor-pointer sm:w-44"
               >
                 <option value="all">All Sections</option>
                 <option value="unassigned">Unassigned</option>
@@ -3613,7 +3613,7 @@ export default function TeacherSectionsPage() {
             </div>
 
             {/* Flat Divided Student List */}
-            <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-[#1D2432]">
+            <div className="max-h-[380px] overflow-y-auto divide-y divide-[#D6D3CD] dark:divide-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B]">
               {availableToEnroll.length === 0 ? (
                 <div className="py-10 text-center text-xs text-neutral-500">
                   No matching students found to enroll.
@@ -3644,7 +3644,7 @@ export default function TeacherSectionsPage() {
                           onChange={() => handleToggleEnrollSelect(s.id)}
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`Select ${s.user.first_name} ${s.user.last_name}`}
-                          className="h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-600 accent-[#111111] dark:accent-[#FAFAFA] cursor-pointer shrink-0"
+                          className="h-3.5 w-3.5 rounded border-[#D6D3CD] dark:border-[#4D515C] accent-[#111111] dark:accent-[#FAFAFA] cursor-pointer shrink-0"
                         />
                         <UserAvatar
                           name={`${s.user.first_name} ${s.user.last_name}`}
@@ -3662,7 +3662,7 @@ export default function TeacherSectionsPage() {
                       </div>
 
                       <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="hidden sm:inline-flex rounded border border-slate-300/90 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#263042] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                        <span className="hidden sm:inline-flex rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                           {currentSections}
                         </span>
                         <button
@@ -3672,7 +3672,7 @@ export default function TeacherSectionsPage() {
                             handleEnrollExisting(s.id);
                           }}
                           disabled={enrollingId === s.id || bulkEnrolling}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1D2432] px-2.5 py-1 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-2.5 py-1 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {enrollingId === s.id ? (
                             <Loader2 className="h-3 w-3 animate-spin text-neutral-500" />
@@ -3687,18 +3687,18 @@ export default function TeacherSectionsPage() {
             </div>
 
             {/* Sticky Footer */}
-            <div className="px-5 py-3.5 border-t border-slate-300/90 dark:border-slate-700 bg-[#EEF2F6] dark:bg-[#141923] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="px-5 py-3.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#1A1B1E] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <div className="font-mono text-xs text-neutral-500 tabular-nums">
                 {selectedEnrollIds.length > 0 ? (
                   <span className="inline-flex items-center gap-2">
-                    <strong className="text-slate-900 dark:text-slate-50">
+                    <strong className="text-[#18181B] dark:text-[#F4F4F5]">
                       {selectedEnrollIds.length} selected
                     </strong>
                     <span className="text-neutral-300 dark:text-neutral-700">·</span>
                     <button
                       type="button"
                       onClick={() => setSelectedEnrollIds([])}
-                      className="text-neutral-500 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+                      className="text-neutral-500 hover:text-[#18181B] dark:hover:text-[#F4F4F5] underline cursor-pointer"
                     >
                       Clear
                     </button>
@@ -3712,7 +3712,7 @@ export default function TeacherSectionsPage() {
                 <button
                   type="button"
                   onClick={() => setIsEnrollExistingOpen(false)}
-                  className="rounded-md border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] px-4 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-4 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -3720,7 +3720,7 @@ export default function TeacherSectionsPage() {
                   type="button"
                   onClick={handleBulkEnrollSelected}
                   disabled={selectedEnrollIds.length === 0 || bulkEnrolling}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 dark:bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {bulkEnrolling && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Enroll Selected ({selectedEnrollIds.length})</span>
@@ -3734,7 +3734,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Register Student (New Account) */}
       {isAddStudentOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Register Student</h2>
             <p className="text-xs text-text-muted mb-5">
               Create a student account or enroll an existing global account. Assign their student ID with static prefix <strong className="text-tan">02000</strong> and 6-digit OMR bubble digit.
@@ -3906,7 +3906,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Create Section */}
       {isCreateSectionOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-6 shadow-lg">
+          <div className="w-full max-w-md rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Create Section</h2>
             <p className="text-xs text-text-muted mb-5">
               Specify the section name and course subject.
@@ -3966,7 +3966,7 @@ export default function TeacherSectionsPage() {
       {/* Excel / CSV Bulk Upload Modal */}
       {isCsvUploadOpen && selectedSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 my-8">
+          <div className="w-full max-w-lg rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 my-8">
             <div className="flex items-start justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
@@ -4175,7 +4175,7 @@ export default function TeacherSectionsPage() {
       {/* Assign Exam to Section Modal */}
       {isAssignExamOpen && selectedSection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in">
-          <div className="w-full max-w-xl rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-6 shadow-lg space-y-5">
+          <div className="w-full max-w-xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 shadow-lg space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">Assign Exam to {selectedSection.name}</h2>

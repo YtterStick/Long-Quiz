@@ -27,6 +27,14 @@ import {
   DEFAULT_TEACHER_AVATAR_CONFIG,
 } from "@/types/avatar";
 
+const SECTION_ACCENTS = [
+  "border-l-[#165B33]",
+  "border-l-[#B45309]",
+  "border-l-[#335C67]",
+  "border-l-[#8B3A3A]",
+  "border-l-[#5B4B8A]",
+];
+
 interface SectionSummary {
   id: string;
   name: string;
@@ -155,7 +163,7 @@ export default function TeacherDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] dark:bg-[#141923] dark:text-[#FAFAFA]">
+    <div className="min-h-screen bg-[#F4F2EE] text-[#18181B] dark:bg-[#1A1B1E] dark:text-[#F4F4F5]">
       <Navbar
         onOpenPasswordModal={() => setPasswordModalOpen(true)}
         onOpenCloset={() => setClosetModalOpen(true)}
@@ -163,126 +171,126 @@ export default function TeacherDashboard() {
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 pb-24 sm:pb-12 space-y-6">
         {/* Compact Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E5E5E5] dark:border-[#27272A] pb-5">
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D6D3CD] dark:border-[#3A3D45] pb-5">
           <div className="space-y-1">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
               Welcome back, {firstName}
             </h1>
-            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
               Academic Year 2026 · Faculty Workspace
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               href="/teacher/exams"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262626] dark:bg-[#FAFAFA] dark:text-[#111111] dark:hover:bg-[#E4E4E7] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] px-4 py-2 text-sm font-medium text-white transition-colors"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <Plus className="h-4 w-4 shrink-0" />
               <span>Create Exam</span>
             </Link>
           </div>
         </header>
 
-        {/* KPI Strip (Architectural Grid) */}
+        {/* KPI Strip (Elevated Warm Paper / Warm Graphite Grid) */}
         <section aria-label="Faculty Overview">
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5] dark:divide-[#27272A] border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] rounded-md">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#D6D3CD] dark:divide-[#3A3D45] border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] rounded-lg shadow-[0_1px_3px_rgba(24,24,27,0.06)]">
             <div className="p-4 sm:p-5 space-y-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+              <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
                 My Sections
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                 {stats.total_sections}
               </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Active class sections</p>
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Active class sections</p>
             </div>
 
             <div className="p-4 sm:p-5 space-y-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+              <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
                 Enrolled Students
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                 {stats.total_students}
               </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Total student roster</p>
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Total student roster</p>
             </div>
 
             <div className="p-4 sm:p-5 space-y-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+              <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
                 Created Exams
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                 {stats.total_exams}
               </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Questionnaires &amp; keys</p>
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Questionnaires &amp; keys</p>
             </div>
 
             <div className="p-4 sm:p-5 space-y-1.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+              <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#52525B] dark:text-[#A1A1AA]">
                 Graded Submissions
               </p>
-              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                 {stats.total_submissions}
               </p>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Bubble sheets scored</p>
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Bubble sheets scored</p>
             </div>
           </div>
         </section>
 
         {/* Compact Quick-Launch Bar */}
         <section aria-label="Quick Workflows">
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E5] dark:divide-[#27272A] border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] rounded-md">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#D6D3CD] dark:divide-[#3A3D45] border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] rounded-lg shadow-[0_1px_3px_rgba(24,24,27,0.06)] overflow-hidden">
             <Link
               href="/teacher/scan"
-              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <ScanLine className="h-4 w-4 text-neutral-500 shrink-0" />
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                  <ScanLine className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] transition-colors shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                     OMR Bubble Sheet Scanner
                   </h2>
                 </div>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
                   Grade printed sheets via camera or image upload.
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="h-4 w-4 text-[#71717A] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
 
             <Link
               href="/teacher/exams"
-              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <Monitor className="h-4 w-4 text-neutral-500 shrink-0" />
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                  <Monitor className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] transition-colors shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                     Live Online Exam Lobbies
                   </h2>
                 </div>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
                   Synchronized lobbies with focus-exit strike logs.
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="h-4 w-4 text-[#71717A] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
 
             <Link
               href="/teacher/exams?ai=true"
-              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-neutral-500 shrink-0" />
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                  <BookOpen className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] transition-colors shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                     Handout Exam Generator
                   </h2>
                 </div>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
                   Draft questions and A–D keys from lecture PDFs.
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+              <ArrowRight className="h-4 w-4 text-[#71717A] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] group-hover:translate-x-0.5 transition-all shrink-0" />
             </Link>
           </div>
         </section>
@@ -293,58 +301,58 @@ export default function TeacherDashboard() {
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
                   My Class Sections
                 </h2>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   Assigned student rosters and section performance
                 </p>
               </div>
               <Link
                 href="/teacher/sections"
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-sm font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
               >
                 <span>Manage Sections</span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#71717A]" />
               </Link>
             </div>
 
             {sortedSections.length === 0 ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#1D2432] p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] p-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                  <p className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                     No class sections created yet
                   </p>
-                  <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     Create a section to import students and assign exams.
                   </p>
                 </div>
                 <Link
                   href="/teacher/sections"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-3 py-1.5 text-sm font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>Create Section</span>
                 </Link>
               </div>
             ) : (
-              <div className="border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] rounded-md divide-y divide-[#E5E5E5] dark:divide-[#27272A]">
-                {sortedSections.map((section) => (
+              <div className="border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] rounded-lg shadow-[0_1px_3px_rgba(24,24,27,0.06)] divide-y divide-[#D6D3CD] dark:divide-[#3A3D45] overflow-hidden">
+                {sortedSections.map((section, idx) => (
                   <Link
                     key={section.id}
                     href={`/teacher/sections?section=${encodeURIComponent(section.name)}`}
-                    className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+                    className={`group flex items-center justify-between gap-4 p-4 border-l-[3px] ${SECTION_ACCENTS[idx % SECTION_ACCENTS.length]} hover:bg-[#ECE9E2]/70 dark:hover:bg-[#2E3138] transition-colors`}
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-50">
+                        <span className="font-mono text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                           {section.name}
                         </span>
-                        <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] truncate max-w-[180px]">
+                        <span className="rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8] truncate max-w-[180px]">
                           {formatCourseLabel(section.subject)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                      <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
                         {section.average_score_pct !== null && section.average_score_pct !== undefined
                           ? `Section average: ${Math.round(section.average_score_pct)}%`
                           : section.last_exam_title
@@ -354,11 +362,11 @@ export default function TeacherDashboard() {
                     </div>
 
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA]">
-                        <Users className="h-3.5 w-3.5 text-neutral-500" />
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
+                        <Users className="h-3.5 w-3.5 text-[#71717A]" />
                         {section.student_count}
                       </span>
-                      <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] transition-colors" />
+                      <ChevronRight className="h-4 w-4 text-[#71717A] group-hover:text-[#165B33] dark:group-hover:text-[#34D399] transition-colors" />
                     </div>
                   </Link>
                 ))}
@@ -370,42 +378,42 @@ export default function TeacherDashboard() {
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-[#18181B] dark:text-[#F4F4F5]">
                   Recent Questionnaires &amp; Exams
                 </h2>
-                <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   Answer keys, bubble sheets, and grade releases
                 </p>
               </div>
               <Link
                 href="/teacher/exams"
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-sm font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
               >
                 <span>View All Exams</span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#71717A]" />
               </Link>
             </div>
 
             {exams.length === 0 ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#1D2432] p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] p-4">
                 <div className="space-y-0.5">
-                  <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                  <p className="text-sm font-medium text-[#18181B] dark:text-[#F4F4F5]">
                     No exams created yet
                   </p>
-                  <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     Build an exam manually or generate one from lecture handouts.
                   </p>
                 </div>
                 <Link
                   href="/teacher/exams"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-3 py-1.5 text-sm font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>Create Exam</span>
                 </Link>
               </div>
             ) : (
-              <div className="border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] rounded-md divide-y divide-[#E5E5E5] dark:divide-[#27272A]">
+              <div className="border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] rounded-lg shadow-[0_1px_3px_rgba(24,24,27,0.06)] divide-y divide-[#D6D3CD] dark:divide-[#3A3D45]">
                 {exams.slice(0, 4).map((exam) => {
                   const gradedCount = exam.submission_count ?? 0;
                   const targetCount =
@@ -422,23 +430,23 @@ export default function TeacherDashboard() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-[11px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA]">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA]">
                               {exam.total_questions} Questions
                             </span>
-                            <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                            <span className="text-[#D6D3CD] dark:text-[#4D515C]">·</span>
                             {exam.is_online_active ? (
-                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-900 dark:text-slate-50">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#18181B] dark:text-[#F4F4F5]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#165B33] dark:bg-[#34D399] shrink-0" />
                                 Online Active
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA]">
-                                <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 shrink-0" />
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#71717A] shrink-0" />
                                 Paper / Offline
                               </span>
                             )}
                           </div>
-                          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 truncate">
+                          <h3 className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                             {exam.title}
                           </h3>
                         </div>
@@ -448,7 +456,7 @@ export default function TeacherDashboard() {
                             type="button"
                             onClick={() => handleExportExamCsv(exam)}
                             disabled={exportingExamId === exam.id}
-                            className="inline-flex items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] p-1.5 text-neutral-500 hover:text-slate-900 dark:hover:text-white hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] p-1.5 text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer disabled:opacity-50"
                             title="Export CSV"
                             aria-label="Export CSV"
                           >
@@ -460,7 +468,7 @@ export default function TeacherDashboard() {
                           </button>
                           <Link
                             href="/teacher/exams"
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] px-2.5 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors"
                           >
                             <span>Manage</span>
                           </Link>
@@ -468,8 +476,8 @@ export default function TeacherDashboard() {
                             href="/teacher/scan"
                             className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                               hasRemaining
-                                ? "bg-[#111111] text-white hover:bg-[#262626] dark:bg-[#FAFAFA] dark:text-[#111111] dark:hover:bg-[#E4E4E7]"
-                                : "border border-[#E5E5E5] dark:border-[#27272A] text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
+                                ? "bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white"
+                                : "border border-[#D6D3CD] dark:border-[#3A3D45] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138]"
                             }`}
                           >
                             <ScanLine className="h-3.5 w-3.5 shrink-0" />
@@ -479,20 +487,22 @@ export default function TeacherDashboard() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
                           <span>
                             {targetCount > 0
                               ? `${gradedCount} / ${targetCount} submissions graded`
                               : `${gradedCount} submissions graded`}
                           </span>
                           {targetCount > 0 && (
-                            <span>{hasRemaining ? `${remainingCount} left` : "All graded"}</span>
+                            <span className={hasRemaining ? "text-[#B45309] dark:text-[#FBBF24] font-semibold" : "text-[#165B33] dark:text-[#34D399] font-semibold"}>
+                              {hasRemaining ? `${remainingCount} left` : "All graded"}
+                            </span>
                           )}
                         </div>
-                        <div className="h-1 w-full rounded-full bg-[#E5E5E5] dark:bg-[#27272A] overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-[#ECE9E2] dark:bg-[#2E3138] overflow-hidden">
                           <div
                             style={{ width: `${progressPct}%` }}
-                            className="h-full bg-blue-700 dark:bg-blue-600 transition-all duration-300"
+                            className="h-full bg-[#165B33] dark:bg-[#34D399] transition-all duration-300"
                           />
                         </div>
                       </div>
