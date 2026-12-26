@@ -176,6 +176,7 @@ async def lifespan(app: FastAPI):
                 # Microsoft Entra ID linkage
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS microsoft_oid VARCHAR",
                 "ALTER TABLE users ADD COLUMN IF NOT EXISTS microsoft_email VARCHAR",
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT",
                 "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_microsoft_oid ON users (microsoft_oid) WHERE microsoft_oid IS NOT NULL",
                 "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_microsoft_email ON users (microsoft_email) WHERE microsoft_email IS NOT NULL",
             ):

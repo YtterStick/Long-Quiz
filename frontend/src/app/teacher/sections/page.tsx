@@ -59,8 +59,7 @@ import {
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { LiveExamMonitorModal } from "@/components/LiveExamMonitorModal";
-import { StudentAvatar } from "@/components/avatar/StudentAvatar";
-import { parseAvatarConfig } from "@/types/avatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { toTitleCaseName, formatCourseLabel } from "@/lib/format";
 
 const SECTION_BADGE_COLORS = [
@@ -99,6 +98,7 @@ interface StudentItem {
     first_name: string;
     last_name: string;
     username: string;
+    avatar_url?: string | null;
   };
   avatar_config?: string | null;
   bio?: string | null;
@@ -1330,22 +1330,24 @@ export default function TeacherSectionsPage() {
                 </button>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-2xl font-bold text-text-primary">{selectedSection.name}</h1>
-                    <span className="rounded-full bg-tan-ghost px-2.5 py-0.5 text-xs font-semibold text-tan border border-tan-border">
-                      {selectedSection.subject}
+                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                      {selectedSection.name}
+                    </h1>
+                    <span className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                      {formatCourseLabel(selectedSection.subject)}
                     </span>
                     <button
                       type="button"
                       onClick={() => openEditSectionModal(selectedSection)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-border-default bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors cursor-pointer ml-1"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer ml-1"
                       title="Edit Section Name & Subject"
                     >
-                      <Pencil className="h-3.5 w-3.5 text-steel" />
+                      <Pencil className="h-3.5 w-3.5 text-neutral-500" />
                       <span>Edit Section</span>
                     </button>
                   </div>
-                  <p className="text-xs text-text-muted mt-1">
-                    {students.length} Enrolled Students • {sectionExams.length} Assigned Exams
+                  <p className="font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA] mt-1">
+                    {students.length} Enrolled {students.length === 1 ? "Student" : "Students"} · {sectionExams.length} {sectionExams.length === 1 ? "Assigned Exam" : "Assigned Exams"}
                   </p>
                 </div>
               </div>
@@ -1389,7 +1391,7 @@ export default function TeacherSectionsPage() {
                 ) : (
                   <button
                     onClick={handleOpenAssignModal}
-                    className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     Assign Exam to Class
@@ -1398,35 +1400,35 @@ export default function TeacherSectionsPage() {
               </div>
             </div>
 
-            {/* Class Sub-navigation Tabs */}
-            <div className="flex items-center gap-2 mb-6 border-b border-border-default/80 pb-3">
+            {/* Class Sub-navigation Underline Tabs */}
+            <div className="flex items-center gap-6 mb-6 border-b border-[#E5E5E5] dark:border-[#27272A]">
               <button
                 onClick={() => setSectionViewTab("students")}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`-mb-px flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   sectionViewTab === "students"
-                    ? "bg-steel text-white shadow-sm"
-                    : "text-text-muted hover:text-text-primary bg-surface-subtle border border-border-emphasis"
+                    ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                    : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                 }`}
               >
-                <Users className="h-4 w-4" />
+                <Users className="h-4 w-4 text-neutral-500" />
                 <span>Enrolled Students</span>
-                <span className="rounded-full bg-surface-base text-text-primary px-2 py-0.5 text-[10px] font-bold">
-                  {students.length}
+                <span className="font-mono text-[11px] tabular-nums text-neutral-500">
+                  ({students.length})
                 </span>
               </button>
 
               <button
                 onClick={() => setSectionViewTab("exams")}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`-mb-px flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   sectionViewTab === "exams"
-                    ? "bg-steel text-white shadow-sm"
-                    : "text-text-muted hover:text-text-primary bg-surface-subtle border border-border-emphasis"
+                    ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                    : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                 }`}
               >
-                <FileCheck className="h-4 w-4" />
-                <span>Class Exams & Quizzes</span>
-                <span className="rounded-full bg-surface-base text-text-primary px-2 py-0.5 text-[10px] font-bold">
-                  {sectionExams.length}
+                <FileCheck className="h-4 w-4 text-neutral-500" />
+                <span>Class Exams &amp; Quizzes</span>
+                <span className="font-mono text-[11px] tabular-nums text-neutral-500">
+                  ({sectionExams.length})
                 </span>
               </button>
             </div>
@@ -1468,16 +1470,16 @@ export default function TeacherSectionsPage() {
                       )}
 
                       {/* View Switcher: Cards | Table | List */}
-                      <div className="inline-flex rounded-xl bg-surface-base p-1 border border-border-default shadow-xs">
+                      <div className="inline-flex rounded-md bg-white dark:bg-[#111113] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
                         <button
                           type="button"
                           onClick={() => handleRosterViewModeChange("grid")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "grid"
-                              ? "bg-steel text-white shadow-xs"
-                              : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                              ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                           }`}
-                          title="Card Grid View (like this)"
+                          title="Card Grid View"
                         >
                           <LayoutGrid className="h-3.5 w-3.5" />
                           <span>Cards</span>
@@ -1485,10 +1487,10 @@ export default function TeacherSectionsPage() {
                         <button
                           type="button"
                           onClick={() => handleRosterViewModeChange("table")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "table"
-                              ? "bg-steel text-white shadow-xs"
-                              : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                              ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                           }`}
                           title="Table View"
                         >
@@ -1498,10 +1500,10 @@ export default function TeacherSectionsPage() {
                         <button
                           type="button"
                           onClick={() => handleRosterViewModeChange("list")}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                             rosterViewMode === "list"
-                              ? "bg-steel text-white shadow-xs"
-                              : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                              ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                              : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                           }`}
                           title="List View"
                         >
@@ -1597,11 +1599,11 @@ export default function TeacherSectionsPage() {
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-sm text-text-primary tracking-wide group-hover:text-steel-light transition-colors">
-                                    02000{String(s.student_number).padStart(6, "0")}
+                                  <span className="font-mono text-xs text-neutral-500 tabular-nums">
+                                    ID: 02000{String(s.student_number).padStart(6, "0")}
                                   </span>
                                   {s.has_pending_reset_request && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
+                                    <span className="inline-flex items-center gap-1 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
                                       <KeyRound className="h-2.5 w-2.5" />
                                       Reset Requested
                                     </span>
@@ -1614,7 +1616,7 @@ export default function TeacherSectionsPage() {
                                       e.stopPropagation();
                                       openEditStudentModal(s);
                                     }}
-                                    className="rounded-lg bg-surface-subtle p-1.5 text-text-muted hover:text-steel hover:bg-steel-ghost transition-colors cursor-pointer"
+                                    className="rounded-md p-1.5 text-neutral-400 hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                     title="Edit Student Name & Info"
                                   >
                                     <Pencil className="h-4 w-4" />
@@ -1625,7 +1627,7 @@ export default function TeacherSectionsPage() {
                                       e.stopPropagation();
                                       setStudentToUnenroll(s);
                                     }}
-                                    className="rounded-lg bg-surface-subtle p-1.5 text-text-muted hover:bg-burgundy-ghost hover:text-burgundy-light transition-colors cursor-pointer"
+                                    className="rounded-md p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                     title="Remove from Section (Unenroll)"
                                   >
                                     <UserX className="h-4 w-4" />
@@ -1634,25 +1636,24 @@ export default function TeacherSectionsPage() {
                               </div>
 
                               <div className="flex items-center gap-3">
-                                <div className="shrink-0">
-                                  <StudentAvatar
-                                    config={parseAvatarConfig(s.avatar_config)}
-                                    size={44}
-                                  />
-                                </div>
+                                <UserAvatar
+                                  name={`${s.user.first_name} ${s.user.last_name}`}
+                                  avatarUrl={s.user.avatar_url}
+                                  size="lg"
+                                />
                                 <div className="min-w-0 flex-1">
-                                  <h3 className="font-bold text-sm text-text-primary truncate group-hover:text-tan transition-colors">
+                                  <h3 className="font-semibold text-sm text-[#111111] dark:text-[#FAFAFA] truncate">
                                     {s.user.first_name} {s.user.last_name}
                                   </h3>
-                                  <p className="font-mono text-xs text-text-muted truncate">
-                                    {s.user.username}
+                                  <p className="font-mono text-xs text-neutral-500 truncate">
+                                    @{s.user.username}
                                   </p>
                                 </div>
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-end pt-3 border-t border-border-default/60 text-[11px] text-text-muted group-hover:text-text-secondary transition-colors">
-                              <span className="font-semibold text-steel-light group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+                            <div className="flex items-center justify-end pt-3 border-t border-[#E5E5E5] dark:border-[#27272A]">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] group-hover:bg-[#F4F4F5] dark:group-hover:bg-[#18181B] group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] transition-colors">
                                 Student Info &rarr;
                               </span>
                             </div>
@@ -1683,28 +1684,27 @@ export default function TeacherSectionsPage() {
                                   className="hover:bg-surface-subtle/70 transition-colors cursor-pointer group"
                                 >
                                   {/* Student ID */}
-                                  <td className="py-3.5 px-4 font-mono font-bold text-text-primary group-hover:text-steel transition-colors whitespace-nowrap">
-                                    02000{String(s.student_number).padStart(6, "0")}
+                                  <td className="py-3.5 px-4 font-mono text-xs text-neutral-500 tabular-nums whitespace-nowrap">
+                                    ID: 02000{String(s.student_number).padStart(6, "0")}
                                   </td>
 
                                   {/* Student Name */}
                                   <td className="py-3.5 px-4 whitespace-nowrap">
                                     <div className="flex items-center gap-2.5">
-                                      <div className="shrink-0">
-                                        <StudentAvatar
-                                          config={parseAvatarConfig(s.avatar_config)}
-                                          size={32}
-                                        />
-                                      </div>
-                                      <span className="font-bold text-text-primary group-hover:text-tan transition-colors">
+                                      <UserAvatar
+                                        name={`${s.user.first_name} ${s.user.last_name}`}
+                                        avatarUrl={s.user.avatar_url}
+                                        size="sm"
+                                      />
+                                      <span className="font-semibold text-[#111111] dark:text-[#FAFAFA]">
                                         {s.user.first_name} {s.user.last_name}
                                       </span>
                                     </div>
                                   </td>
 
                                   {/* Username */}
-                                  <td className="py-3.5 px-4 font-mono text-steel whitespace-nowrap">
-                                    {s.user.username}
+                                  <td className="py-3.5 px-4 font-mono text-xs text-neutral-500 whitespace-nowrap">
+                                    @{s.user.username}
                                   </td>
 
                                   {/* Status */}
@@ -1781,23 +1781,22 @@ export default function TeacherSectionsPage() {
                           >
                             {/* Left: Avatar + Names */}
                             <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <div className="shrink-0">
-                                <StudentAvatar
-                                  config={parseAvatarConfig(s.avatar_config)}
-                                  size={44}
-                                />
-                              </div>
+                              <UserAvatar
+                                name={`${s.user.first_name} ${s.user.last_name}`}
+                                avatarUrl={s.user.avatar_url}
+                                size="md"
+                              />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <h3 className="font-bold text-sm text-text-primary truncate group-hover:text-tan transition-colors">
+                                  <h3 className="font-semibold text-sm text-[#111111] dark:text-[#FAFAFA] truncate">
                                     {s.user.first_name} {s.user.last_name}
                                   </h3>
-                                  <span className="font-mono text-xs text-text-muted">
-                                    {s.user.username}
+                                  <span className="font-mono text-xs text-neutral-500">
+                                    @{s.user.username}
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-2 mt-0.5 text-[11px] text-text-muted">
-                                  <span className="font-mono font-semibold text-text-secondary">
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className="font-mono text-xs text-neutral-500 tabular-nums">
                                     ID: 02000{String(s.student_number).padStart(6, "0")}
                                   </span>
                                 </div>
@@ -1849,10 +1848,10 @@ export default function TeacherSectionsPage() {
                                   e.stopPropagation();
                                   openStudentDetail(s);
                                 }}
-                                className="flex items-center gap-1 rounded-lg bg-surface-subtle px-2.5 py-1.5 text-xs font-semibold text-steel-light hover:bg-steel-ghost hover:text-white transition-colors cursor-pointer"
+                                className="flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
                               >
                                 <span>Student Info</span>
-                                <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                                <ArrowRight className="h-3 w-3" />
                               </button>
                             </div>
                           </div>
@@ -2668,9 +2667,11 @@ export default function TeacherSectionsPage() {
 
                                   {/* Student Name & Username */}
                                   <div className="flex items-center gap-3">
-                                    <div className="shrink-0">
-                                      <StudentAvatar config={parseAvatarConfig(s.avatar_config)} size={40} />
-                                    </div>
+                                    <UserAvatar
+                                      name={displayName}
+                                      avatarUrl={s.user.avatar_url}
+                                      size="md"
+                                    />
                                     <div className="min-w-0 flex-1">
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         <h3 className="font-bold text-sm text-text-primary truncate group-hover:text-tan transition-colors">
@@ -2829,9 +2830,11 @@ export default function TeacherSectionsPage() {
                                       {/* Student Name & Muted Username Badge */}
                                       <td className="py-2.5 px-3.5 whitespace-nowrap">
                                         <div className="flex items-center gap-2.5">
-                                          <div className="shrink-0">
-                                            <StudentAvatar config={parseAvatarConfig(s.avatar_config)} size={30} />
-                                          </div>
+                                          <UserAvatar
+                                            name={displayName}
+                                            avatarUrl={s.user.avatar_url}
+                                            size="sm"
+                                          />
                                           <div className="flex items-center gap-2">
                                             <span className="font-bold text-text-primary group-hover:text-tan transition-colors">
                                               {displayName}
@@ -3007,9 +3010,11 @@ export default function TeacherSectionsPage() {
                                     aria-label={`Select ${displayName}`}
                                     className="h-3.5 w-3.5 rounded border-border-emphasis bg-surface-base accent-steel cursor-pointer shrink-0"
                                   />
-                                  <div className="shrink-0">
-                                    <StudentAvatar config={parseAvatarConfig(s.avatar_config)} size={34} />
-                                  </div>
+                                  <UserAvatar
+                                    name={displayName}
+                                    avatarUrl={s.user.avatar_url}
+                                    size="sm"
+                                  />
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <h3 className="font-bold text-sm text-text-primary truncate group-hover:text-tan transition-colors">
@@ -3228,13 +3233,11 @@ export default function TeacherSectionsPage() {
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border-default pb-4">
               <div className="flex items-center gap-3.5">
-                <div className="shrink-0">
-                  <StudentAvatar
-                    config={parseAvatarConfig(selectedStudentDetail.avatar_config)}
-                    size={64}
-                    animate={true}
-                  />
-                </div>
+                <UserAvatar
+                  name={`${selectedStudentDetail.user.first_name} ${selectedStudentDetail.user.last_name}`}
+                  avatarUrl={selectedStudentDetail.user.avatar_url}
+                  size="lg"
+                />
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-bold text-text-primary">
@@ -3580,12 +3583,11 @@ export default function TeacherSectionsPage() {
                     className="flex items-center justify-between p-2.5 rounded-lg bg-surface-subtle hover:bg-surface-muted transition-colors border border-border-emphasis/50 gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="shrink-0">
-                        <StudentAvatar
-                          config={parseAvatarConfig(s.avatar_config)}
-                          size={36}
-                        />
-                      </div>
+                      <UserAvatar
+                        name={`${s.user.first_name} ${s.user.last_name}`}
+                        avatarUrl={s.user.avatar_url}
+                        size="sm"
+                      />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-bold text-xs text-text-primary">

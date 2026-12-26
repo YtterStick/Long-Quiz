@@ -26,6 +26,7 @@ import { MobileNav } from "@/components/MobileNav";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { StudentNotificationBell } from "@/components/StudentNotificationBell";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useTheme } from "@/lib/theme-context";
 import { CharacterCreatorModal } from "@/components/avatar/CharacterCreatorModal";
 import { toTitleCaseName } from "@/lib/format";
@@ -281,16 +282,11 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     : "rounded-lg border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis"
                 }`}
               >
-                <div
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold border ${
-                    user.role === "TEACHER"
-                      ? "border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#FAFAFA]"
-                      : roleColors[user.role]
-                  }`}
-                >
-                  {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
-                  {(user.last_name?.[0] || "").toUpperCase()}
-                </div>
+                <UserAvatar
+                  name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
+                  avatarUrl={user.avatar_url}
+                  size="xs"
+                />
                 <div className="hidden text-left md:block">
                   <p className="text-xs font-semibold text-text-primary">
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
@@ -312,10 +308,11 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
               {dropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border-default bg-surface-overlay p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
                   <div className="flex items-center gap-2.5 px-2.5 py-2 border-b border-border-default mb-1">
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold border ${roleColors[user.role]}`}>
-                      {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
-                      {(user.last_name?.[0] || "").toUpperCase()}
-                    </div>
+                    <UserAvatar
+                      name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
+                      avatarUrl={user.avatar_url}
+                      size="sm"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-text-primary truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}

@@ -573,6 +573,26 @@ async def microsoft_auth_callback(
         ms_access_token,
     )
 
+    def _fetch_ms_photo_data_uri(token: str) -> Optional[str]:
+        import base64
+        import urllib.request
+        req = urllib.request.Request(
+            "https://graph.microsoft.com/v1.0/me/photo/$value",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    raw = resp.read()
+                    if raw and len(raw) <= 512 * 1024:
+                        ctype = resp.headers.get("Content-Type", "image/jpeg").split(";")[0].strip()
+                        return f"data:{ctype};base64,{base64.b64encode(raw).decode('ascii')}"
+        except Exception:
+            return None
+        return None
+
+    ms_photo_uri = await asyncio.to_thread(_fetch_ms_photo_data_uri, ms_access_token)
+
     ms_oid = (me.get("id") or "").strip()
     ms_email = (me.get("mail") or me.get("userPrincipalName") or "").strip().lower()
     if not ms_oid:
@@ -618,6 +638,8 @@ async def microsoft_auth_callback(
             user.first_name = first_name
         if last_name and (not user.last_name or user.last_name == "Student"):
             user.last_name = last_name
+        if ms_photo_uri:
+            user.avatar_url = ms_photo_uri
 
         token_res = _finalize_ms_user_login(user, request, response)
         await db.commit()
@@ -639,6 +661,7 @@ async def microsoft_auth_callback(
                 is_active=True,
                 microsoft_oid=ms_oid,
                 microsoft_email=ms_email or None,
+                avatar_url=ms_photo_uri,
             )
             db.add(user)
             await db.flush()

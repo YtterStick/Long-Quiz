@@ -13,6 +13,7 @@ interface User {
   last_name: string;
   role: "ADMIN" | "TEACHER" | "STUDENT";
   must_change_password: boolean;
+  avatar_url?: string | null;
 }
 
 interface AuthContextType {

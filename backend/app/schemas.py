@@ -72,6 +72,7 @@ class UserOut(BaseModel):
     role: Role
     is_active: bool
     must_change_password: bool
+    avatar_url: Optional[str] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

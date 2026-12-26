@@ -43,6 +43,7 @@ class User(Base):
     # Microsoft Entra ID linkage
     microsoft_oid: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True, index=True)
     microsoft_email: Mapped[Optional[str]] = mapped_column(String, unique=True, nullable=True, index=True)
+    avatar_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     teacher_profile: Mapped[Optional["Teacher"]] = relationship("Teacher", back_populates="user", uselist=False, cascade="all, delete-orphan")
     student_profile: Mapped[Optional["Student"]] = relationship("Student", back_populates="user", uselist=False, cascade="all, delete-orphan")
