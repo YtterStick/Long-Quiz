@@ -1164,16 +1164,16 @@ export default function TeacherExamsPage() {
                 </div>
 
                 {/* Class Administration Notice */}
-                <div className="flex items-center gap-3 rounded-xl bg-surface-base p-4 border border-border-default">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-tan-ghost border border-tan-border shrink-0">
-                    <School className="h-5 w-5 text-tan" />
+                <div className="flex items-start gap-3 rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] p-4 border border-[#D6D3CD] dark:border-[#3A3D45]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FFFFFF] dark:bg-[#24262B] border border-[#D6D3CD] dark:border-[#3A3D45] text-[#52525B] dark:text-[#A1A1AA] shrink-0">
+                    <School className="h-4 w-4" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold text-text-primary">
-                      Class Quizzes & Grade Releases
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                      Class Quizzes &amp; Grade Releases
                     </p>
-                    <p className="text-[11px] text-text-muted mt-0.5">
-                      This exam serves as a questionnaire and answer key bank. You can assign it to your classes and activate online quizzes or release grades inside <strong>Class Sections</strong>.
+                    <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 leading-relaxed">
+                      This exam serves as a questionnaire and answer key bank. Assign it to classes and activate online quizzes or release grades inside <strong className="text-[#18181B] dark:text-[#F4F4F5]">Class Sections</strong>.
                     </p>
                   </div>
                 </div>
@@ -1189,7 +1189,7 @@ export default function TeacherExamsPage() {
                         Online Quiz Configuration
                       </h3>
                       <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                        Configure student question rumbling, scrambled answer keys, and exam time limits
+                        Configure student question shuffling/randomization, scrambled answer keys, and exam time limits
                       </p>
                     </div>
                   </div>
@@ -1197,15 +1197,15 @@ export default function TeacherExamsPage() {
 
                 <div className="divide-y divide-[#D6D3CD] dark:divide-[#3A3D45]">
                   {/* Shuffle Questions Row */}
-                  <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+                  <div className="flex items-start justify-between gap-4 px-5 py-4">
                     <div className="flex items-start gap-3">
                       <Shuffle className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                       <div>
                         <label htmlFor="shuffleQuestionsToggle" className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] cursor-pointer block">
-                          Rumble Question &amp; Choice Order
+                          Shuffle Question &amp; Choice Order
                         </label>
-                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
-                          Randomizes question numbering (1..N) and choices (A–D) uniquely for each student.
+                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 leading-snug">
+                          Randomizes question order (1–N) and A–D choices per student.
                         </p>
                       </div>
                     </div>
@@ -1221,7 +1221,7 @@ export default function TeacherExamsPage() {
                           setShuffleOptions(true);
                         }
                       }}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                      className={`mt-0.5 relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleQuestions
                           ? "bg-[#165B33] dark:bg-[#227A48]"
                           : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
@@ -1238,15 +1238,15 @@ export default function TeacherExamsPage() {
                   </div>
 
                   {/* Shuffle Options Row */}
-                  <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+                  <div className="flex items-start justify-between gap-4 px-5 py-4">
                     <div className="flex items-start gap-3">
                       <BookOpen className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                       <div>
                         <label htmlFor="shuffleOptionsToggle" className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] cursor-pointer block">
                           Scramble Choices (Dynamic Answer Key)
                         </label>
-                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
-                          Randomizes A, B, C, D choices per question while keeping server grading accurate.
+                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 leading-snug">
+                          Shuffles A–D choices while keeping server-side grading accurate.
                         </p>
                       </div>
                     </div>
@@ -1256,7 +1256,7 @@ export default function TeacherExamsPage() {
                       role="switch"
                       aria-checked={shuffleOptions}
                       onClick={() => setShuffleOptions(!shuffleOptions)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                      className={`mt-0.5 relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleOptions
                           ? "bg-[#165B33] dark:bg-[#227A48]"
                           : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
@@ -1273,16 +1273,16 @@ export default function TeacherExamsPage() {
                   </div>
 
                   {/* Exam Countdown Timer Row */}
-                  <div className="px-5 py-3.5">
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="px-5 py-4">
+                    <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
                         <Timer className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                         <div>
                           <label htmlFor="hasTimeLimitToggle" className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] cursor-pointer block">
                             Exam Countdown Timer
                           </label>
-                          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5">
-                            Enables a countdown timer and automatically submits the quiz when time expires.
+                          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 leading-snug">
+                            Enables a countdown timer with automatic submit on expiry.
                           </p>
                         </div>
                       </div>
@@ -1292,7 +1292,7 @@ export default function TeacherExamsPage() {
                         role="switch"
                         aria-checked={hasTimeLimit}
                         onClick={() => setHasTimeLimit(!hasTimeLimit)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                        className={`mt-0.5 relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                           hasTimeLimit
                             ? "bg-[#165B33] dark:bg-[#227A48]"
                             : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
@@ -1437,12 +1437,12 @@ export default function TeacherExamsPage() {
                       </p>
                     </div>
 
-                    {/* Monochrome Filter Bar */}
-                    <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] border border-[#D6D3CD] dark:border-[#3A3D45] self-start">
+                    {/* Single-Line Filter Bar */}
+                    <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] border border-[#D6D3CD] dark:border-[#3A3D45] self-start max-w-full overflow-x-auto no-scrollbar">
                       <button
                         type="button"
                         onClick={() => setQuestionFilter("all")}
-                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "all"
                             ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
                             : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
@@ -1453,7 +1453,7 @@ export default function TeacherExamsPage() {
                       <button
                         type="button"
                         onClick={() => setQuestionFilter("missing")}
-                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "missing"
                             ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
                             : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
@@ -1470,7 +1470,7 @@ export default function TeacherExamsPage() {
                       <button
                         type="button"
                         onClick={() => setQuestionFilter("completed")}
-                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "completed"
                             ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
                             : "text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
@@ -1488,16 +1488,19 @@ export default function TeacherExamsPage() {
                   </div>
 
                   {/* Sticky Compact 1–50 Question Jump-Bar */}
-                  <div className="sticky top-14 z-10 -mx-5 px-5 py-2.5 bg-white/95 dark:bg-[#24262B]/95 backdrop-blur-sm border-b border-[#D6D3CD] dark:border-[#3A3D45]">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                  <div className="sticky top-14 z-10 -mx-5 px-5 py-2.5 bg-[#FFFFFF]/95 dark:bg-[#24262B]/95 backdrop-blur-sm border-b border-[#D6D3CD] dark:border-[#3A3D45]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA]">
                         Jump to Question (1–{totalQuestions})
                       </span>
-                      <span className="font-mono text-[10px] text-neutral-400">
-                        Dashed = Missing prompt
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#52525B] dark:text-[#A1A1AA]">
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#165B33] dark:bg-[#227A48] font-mono text-[9px] font-bold text-white">
+                          A
+                        </span>
+                        <span>= Answer key · Dashed = Missing</span>
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto sm:max-h-none">
                       {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => {
                         const hasPrompt = !!questionsData[qNum]?.question_text?.trim();
                         return (
@@ -1921,7 +1924,7 @@ export default function TeacherExamsPage() {
                             {exam.shuffle_questions && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] font-mono text-[10px] font-medium text-[#52525B] dark:text-[#A1A1AA]">
                                 <Shuffle className="h-3 w-3 text-neutral-400" />
-                                Rumbled Questions
+                                Shuffled Questions
                               </span>
                             )}
                             {exam.shuffle_options && (
