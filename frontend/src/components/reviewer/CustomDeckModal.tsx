@@ -263,20 +263,20 @@ export function CustomDeckModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-5 bg-black/60 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-5 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-3xl max-h-[90vh] rounded-2xl bg-surface-raised border border-border-default shadow-lg p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-3xl max-h-[90vh] rounded-lg bg-surface-raised border border-border-default shadow-lg p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
 
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-border-default shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-steel-ghost text-steel border border-steel-border">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-steel-ghost text-steel border border-steel-border">
               <Layers className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -329,7 +329,7 @@ export function CustomDeckModal({
               onClick={() => setActiveModalTab("flashcards")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                 activeModalTab === "flashcards"
-                  ? "bg-steel text-white shadow-xs"
+                  ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                   : "text-text-muted hover:text-text-primary bg-surface-subtle"
               }`}
             >
@@ -341,7 +341,7 @@ export function CustomDeckModal({
               onClick={() => setActiveModalTab("pointers")}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
                 activeModalTab === "pointers"
-                  ? "bg-steel text-white shadow-xs"
+                  ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                   : "text-text-muted hover:text-text-primary bg-surface-subtle"
               }`}
             >
@@ -360,7 +360,7 @@ export function CustomDeckModal({
                 <button
                   type="button"
                   onClick={handleAddCard}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-steel text-white rounded-xl text-xs font-bold hover:bg-steel-light transition cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] rounded-xl text-xs font-bold hover:bg-steel-light transition cursor-pointer shadow-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Card
@@ -370,7 +370,7 @@ export function CustomDeckModal({
               {cards.map((card, idx) => (
                 <div
                   key={card.id || idx}
-                  className="p-4 rounded-2xl border border-border-default bg-surface-base space-y-3 relative group"
+                  className="p-4 rounded-lg border border-border-default bg-surface-base space-y-3 relative group"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-steel">
@@ -431,7 +431,7 @@ export function CustomDeckModal({
           {/* TAB 2: POINTERS & TERMS BUILDER */}
           {activeModalTab === "pointers" && (
             <div className="space-y-4">
-              <div className="p-3.5 bg-surface-base rounded-2xl border border-border-default space-y-2">
+              <div className="p-3.5 bg-surface-base rounded-lg border border-border-default space-y-2">
                 <label className="block text-xs font-bold text-text-secondary">
                   Topic Category &amp; Summary
                 </label>
@@ -547,7 +547,7 @@ export function CustomDeckModal({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-steel hover:bg-steel-light text-white shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

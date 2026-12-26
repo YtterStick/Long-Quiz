@@ -292,20 +292,20 @@ export function ShareDeckModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="relative w-full max-w-lg max-h-[90vh] rounded-2xl bg-surface-raised border border-border-default shadow-lg p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg max-h-[90vh] rounded-lg bg-surface-raised border border-border-default shadow-lg p-5 sm:p-7 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
 
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-border-default shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-surface-subtle text-text-secondary border border-border-default shadow-xs shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-subtle text-text-secondary border border-border-default shadow-xs shrink-0">
               <Share2 className="h-5 w-5 text-steel" />
             </div>
             <div className="min-w-0">
@@ -326,7 +326,7 @@ export function ShareDeckModal({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-surface-base rounded-2xl border border-border-default mt-4 shrink-0">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-base rounded-lg border border-border-default mt-4 shrink-0">
           <button
             type="button"
             onClick={() => setMode("links")}
@@ -393,7 +393,7 @@ export function ShareDeckModal({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-steel hover:bg-steel-light text-white shadow-xs transition shrink-0 cursor-pointer"
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] shadow-xs transition shrink-0 cursor-pointer"
                   >
                     {copiedLink ? (
                       <>
@@ -423,7 +423,7 @@ export function ShareDeckModal({
                   <button
                     type="button"
                     onClick={handleShareMessenger}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle border border-border-default text-text-secondary group-hover:text-steel transition">
                       <MessageCircle className="h-4 w-4" />
@@ -442,7 +442,7 @@ export function ShareDeckModal({
                   <button
                     type="button"
                     onClick={handleShareEmail}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle border border-border-default text-text-secondary group-hover:text-steel transition">
                       <Mail className="h-4 w-4" />
@@ -461,7 +461,7 @@ export function ShareDeckModal({
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle border border-border-default text-text-secondary group-hover:text-steel transition">
                       <Send className="h-4 w-4" />
@@ -480,7 +480,7 @@ export function ShareDeckModal({
                   <button
                     type="button"
                     onClick={handleShareTelegram}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis text-left transition group cursor-pointer"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-subtle border border-border-default text-text-secondary group-hover:text-steel transition">
                       <ExternalLink className="h-4 w-4" />
@@ -508,7 +508,7 @@ export function ShareDeckModal({
               </button>
 
               {/* Deck Summary Preview */}
-              <div className="p-3.5 rounded-2xl border border-border-default/60 bg-surface-subtle/40 space-y-1.5">
+              <div className="p-3.5 rounded-lg border border-border-default/60 bg-surface-subtle/40 space-y-1.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-text-primary">
                   <BookOpen className="h-3.5 w-3.5 text-steel" />
                   <span>{deck.title}</span>
@@ -542,7 +542,7 @@ export function ShareDeckModal({
                   <p className="text-xs">Loading study friends...</p>
                 </div>
               ) : friends.length === 0 ? (
-                <div className="py-10 text-center space-y-2 border border-dashed border-border-default rounded-2xl p-6">
+                <div className="py-10 text-center space-y-2 border border-dashed border-border-default rounded-lg p-6">
                   <Users className="h-10 w-10 text-text-muted/60 mx-auto" />
                   <p className="text-sm font-semibold text-text-primary">
                     No friends in your study circle yet
@@ -621,7 +621,7 @@ export function ShareDeckModal({
                                 toggleFriendSelection(friend.student_id);
                               }
                             }}
-                            className={`flex items-center justify-between p-3 rounded-2xl border transition cursor-pointer select-none ${
+                            className={`flex items-center justify-between p-3 rounded-lg border transition cursor-pointer select-none ${
                               isSelected
                                 ? "bg-steel-ghost/30 border-steel"
                                 : "bg-surface-base border-border-default hover:border-border-emphasis"
@@ -695,7 +695,7 @@ export function ShareDeckModal({
                 type="button"
                 onClick={handleSendToFriends}
                 disabled={selectedFriendIds.length === 0 || submitting || friends.length === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-steel hover:bg-steel-light text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] shadow-xs transition disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -715,7 +715,7 @@ export function ShareDeckModal({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-steel hover:bg-steel-light text-white shadow-xs transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] shadow-xs transition cursor-pointer"
               >
                 {copiedLink ? (
                   <Check className="h-4 w-4" />

@@ -271,43 +271,40 @@ export function StudentNotificationBell() {
           setIsOpen(!isOpen);
           if (!isOpen) fetchNotifications();
         }}
-        className={`relative flex h-9 w-9 items-center justify-center rounded-2xl border transition-all cursor-pointer ${
-          unreadCount > 0
-            ? "border-tan/40 bg-tan/10 text-tan hover:bg-tan/20 hover:border-tan/60 shadow-sm"
-            : "border-border-default bg-surface-overlay text-text-muted hover:text-text-primary hover:border-border-emphasis"
-        }`}
+        className="relative flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
         aria-label="Student Notifications"
         title={unreadCount > 0 ? `${unreadCount} unread notification(s)` : "Notifications"}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-burgundy-light text-[10px] font-bold text-white shadow ring-2 ring-surface-raised dark:ring-[#0f1419]">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
+          <span
+            className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#111111] dark:bg-[#FAFAFA]"
+            aria-hidden="true"
+          />
         )}
       </button>
 
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs sm:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] sm:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 rounded-2xl border border-border-emphasis bg-surface-raised p-3.5 shadow-lg z-50">
+        <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-3.5 shadow-lg z-50">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border-default pb-2.5 mb-2.5 px-1">
+          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-2.5 mb-2.5 px-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-text-primary">Notifications</span>
+              <span className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">Notifications</span>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-tan/15 px-2 py-0.5 text-[10px] font-bold text-tan border border-tan/30">
+                <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-neutral-600 dark:text-neutral-300">
                   {unreadCount} unread
                 </span>
               ) : (
-                <span className="text-[10px] font-medium text-text-muted">All read</span>
+                <span className="font-mono text-[10px] text-neutral-400">All read</span>
               )}
             </div>
             <div className="flex items-center gap-1">
@@ -354,14 +351,14 @@ export function StudentNotificationBell() {
 
           {/* Filter Pills */}
           {activeNotifications.length > 0 && (
-            <div className="flex items-center gap-1 pb-2 mb-2 border-b border-border-subtle overflow-x-auto no-scrollbar text-[11px]">
+            <div className="flex items-center gap-1 pb-2 mb-2 border-b border-neutral-200 dark:border-neutral-800 overflow-x-auto no-scrollbar text-[11px]">
               <button
                 type="button"
                 onClick={() => setFilterType("ALL")}
-                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 rounded font-medium transition cursor-pointer shrink-0 ${
                   filterType === "ALL"
-                    ? "bg-steel text-white shadow-xs font-bold"
-                    : "text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 All ({activeNotifications.length})
@@ -370,10 +367,10 @@ export function StudentNotificationBell() {
                 <button
                   type="button"
                   onClick={() => setFilterType("UNREAD")}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer shrink-0 ${
+                  className={`px-2.5 py-1 rounded font-medium transition cursor-pointer shrink-0 ${
                     filterType === "UNREAD"
-                      ? "bg-tan text-white shadow-xs font-bold"
-                      : "text-tan hover:bg-tan/10"
+                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                      : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                   }`}
                 >
                   Unread ({unreadCount})
@@ -382,10 +379,10 @@ export function StudentNotificationBell() {
               <button
                 type="button"
                 onClick={() => setFilterType("FRIENDS")}
-                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 rounded font-medium transition cursor-pointer shrink-0 ${
                   filterType === "FRIENDS"
-                    ? "bg-steel text-white shadow-xs font-bold"
-                    : "text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Requests ({activeNotifications.filter((n) => n.type === "FRIEND_REQUEST").length})
@@ -393,10 +390,10 @@ export function StudentNotificationBell() {
               <button
                 type="button"
                 onClick={() => setFilterType("DECKS")}
-                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 rounded font-medium transition cursor-pointer shrink-0 ${
                   filterType === "DECKS"
-                    ? "bg-steel text-white shadow-xs font-bold"
-                    : "text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Decks ({activeNotifications.filter((n) => n.type === "SHARED_DECK").length})
@@ -404,10 +401,10 @@ export function StudentNotificationBell() {
               <button
                 type="button"
                 onClick={() => setFilterType("EXAMS")}
-                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 rounded font-medium transition cursor-pointer shrink-0 ${
                   filterType === "EXAMS"
-                    ? "bg-steel text-white shadow-xs font-bold"
-                    : "text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Exams ({activeNotifications.filter((n) => n.type === "EXAM_AVAILABLE" || n.type === "GRADE_RELEASED").length})
@@ -416,7 +413,7 @@ export function StudentNotificationBell() {
           )}
 
           {/* Notifications List with Skeleton Loader */}
-          <div className="max-h-80 overflow-y-auto space-y-2 pr-0.5">
+          <div className="max-h-80 overflow-y-auto divide-y divide-neutral-200 dark:divide-neutral-800 pr-0.5">
             {loading && notifications.length === 0 ? (
               <SkeletonNotificationList count={3} />
             ) : displayedNotifications.length === 0 ? (

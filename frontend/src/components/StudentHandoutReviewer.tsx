@@ -1253,7 +1253,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
   }) => (
     <li key={opts.key}>
       <div
-        className={`flex items-center gap-3 rounded-2xl p-3 sm:p-3.5 transition-colors ${
+        className={`flex items-center gap-3 rounded-lg p-3 sm:p-3.5 transition-colors ${
           opts.active ? "bg-steel-ghost" : "hover:bg-surface-subtle/70"
         }`}
       >
@@ -1299,7 +1299,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
       {view === "study" && activeDeck && !loading ? (
         <div className="space-y-4 rv-fade">
           {/* Deck Header */}
-          <section className="rounded-2xl border border-border-default bg-surface-raised p-4 sm:p-6 shadow-sm space-y-4">
+          <section className="rounded-lg border border-border-default bg-surface-raised p-4 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
               <button
                 id="reviewer-back-to-library"
@@ -1376,7 +1376,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
             </div>
 
             {/* Study Mode Tabs */}
-            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-subtle p-1">
+            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg bg-surface-subtle p-1">
               {(
                 [
                   { id: "pointers", label: "Pointers", icon: BookOpen, count: pointerCount },
@@ -1417,7 +1417,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           {activeTab === "pointers" && (
             <div className="space-y-3 rv-fade">
               {pointerCount === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border-default p-8 text-center">
+                <div className="rounded-lg border-2 border-dashed border-border-default p-8 text-center">
                   <BookOpen className="mx-auto h-8 w-8 text-text-faint" />
                   <p className="mt-2 text-sm font-semibold text-text-secondary">No pointers in this deck yet.</p>
                 </div>
@@ -1447,7 +1447,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     return (
                       <article
                         key={tIdx}
-                        className="overflow-hidden rounded-2xl border border-border-default bg-surface-raised shadow-sm"
+                        className="overflow-hidden rounded-lg border border-border-default bg-surface-raised shadow-sm"
                       >
                         <button
                           type="button"
@@ -1484,7 +1484,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                                   <Lightbulb className="h-4 w-4 text-tan" />
                                   Key terms
                                 </h4>
-                                <dl className="overflow-hidden rounded-2xl border border-border-default bg-surface-base">
+                                <dl className="overflow-hidden rounded-lg border border-border-default bg-surface-base">
                                   {topic.key_terms.map((item, kIdx) => (
                                     <div
                                       key={kIdx}
@@ -1520,7 +1520,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
                             {/* Exam Tips */}
                             {topic.exam_tips && topic.exam_tips.length > 0 && (
-                              <div className="rounded-2xl border border-tan-border bg-tan-ghost p-4">
+                              <div className="rounded-lg border border-tan-border bg-tan-ghost p-4">
                                 <h4 className="flex items-center gap-2 text-sm font-bold text-tan">
                                   <BookOpen className="h-4 w-4" />
                                   Exam tips
@@ -1549,14 +1549,14 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           {activeTab === "flashcards" && (
             <div className="space-y-4 rv-fade">
               {!currentCard ? (
-                <div className="rounded-2xl border-2 border-dashed border-border-default p-8 text-center">
+                <div className="rounded-lg border-2 border-dashed border-border-default p-8 text-center">
                   <Layers className="mx-auto h-8 w-8 text-text-faint" />
                   <p className="mt-2 text-sm font-semibold text-text-secondary">This deck has no flashcards.</p>
                 </div>
               ) : (
                 <>
                   {/* Progress & Prompt Direction */}
-                  <div className="rounded-2xl border border-border-default bg-surface-raised p-4 shadow-sm space-y-3">
+                  <div className="rounded-lg border border-border-default bg-surface-raised p-4 shadow-sm space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-text-primary">
                         Card {currentCardIndex + 1}
@@ -1634,11 +1634,11 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       } else if (e.key === "ArrowRight") nextCard();
                       else if (e.key === "ArrowLeft") prevCard();
                     }}
-                    className="relative h-88 sm:h-96 w-full cursor-pointer select-none perspective-1000 outline-none focus-visible:ring-2 focus-visible:ring-steel rounded-2xl"
+                    className="relative h-88 sm:h-96 w-full cursor-pointer select-none perspective-1000 outline-none focus-visible:ring-2 focus-visible:ring-steel rounded-lg"
                   >
                     <div
                       key={currentCard.id || currentCardIndex}
-                      className="relative h-full w-full rounded-2xl transition-transform duration-500 shadow-lg rv-fade"
+                      className="relative h-full w-full rounded-lg transition-transform duration-500 shadow-lg rv-fade"
                       style={{
                         transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
                         transformStyle: "preserve-3d",
@@ -1646,7 +1646,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     >
                       {/* Front */}
                       <div
-                        className="absolute inset-0 flex flex-col rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-8"
+                        className="absolute inset-0 flex flex-col rounded-lg border border-border-default bg-surface-raised p-5 sm:p-8"
                         style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -1690,7 +1690,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
                       {/* Back */}
                       <div
-                        className="absolute inset-0 flex flex-col rounded-2xl border border-tan-border bg-surface-raised p-5 sm:p-8"
+                        className="absolute inset-0 flex flex-col rounded-lg border border-tan-border bg-surface-raised p-5 sm:p-8"
                         style={{
                           backfaceVisibility: "hidden",
                           WebkitBackfaceVisibility: "hidden",
@@ -1740,7 +1740,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                   {!currentCardAttempt ? (
                     <form
                       onSubmit={handleCardAnswerSubmit}
-                      className="rounded-2xl border border-border-default bg-surface-raised p-3.5 sm:p-4 shadow-sm space-y-2.5"
+                      className="rounded-lg border border-border-default bg-surface-raised p-3.5 sm:p-4 shadow-sm space-y-2.5"
                     >
                       <label
                         htmlFor="reviewer-card-answer-input"
@@ -1777,7 +1777,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     </form>
                   ) : (
                     <div
-                      className={`rounded-2xl border p-4 shadow-sm space-y-3 rv-fade ${
+                      className={`rounded-lg border p-4 shadow-sm space-y-3 rv-fade ${
                         currentCardAttempt.matched
                           ? "border-sage-border bg-sage-ghost"
                           : "border-tan-border bg-tan-ghost"
@@ -1831,7 +1831,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       type="button"
                       onClick={prevCard}
                       aria-label="Previous card"
-                      className="flex h-12 flex-1 sm:flex-initial sm:px-6 items-center justify-center gap-1.5 rounded-2xl border border-border-default bg-surface-raised text-sm font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition active:scale-95 cursor-pointer"
+                      className="flex h-12 flex-1 sm:flex-initial sm:px-6 items-center justify-center gap-1.5 rounded-lg border border-border-default bg-surface-raised text-sm font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition active:scale-95 cursor-pointer"
                     >
                       <ArrowLeft className="h-5 w-5" />
                       <span>Previous</span>
@@ -1841,7 +1841,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       type="button"
                       onClick={nextCard}
                       aria-label="Next card"
-                      className="rv-btn-primary flex h-12 flex-1 sm:flex-initial sm:px-6 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold shadow-md active:scale-95 cursor-pointer"
+                      className="rv-btn-primary flex h-12 flex-1 sm:flex-initial sm:px-6 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold shadow-md active:scale-95 cursor-pointer"
                     >
                       <span>Next Card</span>
                       <ArrowRight className="h-5 w-5" />
@@ -1856,12 +1856,12 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           {activeTab === "quiz" && (
             <div className="space-y-4 rv-fade">
               {totalQuiz === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-border-default p-8 text-center">
+                <div className="rounded-lg border-2 border-dashed border-border-default p-8 text-center">
                   <Award className="mx-auto h-8 w-8 text-text-faint" />
                   <p className="mt-2 text-sm font-semibold text-text-secondary">This deck has no quiz questions.</p>
                 </div>
               ) : !quizFinished && currentQuiz ? (
-                <section className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-7 shadow-sm space-y-5">
+                <section className="rounded-lg border border-border-default bg-surface-raised p-5 sm:p-7 shadow-sm space-y-5">
                   {/* Progress */}
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -1932,7 +1932,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                               [currentQuiz.question_number]: optKey,
                             }))
                           }
-                          className={`flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 sm:p-4 text-left transition-all disabled:cursor-default cursor-pointer ${rowStyle}`}
+                          className={`flex w-full items-start gap-3 rounded-lg border-2 p-3.5 sm:p-4 text-left transition-all disabled:cursor-default cursor-pointer ${rowStyle}`}
                         >
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold ${letterStyle}`}
@@ -1951,7 +1951,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
                   {/* Explanation */}
                   {selectedAnswers[currentQuiz.question_number] !== undefined && currentQuiz.explanation && (
-                    <div className="rounded-2xl border border-tan-border bg-tan-ghost p-4 rv-fade">
+                    <div className="rounded-lg border border-tan-border bg-tan-ghost p-4 rv-fade">
                       <p className="flex items-center gap-2 text-sm font-bold text-tan">
                         <Lightbulb className="h-4 w-4" />
                         {selectedAnswers[currentQuiz.question_number] === currentQuiz.correct_option
@@ -1971,7 +1971,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       type="button"
                       disabled={currentQuizIndex === 0}
                       onClick={() => setCurrentQuizIndex((p) => Math.max(0, p - 1))}
-                      className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-border-default px-4 text-sm font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 transition active:scale-95 cursor-pointer"
+                      className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-border-default px-4 text-sm font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 transition active:scale-95 cursor-pointer"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       Back
@@ -1981,7 +1981,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         id="reviewer-quiz-next"
                         type="button"
                         onClick={() => setCurrentQuizIndex((p) => p + 1)}
-                        className="rv-btn-primary flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold shadow-md active:scale-[0.98] cursor-pointer"
+                        className="rv-btn-primary flex h-12 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold shadow-md active:scale-[0.98] cursor-pointer"
                       >
                         Next question
                         <ArrowRight className="h-4 w-4" />
@@ -1991,7 +1991,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         id="reviewer-quiz-finish"
                         type="button"
                         onClick={() => setQuizFinished(true)}
-                        className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-sage text-sm font-semibold text-white shadow-md hover:brightness-110 transition active:scale-[0.98] cursor-pointer"
+                        className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-lg bg-sage text-sm font-semibold text-white shadow-md hover:brightness-110 transition active:scale-[0.98] cursor-pointer"
                       >
                         <Award className="h-4 w-4" />
                         Finish &amp; see score
@@ -2006,9 +2006,9 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     (q) => selectedAnswers[q.question_number] !== q.correct_option
                   );
                   return (
-                    <section className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-8 shadow-sm space-y-6">
+                    <section className="rounded-lg border border-border-default bg-surface-raised p-5 sm:p-8 shadow-sm space-y-6">
                       <div className="text-center">
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sage-ghost border border-sage-border text-sage">
+                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-sage-ghost border border-sage-border text-sage">
                           <Award className="h-8 w-8" />
                         </div>
                         <h3 className="mt-3 text-xl sm:text-2xl font-bold text-text-primary">Quiz complete!</h3>
@@ -2020,14 +2020,14 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="rounded-2xl border border-border-default bg-surface-base p-4 text-center">
+                        <div className="rounded-lg border border-border-default bg-surface-base p-4 text-center">
                           <p className="text-3xl font-bold text-text-primary">
                             {result.score}
                             <span className="text-lg font-semibold text-text-muted">/{result.total}</span>
                           </p>
                           <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-text-muted">Correct</p>
                         </div>
-                        <div className="rounded-2xl border border-border-default bg-surface-base p-4 text-center">
+                        <div className="rounded-lg border border-border-default bg-surface-base p-4 text-center">
                           <p className={`text-3xl font-bold ${result.percentage >= 75 ? "text-sage" : "text-tan"}`}>
                             {result.percentage}%
                           </p>
@@ -2042,7 +2042,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                           </h4>
                           <ul className="space-y-2.5">
                             {missed.map((q) => (
-                              <li key={q.question_number} className="rounded-2xl border border-border-default bg-surface-base p-4">
+                              <li key={q.question_number} className="rounded-lg border border-border-default bg-surface-base p-4">
                                 <p className="text-[15px] font-semibold leading-snug text-text-primary">{q.question}</p>
                                 <p className="mt-2 text-sm text-sage">
                                   <span className="font-bold">Correct:</span> {q.correct_option}. {q.options[q.correct_option as "A"]}
@@ -2068,7 +2068,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             setCurrentQuizIndex(0);
                             setQuizFinished(false);
                           }}
-                          className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                          className="flex h-12 items-center justify-center gap-2 rounded-lg border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
                         >
                           <RotateCcw className="h-4 w-4" />
                           Retake quiz
@@ -2077,7 +2077,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                           id="reviewer-quiz-shuffle-retake"
                           type="button"
                           onClick={shuffleQuiz}
-                          className="rv-btn-primary flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-semibold shadow-md cursor-pointer"
+                          className="rv-btn-primary flex h-12 items-center justify-center gap-2 rounded-lg text-sm font-semibold shadow-md cursor-pointer"
                         >
                           <Shuffle className="h-4 w-4" />
                           Shuffle &amp; Retake
@@ -2085,7 +2085,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         <button
                           type="button"
                           onClick={() => setActiveTab("flashcards")}
-                          className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                          className="flex h-12 items-center justify-center gap-2 rounded-lg border border-border-default text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
                         >
                           <Layers className="h-4 w-4" />
                           Review flashcards
@@ -2104,7 +2104,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
         /* ════════════════════════════════════════════════════════════ */
         <div className="space-y-5 rv-fade">
           {/* Hero */}
-          <section className="relative overflow-hidden rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm">
+          <section className="relative overflow-hidden rounded-lg border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm">
             <div className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-steel/15 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-tan/10 blur-3xl" />
             <div className="relative">
@@ -2147,7 +2147,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                   type="button"
                   onClick={() => setGeneratorOpen((o) => !o)}
                   aria-expanded={generatorOpen}
-                  className="rv-btn-primary flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold shadow-md active:scale-[0.98] cursor-pointer"
+                  className="rv-btn-primary flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold shadow-md active:scale-[0.98] cursor-pointer"
                 >
                   {generatorOpen ? <X className="h-4 w-4" /> : <UploadCloud className="h-4 w-4" />}
                   {generatorOpen ? "Close generator" : "Generate from handout"}
@@ -2159,7 +2159,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     setEditingDeck(null);
                     setCustomModalOpen(true);
                   }}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border-default bg-surface-raised px-4 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition active:scale-[0.98] cursor-pointer"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-default bg-surface-raised px-4 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition active:scale-[0.98] cursor-pointer"
                 >
                   <Plus className="h-4 w-4 text-steel" />
                   Create custom deck
@@ -2172,14 +2172,14 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           {generatorOpen && (
             <section
               id="reviewer-generator"
-              className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm space-y-4 rv-fade"
+              className="rounded-lg border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm space-y-4 rv-fade"
             >
               <div>
                 <h3 className="text-lg font-bold text-text-primary">New reviewer</h3>
                 <p className="mt-0.5 text-sm text-text-muted">Choose how you want to add your lesson.</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-subtle p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-subtle p-1">
                 {(
                   [
                     { id: "file", label: "Upload file", icon: UploadCloud },
@@ -2206,7 +2206,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-burgundy-border bg-burgundy-ghost p-3.5 text-sm text-burgundy">
+                <div className="flex items-start gap-2.5 rounded-lg border border-burgundy-border bg-burgundy-ghost p-3.5 text-sm text-burgundy">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -2222,7 +2222,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                   placeholder="e.g. Advance Database – Prelims"
                   value={deckTitle}
                   onChange={(e) => setDeckTitle(e.target.value)}
-                  className="w-full rounded-2xl border border-border-default bg-surface-base px-4 py-3 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
+                  className="w-full rounded-lg border border-border-default bg-surface-base px-4 py-3 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
                 />
               </div>
 
@@ -2249,9 +2249,9 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       {selectedFiles.map((item, idx) => (
                         <div
                           key={`${item.file.name}-${idx}`}
-                          className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-default bg-surface-base p-3.5"
+                          className="flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface-base p-3.5"
                         >
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-steel-ghost border border-steel-border text-steel font-bold text-xs">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-steel-ghost border border-steel-border text-steel font-bold text-xs">
                             {idx + 1}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -2301,7 +2301,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-emphasis bg-surface-base/50 py-3 px-4 text-sm font-semibold text-steel hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
+                          className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-emphasis bg-surface-base/50 py-3 px-4 text-sm font-semibold text-steel hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
                         >
                           <Plus className="h-4 w-4" />
                           <span>
@@ -2316,9 +2316,9 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       id="reviewer-dropzone"
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="group w-full rounded-2xl border-2 border-dashed border-border-emphasis bg-surface-base/60 p-6 sm:p-8 text-center hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
+                      className="group w-full rounded-lg border-2 border-dashed border-border-emphasis bg-surface-base/60 p-6 sm:p-8 text-center hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
                     >
-                      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-steel-ghost border border-steel-border text-steel transition-transform group-hover:scale-105">
+                      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-steel-ghost border border-steel-border text-steel transition-transform group-hover:scale-105">
                         <UploadCloud className="h-6 w-6" />
                       </span>
                       <span className="block text-[15px] font-semibold text-text-primary">
@@ -2341,7 +2341,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     placeholder="Paste definitions, module summaries or chapter topics here…"
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
-                    className="w-full rounded-2xl border border-border-default bg-surface-base p-4 text-[15px] leading-relaxed text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
+                    className="w-full rounded-lg border border-border-default bg-surface-base p-4 text-[15px] leading-relaxed text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
                   />
                   <div className="mt-2.5">
                     <p className="mb-2 text-[13px] text-text-muted">Or try a sample:</p>
@@ -2368,7 +2368,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               )}
 
               {quotaInfo && quotaInfo.remaining <= 0 && (
-                <div className="flex items-start gap-2.5 rounded-2xl bg-tan-ghost border border-tan-border p-3.5 text-xs text-tan mb-3">
+                <div className="flex items-start gap-2.5 rounded-lg bg-tan-ghost border border-tan-border p-3.5 text-xs text-tan mb-3">
                   <Timer className="h-4 w-4 shrink-0 mt-0.5" />
                   <div>
                     <strong className="block font-bold text-text-primary text-xs">
@@ -2386,7 +2386,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 type="button"
                 onClick={handleGenerate}
                 disabled={loading || (quotaInfo !== null && quotaInfo.remaining <= 0) || (inputMode === "file" && selectedFiles.length === 0) || (inputMode === "text" && !rawText.trim())}
-                className="rv-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-[15px] font-semibold shadow-md active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 cursor-pointer disabled:cursor-not-allowed"
+                className="rv-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 text-[15px] font-semibold shadow-md active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 cursor-pointer disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
@@ -2417,9 +2417,9 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               id="reviewer-continue"
               type="button"
               onClick={() => handleSelectDeckToStudy(activeDeck)}
-              className="rv-btn-primary flex w-full items-center gap-4 rounded-2xl p-4 sm:p-5 text-left shadow-lg active:scale-[0.99] cursor-pointer"
+              className="rv-btn-primary flex w-full items-center gap-4 rounded-lg p-4 sm:p-5 text-left shadow-lg active:scale-[0.99] cursor-pointer"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white/15">
                 <BookOpen className="h-6 w-6" />
               </span>
               <span className="min-w-0 flex-1">
@@ -2436,7 +2436,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           )}
 
           {/* Library */}
-          <section className="rounded-2xl border border-border-default bg-surface-raised shadow-sm">
+          <section className="rounded-lg border border-border-default bg-surface-raised shadow-sm">
             <div className="space-y-4 p-5 sm:p-6 pb-2 sm:pb-2">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -2472,7 +2472,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     value={deckSearchQuery}
                     onChange={(e) => setDeckSearchQuery(e.target.value)}
                     placeholder="Search decks or topics"
-                    className="w-full rounded-2xl border border-border-default bg-surface-base py-3 pl-10 pr-4 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
+                    className="w-full rounded-lg border border-border-default bg-surface-base py-3 pl-10 pr-4 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
                   />
                 </div>
               )}
@@ -2498,7 +2498,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       onClick={() => setSelectedFolderId(folder.id)}
                       className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition cursor-pointer ${
                         isSelected
-                          ? "border-transparent bg-steel text-white shadow-xs rv-chip-active"
+                          ? "border-transparent bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs rv-chip-active"
                           : "border-border-default bg-surface-base text-text-secondary hover:text-text-primary"
                       }`}
                     >
@@ -2515,7 +2515,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               </div>
 
               {selectedFolder && selectedFolder.id !== "general" && (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-base px-4 py-2.5">
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-base px-4 py-2.5">
                   <p className="min-w-0 truncate text-sm text-text-secondary">
                     <Folder className={`mr-1.5 inline h-4 w-4 align-[-3px] ${FOLDER_COLORS[selectedFolder.color]?.text}`} />
                     {selectedFolder.name}
@@ -2534,7 +2534,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
             <div className="p-2.5 sm:p-3.5">
               {filteredDecks.length === 0 ? (
-                <div className="m-2.5 rounded-2xl border-2 border-dashed border-border-default p-8 text-center">
+                <div className="m-2.5 rounded-lg border-2 border-dashed border-border-default p-8 text-center">
                   <FolderOpen className="mx-auto h-8 w-8 text-text-faint" />
                   <p className="mt-2 text-[15px] font-semibold text-text-secondary">
                     {normalizedQuery
@@ -2559,7 +2559,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     return (
                       <li key={deck.title} className="relative">
                         <div
-                          className={`flex items-center gap-2 rounded-2xl p-2.5 sm:p-3 transition-colors ${
+                          className={`flex items-center gap-2 rounded-lg p-2.5 sm:p-3 transition-colors ${
                             isActive ? "bg-steel-ghost" : "hover:bg-surface-subtle/70"
                           }`}
                         >
@@ -2569,7 +2569,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4 text-left cursor-pointer"
                           >
                             <span
-                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${colors.bg} ${colors.text} ${colors.border}`}
+                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${colors.bg} ${colors.text} ${colors.border}`}
                             >
                               <Layers className="h-5 w-5" />
                             </span>
@@ -2606,7 +2606,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                         {menuOpen && (
                           <>
                             <div className="fixed inset-0 z-30" onClick={() => setOpenMenuDeck(null)} />
-                            <div className="absolute right-2 top-14 z-40 w-56 rounded-2xl border border-border-default bg-surface-raised p-1.5 shadow-md rv-pop">
+                            <div className="absolute right-2 top-14 z-40 w-56 rounded-lg border border-border-default bg-surface-raised p-1.5 shadow-md rv-pop">
                               {[
                                 {
                                   label: "Study now",
@@ -2672,7 +2672,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
           {/* Shared by Friends */}
           {friendSharedDecks.length > 0 && (
-            <section className="rounded-2xl border border-border-default bg-surface-raised shadow-sm">
+            <section className="rounded-lg border border-border-default bg-surface-raised shadow-sm">
               <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-2 sm:pb-2">
                 <div>
                   <h3 className="flex items-center gap-2 text-lg font-bold text-text-primary">
@@ -2721,7 +2721,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
           {/* Custom Cloud Decks */}
           {customCloudDecks.length > 0 && (
-            <section className="rounded-2xl border border-border-default bg-surface-raised shadow-sm">
+            <section className="rounded-lg border border-border-default bg-surface-raised shadow-sm">
               <div className="p-5 sm:p-6 pb-2 sm:pb-2">
                 <h3 className="flex items-center gap-2 text-lg font-bold text-text-primary">
                   <BookOpen className="h-5 w-5 text-tan" />
@@ -2737,7 +2737,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     subtitle: `${getCardCount(cDeck.deck)} cards · ${getQuizCount(cDeck.deck)} quiz`,
                     active: activeDeck?.title === cDeck.title,
                     leading: (
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tan-ghost border border-tan-border text-tan">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-tan-ghost border border-tan-border text-tan">
                         <Edit3 className="h-5 w-5" />
                       </span>
                     ),
@@ -2752,7 +2752,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-raised/95 text-text-primary text-sm font-semibold rounded-2xl shadow-md backdrop-blur border border-border-emphasis rv-fade">
+        <div className="fixed bottom-24 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-raised/95 text-text-primary text-sm font-semibold rounded-lg shadow-md backdrop-blur border border-border-emphasis rv-fade">
           <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -2819,13 +2819,13 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
       {/* Create Folder Modal */}
       {createFolderModalOpen && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
           onClick={(e) => {
             if (e.target === e.currentTarget) setCreateFolderModalOpen(false);
           }}
         >
           <div
-            className="relative w-full max-sm:rounded-2xl max-h-[90vh] sm:max-w-sm sm:rounded-2xl bg-surface-raised border border-border-default shadow-lg p-5 sm:p-6 space-y-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
+            className="relative w-full max-sm:rounded-lg max-h-[90vh] sm:max-w-sm sm:rounded-lg bg-surface-raised border border-border-default shadow-lg p-5 sm:p-6 space-y-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-border-default">
@@ -2907,7 +2907,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 type="button"
                 onClick={handleCreateFolder}
                 disabled={!newFolderName.trim()}
-                className="flex-1 py-2 text-xs font-bold bg-steel hover:bg-steel-light text-white rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2 text-xs font-bold bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] rounded-xl shadow-sm transition disabled:opacity-50 cursor-pointer"
               >
                 Create Folder
               </button>
@@ -2920,13 +2920,13 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
       {/* Move Deck Modal */}
       {movingDeck && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/50 backdrop-blur-[2px] animate-fadeIn"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMovingDeck(null);
           }}
         >
           <div
-            className="relative w-full max-sm:rounded-2xl max-h-[90vh] sm:max-w-sm sm:rounded-2xl bg-surface-raised border border-border-default shadow-lg p-5 sm:p-6 space-y-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
+            className="relative w-full max-sm:rounded-lg max-h-[90vh] sm:max-w-sm sm:rounded-lg bg-surface-raised border border-border-default shadow-lg p-5 sm:p-6 space-y-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-border-default">
@@ -3108,7 +3108,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 }}
               >
                 <div
-                  className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-2xl border border-border-default bg-surface-raised shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+                  className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-lg border border-border-default bg-surface-raised shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Modal Header */}
@@ -3196,7 +3196,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             }}
                             className={`inline-flex max-w-[240px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                               isSelected
-                                ? "bg-steel text-white shadow-xs"
+                                ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                                 : "border border-border-default bg-surface-base text-text-secondary hover:text-text-primary"
                             }`}
                           >
@@ -3214,7 +3214,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       <iframe
                         src={pdfUrl}
                         title={fileName}
-                        className="w-full h-[68vh] rounded-2xl border border-border-default bg-surface-base"
+                        className="w-full h-[68vh] rounded-lg border border-border-default bg-surface-base"
                       />
                     ) : fullSourceText ? (
                       <div className="space-y-3">
@@ -3228,7 +3228,7 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             className="w-full rounded-xl border border-border-default bg-surface-base py-2.5 pl-10 pr-4 text-sm text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
                           />
                         </div>
-                        <div className="max-h-[58vh] overflow-y-auto rounded-2xl border border-border-default bg-surface-base p-4 sm:p-5 space-y-2 text-sm leading-relaxed text-text-primary font-sans whitespace-pre-wrap">
+                        <div className="max-h-[58vh] overflow-y-auto rounded-lg border border-border-default bg-surface-base p-4 sm:p-5 space-y-2 text-sm leading-relaxed text-text-primary font-sans whitespace-pre-wrap">
                           {filteredLines.length > 0 ? (
                             filteredLines.map((line, i) => (
                               <p

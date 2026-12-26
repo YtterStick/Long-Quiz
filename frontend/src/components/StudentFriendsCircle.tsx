@@ -169,14 +169,14 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
     <div className="space-y-8 animate-fadeIn">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-overlay/95 border border-border-emphasis text-text-primary text-sm font-semibold rounded-2xl shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-surface-overlay/95 border border-border-emphasis text-text-primary text-sm font-semibold rounded-lg shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="rounded-2xl border border-border-default bg-surface-raised p-5 md:p-6 shadow-xs">
+      <div className="rounded-lg border border-border-default bg-surface-raised p-5 md:p-6 shadow-xs">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             <Users className="w-3.5 h-3.5 text-steel" /> Study Circle
@@ -191,7 +191,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
       </div>
 
       {/* Search Bar */}
-      <div className="bg-surface-raised p-5 rounded-2xl border border-border-default shadow-sm">
+      <div className="bg-surface-raised p-5 rounded-lg border border-border-default shadow-sm">
         <label className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
           Find Classmates &amp; Students
         </label>
@@ -279,7 +279,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                         <button
                           onClick={() => handleSendRequest(st.student_id, st.full_name)}
                           disabled={actionLoadingId === st.student_id}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-steel hover:bg-steel-light text-white text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] text-xs font-semibold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
                         >
                           {actionLoadingId === st.student_id ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -300,7 +300,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
 
       {/* Incoming Requests Banner */}
       {data.incoming_requests.length > 0 && (
-        <div className="bg-tan-ghost/60 border border-tan-border rounded-2xl p-5 shadow-sm">
+        <div className="bg-tan-ghost/60 border border-tan-border rounded-lg p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-4 text-tan">
             <UserPlus className="w-5 h-5" />
             <h3 className="text-base font-bold">
@@ -377,8 +377,8 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
         </div>
 
         {data.friends.length === 0 ? (
-          <div className="bg-surface-raised rounded-2xl border-2 border-dashed border-border-default p-8 sm:p-10 text-center">
-            <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-2xl bg-surface-subtle border border-border-default text-steel mb-3">
+          <div className="bg-surface-raised rounded-lg border-2 border-dashed border-border-default p-8 sm:p-10 text-center">
+            <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-lg bg-surface-subtle border border-border-default text-steel mb-3">
               <Users className="w-6 h-6" />
             </div>
             <h4 className="text-base font-bold text-text-primary">
@@ -393,7 +393,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
             {data.friends.map((fr) => (
               <div
                 key={fr.student_id}
-                className="group relative bg-surface-raised rounded-2xl border border-border-default hover:border-steel/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                className="group relative bg-surface-raised rounded-lg border border-border-default hover:border-steel/50 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
@@ -449,7 +449,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
 
       {/* Course Classmates (Quick Connect) - 100% Theme-adaptive for Light & Dark Mode */}
       {data.classmates.length > 0 && (
-        <div className="bg-surface-raised border border-border-default rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div className="bg-surface-raised border border-border-default rounded-lg p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-bold text-text-primary">
@@ -514,11 +514,11 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-60 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-200"
+            className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in duration-200"
             onClick={() => setPreviewStudent(null)}
           >
             <div
-              className="relative w-full max-w-sm rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-5 animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-sm rounded-lg border border-border-default bg-surface-raised p-6 shadow-lg space-y-5 animate-in zoom-in-95 duration-200"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Close button */}
@@ -549,7 +549,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
 
                 {/* Bio quote if present */}
                 {previewStudent.bio ? (
-                  <div className="mt-3.5 w-full rounded-2xl bg-surface-subtle/70 border border-border-default p-3 text-xs text-text-secondary italic leading-relaxed">
+                  <div className="mt-3.5 w-full rounded-lg bg-surface-subtle/70 border border-border-default p-3 text-xs text-text-secondary italic leading-relaxed">
                     &ldquo;{previewStudent.bio}&rdquo;
                   </div>
                 ) : (
@@ -560,7 +560,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
               </div>
 
               {/* Student Details Card */}
-              <div className="rounded-2xl border border-border-default bg-surface-base/80 p-3.5 space-y-2 text-xs">
+              <div className="rounded-lg border border-border-default bg-surface-base/80 p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-text-muted">Student ID</span>
                   <span className="font-mono font-semibold text-text-primary">
@@ -651,7 +651,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                       );
                     }}
                     disabled={actionLoadingId === previewStudent.student_id}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-steel hover:bg-steel-light text-white text-xs font-bold shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111] text-xs font-bold shadow-md shadow-steel/25 transition cursor-pointer disabled:opacity-50"
                   >
                     {actionLoadingId === previewStudent.student_id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

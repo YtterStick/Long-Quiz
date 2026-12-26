@@ -1639,66 +1639,63 @@ export default function StudentDashboard() {
           isGuardedActive ? "pointer-events-none select-none opacity-0 hidden" : ""
         }`}
       >
-        {/* WelcomeHero is shown ONLY in the Dashboard overview tab (clean view for exams, grades, reviewers, friends) */}
+        {/* Compact Student Header (Overview Tab Only) */}
         {activeTab === "dashboard" && (() => {
           const heroSectionName = info?.section_name || info?.enrolled_courses?.[0]?.section_name || null;
           const heroStudentId =
             info?.full_student_id ||
             (info?.student_number ? `02000${String(info.student_number).padStart(6, "0")}` : null);
+          const studentFullName = user?.first_name
+            ? `${user.first_name} ${user.last_name || ""}`.trim()
+            : "Student";
 
           return (
-            <WelcomeHero
-              role="student"
-              showRoleBadge={false}
-              compact={true}
-              name={user?.first_name ? `${user.first_name} ${user.last_name || ""}`.trim() : "Student"}
-              description={
-                info?.bio || avatarConfig?.bio || "Take live proctored online exams, review graded bubble sheet results, and explore study reviewers."
-              }
-              badges={
-                (heroSectionName || heroStudentId) ? (
-                  <>
-                    {heroSectionName && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-ghost border border-sage-border px-2.5 py-0.5 text-[11px] font-bold text-sage">
-                        Section: {heroSectionName}
-                      </span>
-                    )}
-                    {heroStudentId && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (typeof navigator !== "undefined" && navigator.clipboard) {
-                            navigator.clipboard.writeText(heroStudentId);
-                          }
-                          setCopiedHeroId(true);
-                          setTimeout(() => setCopiedHeroId(false), 1500);
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-steel-ghost border border-steel-border px-2.5 py-0.5 text-[11px] font-mono font-bold text-steel hover:bg-steel/20 transition-colors cursor-pointer"
-                        title="Click to copy Student ID"
-                      >
-                        <span>ID: {heroStudentId}</span>
-                        {copiedHeroId ? (
-                          <Check className="h-3 w-3 text-sage" />
-                        ) : (
-                          <Copy className="h-3 w-3 opacity-75" />
-                        )}
-                      </button>
-                    )}
-                  </>
-                ) : undefined
-              }
-              actions={
+            <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-5">
+              <div className="space-y-1.5">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                  Welcome back, {studentFullName}
+                </h1>
+                <div className="flex items-center gap-2 flex-wrap font-mono text-xs text-neutral-500 tabular-nums">
+                  {heroSectionName && <span>Section: {heroSectionName}</span>}
+                  {heroSectionName && heroStudentId && (
+                    <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                  )}
+                  {heroStudentId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof navigator !== "undefined" && navigator.clipboard) {
+                          navigator.clipboard.writeText(heroStudentId);
+                        }
+                        setCopiedHeroId(true);
+                        setTimeout(() => setCopiedHeroId(false), 1500);
+                      }}
+                      className="inline-flex items-center gap-1.5 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                      title="Click to copy Student ID"
+                    >
+                      <span>ID: {heroStudentId}</span>
+                      {copiedHeroId ? (
+                        <Check className="h-3 w-3 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3 w-3 opacity-60" />
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => router.push("/student/reviewer")}
-                  className="btn-tactile inline-flex items-center gap-2 rounded-xl gradient-bg-primary text-white px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                 >
-                  <BookOpen className="h-4 w-4 shrink-0" />
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
                   <span>Open Reviewer Studio</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </button>
-              }
-            />
+              </div>
+            </header>
           );
         })()}
 
@@ -1720,123 +1717,94 @@ export default function StudentDashboard() {
               ? Math.round(info.average_percentage)
               : null;
           const averageScoreDisplay = averageScoreValue !== null ? `${averageScoreValue}%` : "—";
-          const ringRadius = 17;
-          const ringCircumference = 2 * Math.PI * ringRadius;
-          const ringOffset =
-            ringCircumference - ((averageScoreValue ?? 0) / 100) * ringCircumference;
 
           return (
           <div className="space-y-6">
-            {/* 4 Summary Stat Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div
+            {/* KPI Strip (Architectural Grid) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] rounded-lg overflow-hidden">
+              <button
+                type="button"
                 onClick={() => handleTabSelect("available")}
-                className="card-interactive animate-fade-up stagger-1 rounded-2xl border border-border-default border-t-2 border-t-sage bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
+                className="p-4 sm:p-5 text-left hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Available Exams</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border/50 group-hover:scale-105 transition-transform">
-                    <PenTool className="h-4 w-4" />
-                  </div>
-                </div>
-                <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{availableExams.length}</span>
-                  <span className="text-[11px] font-bold text-sage inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                    Take now <ArrowRight className="h-3 w-3 shrink-0" />
+                <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                  Available Exams
+                </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                    {availableExams.length}
+                  </span>
+                  <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
+                    Take now <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
                 onClick={() => handleTabSelect("grades")}
-                className="card-interactive animate-fade-up stagger-2 rounded-2xl border border-border-default border-t-2 border-t-steel bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
+                className="p-4 sm:p-5 text-left hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Average Score</span>
-                  <svg className="h-10 w-10 -rotate-90 shrink-0" viewBox="0 0 44 44" aria-hidden="true">
-                    <circle
-                      cx="22"
-                      cy="22"
-                      r={ringRadius}
-                      fill="none"
-                      stroke="var(--color-border-default)"
-                      strokeWidth="4"
-                    />
-                    <circle
-                      cx="22"
-                      cy="22"
-                      r={ringRadius}
-                      fill="none"
-                      stroke="var(--color-steel)"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeDasharray={ringCircumference}
-                      strokeDashoffset={ringOffset}
-                      style={{ transition: "stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1)" }}
-                    />
-                  </svg>
-                </div>
-                <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <AntiTamperScore
-                    score={averageScoreDisplay}
-                    variant="card"
-                    color="steel"
-                  />
-                  <span className="text-[11px] font-bold text-steel inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                    Grades <ArrowRight className="h-3 w-3 shrink-0" />
+                <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                  Average Score
+                </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                    {averageScoreDisplay}
+                  </span>
+                  <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
+                    Grades <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
                 onClick={() => handleTabSelect("grades")}
-                className="card-interactive animate-fade-up stagger-3 rounded-2xl border border-border-default border-t-2 border-t-cream bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
+                className="p-4 sm:p-5 text-left hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Graded Exams</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream-ghost text-cream border border-cream-border/50 group-hover:scale-105 transition-transform">
-                    <CheckCircle2 className="h-4 w-4" />
-                  </div>
-                </div>
-                <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{grades.length}</span>
-                  <span className="text-[11px] font-bold text-cream inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                    History <ArrowRight className="h-3 w-3 shrink-0" />
+                <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                  Graded Exams
+                </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                    {grades.length}
+                  </span>
+                  <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
+                    History <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
-              </div>
+              </button>
 
-              <div
+              <button
+                type="button"
                 onClick={() => handleTabSelect("friends")}
-                className="card-interactive animate-fade-up stagger-4 rounded-2xl border border-border-default border-t-2 border-t-tan bg-surface-raised p-4 sm:p-5 cursor-pointer shadow-xs group"
+                className="p-4 sm:p-5 text-left hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Study Circle</span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border/50 group-hover:scale-105 transition-transform">
-                    <Users className="h-4 w-4" />
-                  </div>
-                </div>
-                <div className="mt-3 h-10 flex items-center justify-between gap-2">
-                  <span className="text-2xl sm:text-3xl font-bold tabular-nums text-text-primary font-mono leading-none">{friendCount}</span>
-                  <span className="text-[11px] font-bold text-tan inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                    Circle <ArrowRight className="h-3 w-3 shrink-0" />
+                <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+                  Study Circle
+                </span>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                    {friendCount}
+                  </span>
+                  <span className="text-xs font-medium text-neutral-500 inline-flex items-center gap-1 whitespace-nowrap">
+                    Circle <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
-              </div>
+              </button>
             </div>
 
             {/* Section 1: Available Exams Quick Overview */}
             {!loading && availableExams.length === 0 ? (
-              <div className="rounded-2xl border border-border-default bg-surface-raised px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
-                    <PenTool className="h-4 w-4" />
-                  </div>
+                  <PenTool className="h-4 w-4 text-neutral-500 shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-text-primary">
+                    <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
                       No Online Exams Currently Open
                     </p>
-                    <p className="text-[11px] text-text-muted truncate">
+                    <p className="text-[11px] text-neutral-500 truncate">
                       Questionnaires opened by your instructors for your section will appear here immediately.
                     </p>
                   </div>
@@ -1844,28 +1812,28 @@ export default function StudentDashboard() {
                 <button
                   type="button"
                   onClick={() => handleTabSelect("available")}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-sage hover:text-sage-light transition shrink-0 self-end sm:self-auto cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors shrink-0 self-end sm:self-auto cursor-pointer font-mono tabular-nums"
                 >
                   <span>View All (0)</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-                      <PenTool className="h-4.5 w-4.5 text-sage" />
+                    <h2 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                      <PenTool className="h-4 w-4 text-neutral-500" />
                       Available Online Exams
                     </h2>
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-neutral-500 mt-0.5">
                       Live exams ready for your section. Take them on desktop with instant automatic grading.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleTabSelect("available")}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-sage hover:text-sage-light transition shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors shrink-0 cursor-pointer font-mono tabular-nums"
                   >
                     <span>View All ({availableExams.length})</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1879,40 +1847,40 @@ export default function StudentDashboard() {
                     {availableExams.slice(0, 2).map((exam) => (
                       <div
                         key={exam.id}
-                        className="rounded-2xl border border-border-default bg-surface-base p-4 sm:p-5 flex flex-col justify-between space-y-3.5 shadow-xs"
+                        className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-4 flex flex-col justify-between space-y-3.5"
                       >
                         <div>
                           <div className="flex items-center justify-end gap-2 mb-2">
-                            <span className="text-[11px] font-mono font-bold text-text-muted">
+                            <span className="text-[11px] font-mono tabular-nums text-neutral-500">
                               {exam.total_questions} Questions
                             </span>
                           </div>
-                          <h3 className="text-sm sm:text-base font-bold text-text-primary leading-snug">
+                          <h3 className="text-sm sm:text-base font-semibold text-[#111111] dark:text-[#FAFAFA] leading-snug">
                             {exam.title}
                           </h3>
-                          <p className="text-xs text-text-muted mt-1">
-                            Teacher: <span className="font-semibold text-text-secondary">{exam.teacher_name || "Instructor"}</span>
+                          <p className="text-xs text-neutral-500 mt-1">
+                            Teacher: <span className="font-medium text-[#111111] dark:text-[#FAFAFA]">{exam.teacher_name || "Instructor"}</span>
                           </p>
                         </div>
 
-                        <div className="pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
-                          <span className="text-[11px] text-text-muted font-mono">
+                        <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
+                          <span className="text-[11px] text-neutral-500 font-mono">
                             {exam.has_submitted ? "Completed" : "Open for your section"}
                           </span>
                           {exam.has_submitted ? (
                             <button
                               type="button"
                               onClick={() => handleTabSelect("grades")}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-ghost border border-sage-border text-sage text-xs font-bold transition hover:bg-sage hover:text-white cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-[#111111] dark:text-[#FAFAFA] text-xs font-medium hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
                             >
-                              <Award className="h-3.5 w-3.5" />
+                              <Award className="h-3.5 w-3.5 text-neutral-500" />
                               <span>View Score</span>
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => handleOpenTakeExam(exam.id)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl gradient-bg-primary text-white text-xs font-bold shadow-xs hover:opacity-95 transition cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] text-white dark:text-[#111111] text-xs font-semibold hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                             >
                               <Play className="h-3.5 w-3.5 fill-current" />
                               <span>Take Exam</span>
@@ -1927,23 +1895,23 @@ export default function StudentDashboard() {
             )}
 
             {/* Section 2: Recent Graded Exam Results */}
-            <div className="rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-                    <Award className="h-4.5 w-4.5 text-steel" />
+                  <h2 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                    <Award className="h-4 w-4 text-neutral-500" />
                     Recent Graded Results
                   </h2>
-                  <p className="text-xs text-text-muted mt-0.5">
+                  <p className="text-xs text-neutral-500 mt-0.5">
                     Bubble sheet and online exam evaluations with verified scoring.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleTabSelect("grades")}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-steel hover:text-steel-light transition shrink-0 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors shrink-0 cursor-pointer whitespace-nowrap font-mono tabular-nums"
                 >
-                  <span className="tabular-nums">{`View All (${grades.length})`}</span>
+                  <span>{`View All (${grades.length})`}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </button>
               </div>
@@ -1951,9 +1919,9 @@ export default function StudentDashboard() {
               {loading ? (
                 <SkeletonGradeCards count={2} />
               ) : grades.length === 0 ? (
-                <div className="py-8 text-center border-2 border-dashed border-border-default rounded-2xl p-4 space-y-1">
-                  <p className="text-xs font-semibold text-text-secondary">No Graded Submissions Yet</p>
-                  <p className="text-[11px] text-text-muted">
+                <div className="py-8 text-center border border-dashed border-neutral-300 dark:border-neutral-700 rounded-lg p-4 space-y-1">
+                  <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">No Graded Submissions Yet</p>
+                  <p className="text-[11px] text-neutral-500">
                     Once your exam results or paper bubble sheets are graded by your instructor, your scores will appear here.
                   </p>
                 </div>
@@ -1964,67 +1932,70 @@ export default function StudentDashboard() {
                     const roundedPct = Math.round(pct);
                     const isPassed = pct >= 75;
                     const isZeroOrPending = grade.total_score === 0 || roundedPct === 0;
+                    const hasMissedItems = !isZeroOrPending && grade.total_score < grade.max_score;
 
                     return (
                       <div
                         key={grade.exam_id || gIdx}
-                        className="rounded-2xl border border-border-default bg-surface-base p-4 sm:p-5 flex flex-col justify-between space-y-3.5 shadow-xs"
+                        className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-4 flex flex-col justify-between space-y-3.5"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-2">
-                            {isPassed ? (
-                              <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold border bg-sage-ghost text-sage border-sage-border">
-                                PASSED
-                              </span>
-                            ) : isZeroOrPending ? (
-                              <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold border bg-surface-subtle text-text-secondary border-border-default">
-                                No Score / Pending
-                              </span>
-                            ) : (
-                              <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold border bg-burgundy-ghost text-burgundy-light border-burgundy-border">
-                                Needs Improvement
-                              </span>
-                            )}
-                            <div className="inline-flex items-center gap-1 font-mono text-xs font-bold text-text-primary shrink-0">
-                              <AntiTamperScore
-                                score={grade.total_score}
-                                maxScore={grade.max_score}
-                                variant="inline"
-                                studentId={user?.id || info?.full_student_id}
-                                examId={grade.exam_id}
+                            <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                  isPassed ? "bg-emerald-500" : isZeroOrPending ? "bg-neutral-400" : "bg-rose-500"
+                                }`}
                               />
-                              <span className="text-text-faint">·</span>
-                              <span className={isPassed ? "text-sage" : isZeroOrPending ? "text-text-muted" : "text-burgundy-light"}>
-                                {roundedPct}%
-                              </span>
+                              {isPassed ? "Passed" : isZeroOrPending ? "No Score / Pending" : "Needs Improvement"}
+                            </span>
+
+                            <div className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA] shrink-0">
+                              {isZeroOrPending ? (
+                                <span className="text-neutral-500">— / {grade.max_score}</span>
+                              ) : (
+                                <>
+                                  <AntiTamperScore
+                                    score={grade.total_score}
+                                    maxScore={grade.max_score}
+                                    variant="inline"
+                                    studentId={user?.id || info?.full_student_id}
+                                    examId={grade.exam_id}
+                                  />
+                                  <span className="text-neutral-400">·</span>
+                                  <span className="text-neutral-500">{roundedPct}%</span>
+                                </>
+                              )}
                             </div>
                           </div>
-                          <h3 className="text-sm sm:text-base font-bold text-text-primary leading-snug">
+                          <h3 className="text-sm sm:text-base font-semibold text-[#111111] dark:text-[#FAFAFA] leading-snug">
                             {grade.exam_title}
                           </h3>
                         </div>
 
-                        <div className="pt-3 border-t border-border-subtle flex items-center justify-end gap-2 flex-wrap">
+                        <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-2 flex-wrap">
                           <button
                             type="button"
                             onClick={() => handleTabSelect("grades")}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border-default bg-surface-subtle text-xs font-bold text-text-primary hover:bg-surface-muted transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
                           >
-                            <Eye className="h-3.5 w-3.5 text-steel" />
+                            <Eye className="h-3.5 w-3.5 text-neutral-500" />
                             <span>View Breakdown</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              router.push(
-                                `/student/reviewer${grade.exam_title ? `?topic=${encodeURIComponent(grade.exam_title)}` : ""}`
-                              )
-                            }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-steel-border bg-steel-ghost text-xs font-bold text-steel hover:bg-steel hover:text-white transition cursor-pointer"
-                          >
-                            <BookOpen className="h-3.5 w-3.5" />
-                            <span>Practice Missed Items</span>
-                          </button>
+                          {hasMissedItems && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                router.push(
+                                  `/student/reviewer${grade.exam_title ? `?topic=${encodeURIComponent(grade.exam_title)}` : ""}`
+                                )
+                              }
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
+                            >
+                              <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
+                              <span>Practice Missed Items</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -2036,20 +2007,20 @@ export default function StudentDashboard() {
             {/* Section 3: Dual Spotlight Hub (Reviewer & Study Circle) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Reviewer Spotlight Card */}
-              <div className="card-interactive rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">
-                    <BookOpen className="h-5 w-5" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-500">
+                    <BookOpen className="h-4 w-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-steel font-mono">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                       Study Engine
                     </span>
-                    <h3 className="text-base font-bold text-text-primary mt-0.5">
+                    <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] mt-0.5">
                       Flashcards &amp; Practice Reviewer
                     </h3>
                   </div>
-                  <p className="text-xs text-text-muted leading-relaxed">
+                  <p className="text-xs text-neutral-500 leading-relaxed">
                     Upload your course handouts or PDF notes to generate pointers, key terms, flashcards, and practice quiz decks.
                   </p>
                 </div>
@@ -2058,38 +2029,38 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer")}
-                    className="btn-tactile flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl gradient-bg-primary text-white text-xs font-semibold cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    <BookOpen className="h-4 w-4 shrink-0" />
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
                     <span>Open Reviewer Studio</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </button>
                   <button
                     type="button"
                     onClick={() => router.push("/student/reviewer?upload=true")}
-                    className="inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] hover:bg-neutral-100 dark:hover:bg-neutral-900 text-[#111111] dark:text-[#FAFAFA] text-xs font-medium transition-colors cursor-pointer shrink-0"
                   >
-                    <Upload className="h-4 w-4 shrink-0" />
+                    <Upload className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                     <span>Upload Handout</span>
                   </button>
                 </div>
               </div>
 
               {/* Study Circle Spotlight Card */}
-              <div className="card-interactive rounded-2xl border border-border-default bg-surface-raised p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
-                    <Users className="h-5 w-5" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-500">
+                    <Users className="h-4 w-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-sage font-mono">
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                       Classmate Circle
                     </span>
-                    <h3 className="text-base font-bold text-text-primary mt-0.5">
+                    <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] mt-0.5">
                       Friends &amp; Study Circle
                     </h3>
                   </div>
-                  <p className="text-xs text-text-muted leading-relaxed">
+                  <p className="text-xs text-neutral-500 leading-relaxed">
                     Add classmates by student number, share reviewer decks, and study together for upcoming exams.
                   </p>
                 </div>
@@ -2098,9 +2069,9 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => handleTabSelect("friends")}
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-3.5 rounded-xl border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] hover:bg-neutral-100 dark:hover:bg-neutral-900 text-[#111111] dark:text-[#FAFAFA] text-xs font-medium transition-colors cursor-pointer"
                   >
-                    <Users className="h-4 w-4" />
+                    <Users className="h-3.5 w-3.5 text-neutral-500" />
                     <span>View Study Circle</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
@@ -2113,7 +2084,7 @@ export default function StudentDashboard() {
 
         {/* TAB 0: Available Online Exams */}
         {activeTab === "available" && (
-          <div className="glass-card rounded-2xl p-5 sm:p-7 border border-border-default shadow-sm">
+          <div className="glass-card rounded-lg p-5 sm:p-7 border border-border-default shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
               <div>
                 <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
@@ -2135,7 +2106,7 @@ export default function StudentDashboard() {
               <SkeletonStudentExamGrid count={4} />
             ) : availableExams.length === 0 ? (
               <div className="py-16 text-center space-y-3">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-subtle border border-border-default text-text-faint">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-surface-subtle border border-border-default text-text-faint">
                   <BookOpen className="h-8 w-8" />
                 </div>
                 <h3 className="text-base font-bold text-text-primary">No Online Exams Released Yet</h3>
@@ -2149,7 +2120,7 @@ export default function StudentDashboard() {
                   {paginatedAvailableExams.map((exam) => (
                   <div
                     key={exam.id}
-                    className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 border border-border-default flex flex-col justify-between space-y-4 hover:border-steel/40 transition-all shadow-sm"
+                    className="glass-card glass-card-hover rounded-lg p-4 sm:p-5 border border-border-default flex flex-col justify-between space-y-4 hover:border-steel/40 transition-all shadow-sm"
                   >
                     <div>
                       <div className="flex items-center justify-end gap-2 mb-2.5">
@@ -2292,7 +2263,7 @@ export default function StudentDashboard() {
 
         {/* TAB 1: My Graded Exams */}
         {activeTab === "grades" && (
-          <div className="glass-card rounded-2xl p-4 sm:p-6 border border-border-default">
+          <div className="glass-card rounded-lg p-4 sm:p-6 border border-border-default">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">
@@ -2372,7 +2343,7 @@ export default function StudentDashboard() {
                   return (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-border-default bg-surface-base/80 p-4 sm:p-5 transition-all"
+                      className="rounded-lg border border-border-default bg-surface-base/80 p-4 sm:p-5 transition-all"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -2430,7 +2401,7 @@ export default function StudentDashboard() {
                                 onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "reviewer" })}
                                 className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                   currentMode === "reviewer"
-                                    ? "bg-steel text-white shadow-xs"
+                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                                     : "text-text-muted hover:text-text-primary"
                                 }`}
                               >
@@ -2441,7 +2412,7 @@ export default function StudentDashboard() {
                                 onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "grid" })}
                                 className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                   currentMode === "grid"
-                                    ? "bg-steel text-white shadow-xs"
+                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                                     : "text-text-muted hover:text-text-primary"
                                 }`}
                               >
@@ -2500,7 +2471,7 @@ export default function StudentDashboard() {
                                 return (
                                   <div
                                     key={ans.question_number}
-                                    className={`rounded-2xl p-4 border transition-all ${
+                                    className={`rounded-lg p-4 border transition-all ${
                                       ans.is_correct
                                         ? "bg-surface-overlay border-border-default"
                                         : isUnanswered
@@ -2679,7 +2650,7 @@ export default function StudentDashboard() {
         {activeTab === "reviewers" && (
           <div className="space-y-6">
             {/* Section Sub-switcher */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card rounded-2xl p-4 border border-border-default">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card rounded-lg p-4 border border-border-default">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-steel/15 text-steel-light border border-steel/30">
                   <BookOpen className="h-5 w-5" />
@@ -2700,7 +2671,7 @@ export default function StudentDashboard() {
                   onClick={() => setReviewerSectionMode("ai_handout")}
                   className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-10 ${
                     reviewerSectionMode === "ai_handout"
-                      ? "bg-steel text-white shadow-sm shadow-steel/20"
+                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-sm shadow-steel/20"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2714,7 +2685,7 @@ export default function StudentDashboard() {
                   onClick={() => setReviewerSectionMode("public_exams")}
                   className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-10 ${
                     reviewerSectionMode === "public_exams"
-                      ? "bg-steel text-white shadow-sm shadow-steel/20"
+                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-sm shadow-steel/20"
                       : "text-text-muted hover:text-text-primary"
                   }`}
                 >
@@ -2736,7 +2707,7 @@ export default function StudentDashboard() {
 
             {/* Sub-view: Teacher Public Questionnaires */}
             {reviewerSectionMode === "public_exams" && (
-              <div className="glass-card rounded-2xl p-4 sm:p-6 border border-border-default">
+              <div className="glass-card rounded-lg p-4 sm:p-6 border border-border-default">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                   <div>
                     <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
@@ -2767,7 +2738,7 @@ export default function StudentDashboard() {
                   return (
                     <div
                       key={rev.id}
-                      className="rounded-2xl border border-border-default bg-surface-base/80 p-4 sm:p-5 transition-all"
+                      className="rounded-lg border border-border-default bg-surface-base/80 p-4 sm:p-5 transition-all"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
@@ -2803,7 +2774,7 @@ export default function StudentDashboard() {
                             return (
                               <div
                                 key={q.question_number}
-                                className="rounded-2xl p-4 border border-border-default bg-surface-overlay space-y-3"
+                                className="rounded-lg p-4 border border-border-default bg-surface-overlay space-y-3"
                               >
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2">
@@ -2896,9 +2867,9 @@ export default function StudentDashboard() {
 
       {/* 1. Modal: Mobile Phone Blocked Gate */}
       {mobileBlockedOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg text-center space-y-4 animate-in fade-in zoom-in-95">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-steel-ghost text-steel border border-steel-border">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-md rounded-lg border border-border-default bg-surface-overlay p-6 shadow-lg text-center space-y-4 animate-in fade-in zoom-in-95">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-steel-ghost text-steel border border-steel-border">
               <Lock className="h-8 w-8" />
             </div>
             <h2 className="text-lg font-bold text-text-primary">
@@ -2924,7 +2895,7 @@ export default function StudentDashboard() {
       {/* 2. Modal: Exam Lobby (Desktop Fullscreen & Anti-Cheat Preparation) */}
       {examLobbyOpen && lobbyExamInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base dark:bg-black p-4 select-none overflow-hidden">
-          <div className="w-full max-w-xl rounded-2xl border border-border-default bg-surface-overlay p-6 sm:p-8 shadow-lg space-y-5 animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-xl rounded-lg border border-border-default bg-surface-overlay p-6 sm:p-8 shadow-lg space-y-5 animate-in fade-in zoom-in-95">
             {!isWaitingInLobby ? (
               /* Step 1: Pre-Lobby Honor Code & Fullscreen Entry */
               <>
@@ -2950,7 +2921,7 @@ export default function StudentDashboard() {
                 </div>
 
                 {/* Honor Code & Security Protocols */}
-                <div className="rounded-2xl bg-surface-base border border-border-default p-4 space-y-3 text-xs">
+                <div className="rounded-lg bg-surface-base border border-border-default p-4 space-y-3 text-xs">
                   <h4 className="font-bold text-text-primary flex items-center gap-2">
                     <ShieldAlert className="h-4 w-4 text-tan" />
                     Examination Protocols & Integrity Guidelines
@@ -2995,7 +2966,7 @@ export default function StudentDashboard() {
                 {/* Pulsing Radar Ring Animation */}
                 <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage/20 opacity-75" />
-                  <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-sage-ghost text-sage border border-sage-border shadow-lg">
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-lg bg-sage-ghost text-sage border border-sage-border shadow-lg">
                     <Clock className="h-8 w-8 animate-pulse" />
                   </div>
                 </div>
@@ -3030,7 +3001,7 @@ export default function StudentDashboard() {
                 </div>
 
                 {/* Waiting Banner */}
-                <div className="rounded-2xl border border-steel-border bg-steel-ghost p-4 max-w-md mx-auto text-xs text-left space-y-1.5">
+                <div className="rounded-lg border border-steel-border bg-steel-ghost p-4 max-w-md mx-auto text-xs text-left space-y-1.5">
                   <div className="font-bold text-text-primary flex items-center gap-2.5">
                     <span className="relative flex h-2.5 w-2.5 shrink-0">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-steel opacity-75"></span>
@@ -3072,7 +3043,7 @@ export default function StudentDashboard() {
           ref={examContainerRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base dark:bg-black p-0 sm:p-3 select-none overflow-hidden"
         >
-          <div className={`w-full max-w-6xl h-full sm:h-[96vh] flex flex-col sm:rounded-2xl border-0 sm:border border-border-default bg-surface-overlay shadow-lg overflow-hidden transition-all duration-200 ${(!isFullscreenActive || isWindowAway) ? "filter blur-2xl opacity-10 pointer-events-none select-none" : ""}`}>
+          <div className={`w-full max-w-6xl h-full sm:h-[96vh] flex flex-col sm:rounded-lg border-0 sm:border border-border-default bg-surface-overlay shadow-lg overflow-hidden transition-all duration-200 ${(!isFullscreenActive || isWindowAway) ? "filter blur-2xl opacity-10 pointer-events-none select-none" : ""}`}>
             {/* Modal Header with Fullscreen Indicator */}
             <div className="flex items-center justify-between px-6 py-3.5 border-b border-border-default bg-surface-base shrink-0">
               <div>
@@ -3211,7 +3182,7 @@ export default function StudentDashboard() {
                     onClick={() => setQuestionFilter("all")}
                     className={`flex-1 py-1 rounded-lg font-bold transition-all text-center cursor-pointer ${
                       questionFilter === "all"
-                        ? "bg-steel text-white shadow-xs"
+                        ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
                         : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
                     }`}
                   >
@@ -3291,7 +3262,7 @@ export default function StudentDashboard() {
                           <div
                             className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                               isTargeted
-                                ? "bg-steel text-white shadow-md ring-2 ring-steel/40 ring-offset-1"
+                                ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-md ring-2 ring-steel/40 ring-offset-1"
                                 : isAnswered
                                 ? "bg-steel/20 border-2 border-steel text-steel-light shadow-xs"
                                 : "bg-surface-base border-2 border-border-default text-text-muted group-hover:border-steel/60 group-hover:text-text-primary"
@@ -3360,7 +3331,7 @@ export default function StudentDashboard() {
                       <div
                         key={q.question_number}
                         id={`exam-question-${q.question_number}`}
-                        className={`rounded-2xl border transition-all duration-300 p-5 space-y-4 shadow-sm ${
+                        className={`rounded-lg border transition-all duration-300 p-5 space-y-4 shadow-sm ${
                           isTargeted
                             ? "border-steel ring-2 ring-steel/60 bg-steel/5 shadow-md shadow-steel/10"
                             : "border-border-default bg-surface-base"
@@ -3407,7 +3378,7 @@ export default function StudentDashboard() {
                                 <div
                                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono font-bold text-xs transition-colors ${
                                     isSelected
-                                      ? "bg-steel text-white shadow-sm"
+                                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-sm"
                                       : "bg-surface-base border border-border-emphasis text-text-muted"
                                   }`}
                                 >
@@ -3483,8 +3454,8 @@ export default function StudentDashboard() {
       {/* If exam is in progress or student is in lobby, and browser is NOT in fullscreen or window/focus was lost, HARD BLOCK THE ENTIRE UI */}
       {(isExamInProgress || isWaitingInLobby) && (!isFullscreenActive || isWindowAway) && (
         <div className="fixed inset-0 z-70 flex items-center justify-center bg-surface-base dark:bg-black p-4 select-none animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-burgundy-border bg-surface-overlay p-6 shadow-lg text-center space-y-4">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-burgundy-ghost text-burgundy-light border border-burgundy-border">
+          <div className="w-full max-w-md rounded-lg border border-burgundy-border bg-surface-overlay p-6 shadow-lg text-center space-y-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-burgundy-ghost text-burgundy-light border border-burgundy-border">
               <ShieldAlert className="h-8 w-8" />
             </div>
             <h2 className="text-lg font-bold text-burgundy-light">
@@ -3530,7 +3501,7 @@ export default function StudentDashboard() {
       {/* 5. In-Exam Security Warning Toast (Only active when in fullscreen and not in lock overlay) */}
       {antiCheatAlert && isFullscreenActive && !isWindowAway && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-60 w-[92%] max-w-lg select-none pointer-events-auto animate-in slide-in-from-top-4 fade-in duration-200">
-          <div className="rounded-2xl border-2 border-burgundy-light bg-surface-overlay/95 backdrop-blur-xl p-4 shadow-lg shadow-burgundy/20 flex items-start gap-3.5">
+          <div className="rounded-lg border-2 border-burgundy-light bg-surface-overlay/95 backdrop-blur-xl p-4 shadow-lg shadow-burgundy/20 flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-burgundy-ghost text-burgundy-light border border-burgundy-border">
               <ShieldAlert className="h-5 w-5 animate-pulse" />
             </div>
@@ -3584,9 +3555,9 @@ export default function StudentDashboard() {
 
       {/* 5. Modal: Post-Submission Confirmation (Scores Private Until Released) */}
       {submissionSuccessResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sage-ghost text-sage border border-sage-border">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-md rounded-lg border border-border-default bg-surface-overlay p-6 shadow-lg text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-sage-ghost text-sage border border-sage-border">
               <CheckCircle2 className="h-8 w-8" />
             </div>
 
@@ -3600,7 +3571,7 @@ export default function StudentDashboard() {
             </div>
 
             {submissionSuccessResult.is_grades_released && submissionSuccessResult.percentage !== null ? (
-              <div className="rounded-2xl bg-surface-base border border-border-default p-4 space-y-1">
+              <div className="rounded-lg bg-surface-base border border-border-default p-4 space-y-1">
                 <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider">
                   Your Online Score
                 </span>
@@ -3617,7 +3588,7 @@ export default function StudentDashboard() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl bg-surface-base border border-border-default p-4 space-y-2 text-left">
+              <div className="rounded-lg bg-surface-base border border-border-default p-4 space-y-2 text-left">
                 <div className="flex items-center gap-2 text-xs font-bold text-amber-500">
                   <Lock className="h-4 w-4" />
                   <span>Scores & Reviewer Pending Release</span>
