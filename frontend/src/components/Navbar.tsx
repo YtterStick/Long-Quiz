@@ -45,7 +45,7 @@ interface NavbarProps {
 
 export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
@@ -267,9 +267,9 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             )}
           </div>
 
-          {/* Right Controls: Theme Toggle, Notification Bell & User Profile */}
+          {/* Right Controls: Notification Bell & User Profile */}
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            {user.role !== "TEACHER" && <ThemeToggle />}
             {user.role === "STUDENT" && <StudentNotificationBell />}
 
             {/* User Profile Dropdown */}
@@ -306,18 +306,21 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border-default bg-surface-overlay p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="flex items-center gap-2.5 px-2.5 py-2 border-b border-border-default mb-1">
+                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1.5 shadow-sm animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 mb-1">
                     <UserAvatar
                       name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
                       avatarUrl={user.avatar_url}
                       size="sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-text-primary truncate">
+                      <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
-                      <p className="text-[11px] text-text-muted font-mono truncate">{user.username}</p>
+                      <p className="font-mono text-xs text-neutral-500 truncate">@{user.username}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 mt-0.5">
+                        Microsoft 365 SSO
+                      </p>
                     </div>
                   </div>
 
@@ -326,43 +329,63 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       setDropdownOpen(false);
                       if (onOpenPasswordModal) onOpenPasswordModal();
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
                   >
-                    <Settings className="h-4 w-4 text-text-muted" />
-                    Account Settings
+                    <Settings className="h-4 w-4 text-neutral-500 shrink-0" />
+                    <span>Account Settings</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleTheme();
-                    }}
-                    className="w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
+                  {/* Inline Segmented Theme Switcher */}
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
+                    <div className="flex items-center gap-2.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA]">
                       {theme === "dark" ? (
-                        <Sun className="h-4 w-4 text-cream" />
+                        <Moon className="h-4 w-4 text-neutral-500 shrink-0" />
                       ) : (
-                        <Moon className="h-4 w-4 text-steel" />
+                        <Sun className="h-4 w-4 text-neutral-500 shrink-0" />
                       )}
-                      <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                      <span>Theme</span>
                     </div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface-subtle text-text-muted">
-                      {theme}
-                    </span>
-                  </button>
+                    <div className="inline-flex rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setTheme("light")}
+                        className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                          theme === "light"
+                            ? "bg-[#111111] text-white"
+                            : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        Light
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme("dark")}
+                        className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                          theme === "dark"
+                            ? "bg-[#FAFAFA] text-[#111111]"
+                            : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        Dark
+                      </button>
+                    </div>
+                  </div>
 
-                  <div className="my-1 border-t border-border-default" />
+                  <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                    Term: AY 2026
+                  </div>
+
+                  <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
 
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
                       setLogoutModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-burgundy-light hover:bg-burgundy-ghost hover:text-burgundy-light transition-colors"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                   >
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
+                    <LogOut className="h-4 w-4 shrink-0" />
+                    <span>Sign Out</span>
                   </button>
                 </div>
               )}
