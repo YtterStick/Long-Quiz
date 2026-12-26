@@ -13,6 +13,7 @@ interface User {
   last_name: string;
   role: "ADMIN" | "TEACHER" | "STUDENT";
   must_change_password: boolean;
+  microsoft_email?: string | null;
   avatar_url?: string | null;
 }
 

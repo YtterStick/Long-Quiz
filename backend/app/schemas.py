@@ -72,6 +72,7 @@ class UserOut(BaseModel):
     role: Role
     is_active: bool
     must_change_password: bool
+    microsoft_email: Optional[str] = None
     avatar_url: Optional[str] = None
     created_at: datetime
 

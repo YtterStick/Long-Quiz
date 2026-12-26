@@ -323,7 +323,9 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
-                      <p className="font-mono text-xs text-neutral-500 truncate">@{user.username}</p>
+                      <p className="font-mono text-xs text-neutral-500 truncate">
+                        {user.microsoft_email || `@${user.username}`}
+                      </p>
                       <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 mt-0.5">
                         Microsoft 365 SSO
                       </p>

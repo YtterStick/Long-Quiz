@@ -475,10 +475,20 @@ def _is_microsoft_faculty_email(ms_email: str, me: dict) -> bool:
     return "sti.edu" in domain or domain.endswith(".edu") or ".edu." in domain
 
 
-async def _create_unique_ms_teacher_username(db: AsyncSession, first_name: str, last_name: str) -> str:
+async def _create_unique_ms_teacher_username(
+    db: AsyncSession,
+    first_name: str,
+    last_name: str,
+    ms_email: str = "",
+) -> str:
+    email_local = ms_email.split("@", 1)[0].strip().lower() if "@" in ms_email else ""
+    email_base = re.sub(r"[^a-z0-9._-]", "", email_local)
     suffix = 0
     while True:
-        candidate = generate_teacher_username(first_name, last_name, suffix=suffix)
+        if email_base:
+            candidate = email_base if suffix == 0 else f"{email_base}{suffix}"
+        else:
+            candidate = generate_teacher_username(first_name, last_name, suffix=suffix)
         existing = await db.execute(select(User.id).where(func.lower(User.username) == candidate.lower()))
         if existing.scalar_one_or_none() is None:
             return candidate
@@ -650,7 +660,7 @@ async def microsoft_auth_callback(
     #    auto-create Teacher if institutional faculty email (no 6-digit ID), else ask for Student ID
     if extracted_student_num is None:
         if _is_microsoft_faculty_email(ms_email, me):
-            username = await _create_unique_ms_teacher_username(db, first_name, last_name)
+            username = await _create_unique_ms_teacher_username(db, first_name, last_name, ms_email=ms_email)
             user = User(
                 username=username,
                 password_hash=hash_password(secrets.token_urlsafe(32)),
