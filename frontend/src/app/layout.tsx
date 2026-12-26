@@ -66,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${instrumentSerif.variable} ${robotoCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${plusJakartaSans.variable} ${instrumentSerif.variable} ${robotoCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body
