@@ -21,6 +21,7 @@ import { ExhibitionStageHud } from "@/components/exhibition/ExhibitionStageHud";
 import { DeveloperSupportSection } from "@/components/exhibition/DeveloperSupportSection";
 import { KeepExploringDock } from "@/components/exhibition/KeepExploringDock";
 import { AudioEngine } from "@/components/exhibition/AudioEngine";
+import { CanvasLayout } from "@/components/exhibition/CanvasLayout";
 import { VIEW_META } from "@/components/exhibition/exhibitionManifest";
 
 type RoleTab = "faculty" | "student";
@@ -157,7 +158,8 @@ export default function AboutPage() {
   const StageIcon = activeStage.icon;
 
   return (
-    <main>
+    <CanvasLayout>
+      <main>
       <ScrollController view="purpose" stageRef={stageRef} />
 
       <section id="purpose-stage" ref={stageRef} className={`relative ${VIEW_META.purpose.scrollHeightClass}`}>
@@ -441,5 +443,6 @@ export default function AboutPage() {
         <KeepExploringDock view="purpose" />
       </div>
     </main>
+    </CanvasLayout>
   );
 }

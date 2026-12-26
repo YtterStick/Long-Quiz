@@ -86,7 +86,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 py-24">
+    <div className="min-h-screen bg-[#0C111A] text-[#F1F5F9] flex items-center justify-center px-6 py-24">
       <main className="w-full max-w-md bg-[#161B24]/92 backdrop-blur-md border border-[#1E293B] border-t-2 border-t-[#3B82F6] p-8 sm:p-10 space-y-6">
         <div className="space-y-2.5">
           <div className="flex items-center gap-2 text-[#3B82F6]">

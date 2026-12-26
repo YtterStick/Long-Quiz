@@ -1,12 +1,20 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertCircle,
   AlertTriangle,
+  ArrowRight,
+  Building2,
   CheckCircle2,
   FileSpreadsheet,
+  GraduationCap,
+  KeyRound,
   Layers,
+  Loader2,
   Lock,
   MonitorCheck,
   RotateCcw,
@@ -16,126 +24,77 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { ScrollController } from "@/components/exhibition/ScrollController";
-import { ExhibitionStageHud } from "@/components/exhibition/ExhibitionStageHud";
-import { KeepExploringDock } from "@/components/exhibition/KeepExploringDock";
-import { VIEW_META } from "@/components/exhibition/exhibitionManifest";
-import { AudioEngine } from "@/components/exhibition/AudioEngine";
+import { auth as authApi } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
 
-const PURPOSE_LENSES = [
+const METRICS_STRIP = [
   {
-    id: "vision",
-    code: "01",
-    label: "Vision",
-    accent: "#3B82F6",
-    headline: "A Transparent, Paperless-Ready STI Classroom.",
-    body: "Every student understands every missed and unanswered question, while faculty spend more energy mentoring than manually encoding quiz scores.",
-    metric: "100% VISIBILITY",
-  },
-  {
-    id: "mission",
-    code: "02",
-    label: "Mission",
-    accent: "#10B981",
-    headline: "Unify OMR, Live Proctoring & 3D Review.",
-    body: "Deliver automated bubble-sheet scanning, fair synchronized online exam lobbies, and engaging PDF-to-3D study decks under one Microsoft 365 login.",
-    metric: "ONE SSO PORTAL",
-  },
-  {
-    id: "telemetry",
-    code: "03",
-    label: "Classroom Impact",
-    accent: "#F59E0B",
-    headline: "Faster Checking. Cleaner Records.",
-    body: "Designed from inside an STI classroom to eliminate repetitive checking errors, stop client-side grade tampering, and export A–Z Excel sheets in seconds.",
-    metric: "BUILT BY FACULTY",
-  },
-] as const;
-
-const IMPACT_KPIS = [
-  {
-    label: "Optical Sheet Read",
     value: "< 2.0s",
-    sub: "Per printed bubble sheet",
-    accent: "#F59E0B",
-    fillPct: 92,
+    label: "Optical bubble-sheet read time per printed sheet",
   },
   {
-    label: "Server-Verified Grades",
     value: "100%",
-    sub: "Read-only student score view",
-    accent: "#10B981",
-    fillPct: 100,
+    label: "Server-verified, read-only student score view",
   },
   {
-    label: "Excel Class Export",
-    value: "A–Z",
-    sub: "Auto-sorted .xlsx gradebooks",
-    accent: "#3B82F6",
-    fillPct: 88,
+    value: "A–Z .xlsx",
+    label: "One-click alphabetically sorted Excel gradebooks",
+  },
+  {
+    value: "Entra ID",
+    label: "Native Microsoft 365 SSO & automatic role detection",
   },
 ];
 
-const BENTO_MODULES = [
+const CORE_MODULES = [
   {
     id: "omr",
     icon: ScanLine,
+    tag: "OPTICS · < 2S",
     title: "OMR Bubble Scanner",
-    status: "OPTICS // < 2S",
-    accent: "#F59E0B",
-    metric: "Cam / Upload",
     desc: "Perspective deskewing reads shaded marks from live cameras or uploaded photos with one-click manual overrides.",
-    span: "lg:col-span-7",
+    badgeTone: "text-[#D97706] bg-amber-50 border-amber-200",
   },
   {
     id: "lobbies",
     icon: MonitorCheck,
+    tag: "GUARD · ARMED",
     title: "Proctored Lobbies",
-    status: "GUARD // ARMED",
-    accent: "#EF4444",
-    metric: "Alt-Tab Logs",
-    desc: "Live attendance splits, lobby locking against latecomers, and automatic focus-exit strike telemetry.",
-    span: "lg:col-span-5",
+    desc: "Live attendance splits, lobby locking against latecomers, and automatic focus-exit (alt-tab) strike telemetry.",
+    badgeTone: "text-[#DC2626] bg-rose-50 border-rose-200",
   },
   {
     id: "keys",
-    icon: CheckCircle2,
+    icon: KeyRound,
+    tag: "REVIEW · OPEN",
     title: "Missed-Item Keys",
-    status: "REVIEW // OPEN",
-    accent: "#10B981",
-    metric: "Blank + Answered",
     desc: "Published results show both answered and blank items side-by-side with the teacher's official answer key.",
-    span: "lg:col-span-4",
+    badgeTone: "text-[#059669] bg-emerald-50 border-emerald-200",
   },
   {
-    id: "cards",
+    id: "studio",
     icon: Layers,
-    title: "3D Flashcards",
-    status: "STUDIO // ACTIVE",
-    accent: "#F59E0B",
-    metric: "Multi-Select Share",
-    desc: "Convert lecture PDFs into pointers, 3D flip cards, and broadcast decks across your Study Circle at once.",
-    span: "lg:col-span-4",
+    tag: "STUDIO · ACTIVE",
+    title: "Study Studio & 3D Flashcards",
+    desc: "Convert lecture PDFs into study pointers, interactive flip cards, and broadcast decks across your Study Circle.",
+    badgeTone: "text-[#D97706] bg-amber-50 border-amber-200",
   },
   {
     id: "excel",
     icon: FileSpreadsheet,
+    tag: "EXPORT · READY",
     title: "Sorted Excel Export",
-    status: "EXPORT // READY",
-    accent: "#10B981",
-    metric: "A–Z .xlsx",
     desc: "One-click alphabetical class workbooks with Student IDs, attendance status, scores, percentages, and remarks.",
-    span: "lg:col-span-4",
+    badgeTone: "text-[#059669] bg-emerald-50 border-emerald-200",
   },
   {
     id: "sso",
     icon: ShieldCheck,
+    tag: "SSO · VERIFIED",
     title: "Microsoft 365 SSO",
-    status: "SSO // VERIFIED",
-    accent: "#3B82F6",
-    metric: "@fairview.sti.edu.ph",
     desc: "Automatic faculty and student role detection via Entra ID OAuth 2.0 with single-session tab conflict protection.",
-    span: "lg:col-span-12",
+    badgeTone: "text-[#1D4ED8] bg-blue-50 border-blue-200",
   },
 ];
 
@@ -160,29 +119,75 @@ const DEMO_QUESTIONS = [
 const OMR_KEY = [1, 2, 0, 3];
 const LETTERS = ["A", "B", "C", "D"];
 
+type DemoTabId = "quiz" | "omr" | "lobby" | "flashcard";
+
+const DEMO_TABS: Array<{ id: DemoTabId; label: string }> = [
+  { id: "quiz", label: "Interactive Quiz" },
+  { id: "omr", label: "Live OMR Override" },
+  { id: "lobby", label: "Proctored Lobby" },
+  { id: "flashcard", label: "3D Flashcard" },
+];
+
+const ROLE_BREAKDOWN = [
+  {
+    icon: Building2,
+    role: "For Administrators",
+    tag: "INSTITUTIONAL GOVERNANCE",
+    desc: "Standardized exam integrity, Entra ID OAuth 2.0 security, and zero manual encoding bottlenecks.",
+    points: [
+      "Enforced @fairview.sti.edu.ph Microsoft SSO",
+      "Immutable, server-verified student grade records",
+      "Single-session conflict guard across browser tabs",
+    ],
+  },
+  {
+    icon: Users,
+    role: "For Faculty",
+    tag: "CLASSROOM PRODUCTIVITY",
+    desc: "Grade printed bubble sheets in under 2 seconds, monitor live exam lobbies, and export sorted .xlsx gradebooks in one click.",
+    points: [
+      "Camera or batch photo OMR with 1-click overrides",
+      "Live attendance split & latecomer lobby lock",
+      "A–Z surname-sorted Excel class exports",
+    ],
+  },
+  {
+    icon: GraduationCap,
+    role: "For Students",
+    tag: "TRANSPARENT LEARNING",
+    desc: "Transparent, read-only score breakdowns with official answer keys and built-in PDF-to-flashcard study decks.",
+    points: [
+      "Answered & unanswered items shown with keys",
+      "Flip-ready 3D flashcards generated from handouts",
+      "Multi-select Study Circle reviewer sharing",
+    ],
+  },
+];
+
 export default function HomePage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
   const [msError, setMsError] = useState<string | null>(null);
-  const [activeLens, setActiveLens] = useState<(typeof PURPOSE_LENSES)[number]["id"]>("vision");
-  const [activeModuleId, setActiveModuleId] = useState<string>("omr");
+  const [msSubmitting, setMsSubmitting] = useState(false);
 
-  const stageContainerRef = useRef<HTMLElement>(null);
-  const horizontalRef = useRef<HTMLElement>(null);
-  const horizontalTrackRef = useRef<HTMLDivElement>(null);
+  // Interactive Playground Tabs
+  const [activeTab, setActiveTab] = useState<DemoTabId>("quiz");
 
-  // Panel 1: Mini Quiz
+  // Tab 1: Interactive Quiz
   const [qIdx, setQIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizDone, setQuizDone] = useState(false);
 
-  // Panel 2: Interactive OMR
+  // Tab 2: Live OMR Override
   const [omrShaded, setOmrShaded] = useState<number[]>([1, 0, 0, 3]);
 
-  // Panel 3: Proctored Lobby
+  // Tab 3: Proctored Lobby
   const [lobbyLocked, setLobbyLocked] = useState(false);
   const [tabFlags, setTabFlags] = useState(0);
 
-  // Panel 4: 3D Flashcard
+  // Tab 4: 3D Flashcard
   const [cardFlipped, setCardFlipped] = useState(false);
 
   useEffect(() => {
@@ -196,13 +201,56 @@ export default function HomePage() {
     }
   }, []);
 
-  const currentLens = PURPOSE_LENSES.find((l) => l.id === activeLens) ?? PURPOSE_LENSES[0];
+  const handleMicrosoftSignIn = async () => {
+    if (!loading && user && !user.must_change_password) {
+      if (user.role === "ADMIN") router.push("/admin/dashboard");
+      else if (user.role === "TEACHER") router.push("/teacher/dashboard");
+      else router.push("/student/dashboard");
+      return;
+    }
+
+    setMsError(null);
+    setMsSubmitting(true);
+    try {
+      const redirectUri =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/auth/microsoft/callback`
+          : undefined;
+      const cfg = await authApi.getMicrosoftConfig(redirectUri);
+
+      if (!cfg.configured || !cfg.auth_url) {
+        setMsError(
+          "Microsoft Sign-In is not configured yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET to the backend environment."
+        );
+        setMsSubmitting(false);
+        return;
+      }
+
+      window.location.href = cfg.auth_url;
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setMsError(
+          err.message.toLowerCase().includes("failed to fetch")
+            ? "Unable to reach the authentication server. Please try again."
+            : err.message
+        );
+      } else {
+        setMsError("Failed to start Microsoft sign-in.");
+      }
+      setMsSubmitting(false);
+    }
+  };
+
+  const scrollToDemo = () => {
+    const el = document.getElementById("demo");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const currentQ = DEMO_QUESTIONS[qIdx];
   const omrScore = omrShaded.filter((v, i) => v === OMR_KEY[i]).length;
 
   const handlePickChoice = (idx: number) => {
     if (picked !== null || quizDone) return;
-    AudioEngine.playHoverDetent();
     setPicked(idx);
     if (idx === currentQ.answerIndex) setQuizScore((s) => s + 1);
   };
@@ -224,489 +272,736 @@ export default function HomePage() {
   };
 
   return (
-    <main>
-      <ScrollController
-        view="intro"
-        stageRef={stageContainerRef}
-        horizontalSectionRef={horizontalRef}
-        horizontalTrackRef={horizontalTrackRef}
-      />
+    <div className="min-h-screen bg-[#FAFAFA] text-[#0F172A] selection:bg-[#1D4ED8]/15 selection:text-[#0F172A]">
+      {/* A. Sticky Minimal Navbar */}
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1E36] text-white font-serif text-lg">
+                E
+              </span>
+              <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">
+                Evalo
+              </span>
+            </Link>
+            <span className="hidden sm:inline-block h-4 w-px bg-slate-200" aria-hidden="true" />
+            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.12em] text-[#475569] truncate">
+              STI Assessment Portal
+            </span>
+          </div>
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475569]">
+            <a href="#modules" className="hover:text-[#0F172A] transition-colors">
+              Modules
+            </a>
+            <a href="#demo" className="hover:text-[#0F172A] transition-colors">
+              Interactive Demo
+            </a>
+            <a href="#impact" className="hover:text-[#0F172A] transition-colors">
+              Impact
+            </a>
+            <a href="#security" className="hover:text-[#0F172A] transition-colors">
+              Security
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            onClick={handleMicrosoftSignIn}
+            disabled={msSubmitting}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-colors shadow-xs disabled:opacity-60 cursor-pointer shrink-0"
+          >
+            {msSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <MicrosoftLogo className="h-4 w-4 shrink-0" />
+            )}
+            <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
+          </button>
+        </div>
+      </header>
 
       {msError && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md bg-[#161B24] border border-[#EF4444] px-4 py-2.5 text-xs text-[#F1F5F9]">
-          {msError}
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-4">
+          <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-[#DC2626]">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{msError}</span>
+          </div>
         </div>
       )}
 
-      {/* VIEW 01: Core Workstation / Server Node (12 Unhurried Chapters, 1680vh) */}
-      <section id="intro" ref={stageContainerRef} className={`relative ${VIEW_META.intro.scrollHeightClass}`}>
-        <div className="sticky top-0 h-screen w-full">
-          <ExhibitionStageHud
-            view="intro"
-            secondaryCtaSelector="#showcase"
-            secondaryCtaLabel="Live Showcase"
-          />
+      {/* B. Hero Section (Above the Fold, 2-Column Split) */}
+      <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="lg:col-span-6 space-y-6"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#475569] shadow-2xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" aria-hidden="true" />
+              <span>Built by an STI Teacher · For Modern Classrooms</span>
+            </div>
+
+            <h1 className="font-serif text-[clamp(2.5rem,5vw,3.9rem)] leading-[1.06] tracking-[-0.02em] text-[#0F172A]">
+              Automated Assessments, Built for Academic Integrity.
+            </h1>
+
+            <p className="text-base sm:text-lg leading-relaxed text-[#475569] max-w-xl">
+              Optical bubble-sheet scanning, proctored online exam lobbies, verified answer-key reviews, and A–Z Excel gradebooks—unified under Microsoft 365 SSO.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleMicrosoftSignIn}
+                disabled={msSubmitting}
+                className="inline-flex items-center gap-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-3 text-sm font-semibold transition-colors shadow-sm disabled:opacity-60 cursor-pointer"
+              >
+                {msSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <MicrosoftLogo className="h-4 w-4 shrink-0" />
+                )}
+                <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToDemo}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 text-[#0F172A] px-5 py-3 text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <span>Try Live Demo</span>
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Right Column: Realistic UI Preview Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="lg:col-span-6"
+          >
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+              {/* Preview Header */}
+              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-5 py-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold text-[#0F172A]">
+                    CS-201 · LONG QUIZ 02
+                  </span>
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#059669]">
+                    Live Sync
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-[#475569]">
+                  PROCTOR + OMR
+                </span>
+              </div>
+
+              <div className="p-5 space-y-5">
+                {/* Proctored Lobby Snapshot */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <MonitorCheck className="h-4 w-4 text-[#1D4ED8]" />
+                      <span className="text-sm font-semibold text-[#0F172A]">
+                        Proctored Lobby (CS-201)
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-[#475569]">
+                      <Lock className="h-3 w-3 text-[#1D4ED8]" />
+                      LOBBY LOCKED
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 font-mono">
+                    <div className="rounded-lg border border-slate-200 bg-[#FAFAFA] p-3">
+                      <p className="text-[10px] uppercase text-[#475569]">Submitted</p>
+                      <p className="mt-1 text-lg font-bold text-[#059669]">26</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-[#FAFAFA] p-3">
+                      <p className="text-[10px] uppercase text-[#475569]">Active</p>
+                      <p className="mt-1 text-lg font-bold text-[#D97706]">03</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-[#FAFAFA] p-3">
+                      <p className="text-[10px] uppercase text-[#475569]">Focus Flags</p>
+                      <p className="mt-1 text-lg font-bold text-[#DC2626]">01</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* OMR Optical Scan Snapshot */}
+                <div className="rounded-lg border border-slate-200 bg-[#FAFAFA] p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ScanLine className="h-4 w-4 text-[#D97706]" />
+                      <span className="text-sm font-semibold text-[#0F172A]">
+                        OMR Optical Scan
+                      </span>
+                    </div>
+                    <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#D97706]">
+                      &lt; 2.0s / sheet
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 font-mono text-xs">
+                    {[
+                      { id: "ID: 0200-1001", score: "47 / 50", status: "VERIFIED", cls: "text-[#059669] bg-emerald-50 border-emerald-200" },
+                      { id: "ID: 0200-1002", score: "44 / 50", status: "VERIFIED", cls: "text-[#059669] bg-emerald-50 border-emerald-200" },
+                      { id: "ID: 0200-1003", score: "39 / 50", status: "ALT-TAB LOG", cls: "text-[#DC2626] bg-rose-50 border-rose-200" },
+                    ].map((row) => (
+                      <div
+                        key={row.id}
+                        className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2"
+                      >
+                        <span className="text-[#0F172A]">{row.id}</span>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-[#475569]">{row.score}</span>
+                          <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${row.cls}`}>
+                            {row.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Translucent Backdrop keeping illuminated 3D hardware alive behind animated sections */}
-      <div className="relative bg-[#0C111A]/62 backdrop-blur-md border-t border-white/[0.08]">
-        {/* 09. Animated Purpose & Classroom Impact Deck */}
-        <section id="vision" className="px-6 sm:px-12 lg:px-20 py-28 sm:py-32">
-          <div className="mx-auto w-full max-w-6xl space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55 }}
-                className="lg:col-span-5 space-y-4"
-              >
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#3B82F6]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6] animate-pulse" />
-                  13 — Purpose &amp; Impact
-                </span>
-                <h2 className="font-display text-[clamp(2.2rem,4.6vw,3.9rem)] font-bold tracking-[-0.035em] leading-[1.03] text-[#F1F5F9]">
-                  Design That Clarifies, Measures &amp; Elevates.
-                </h2>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#94A3B8]">
-                  Developed by an STI Teacher · @fairview.sti.edu.ph
-                </p>
-              </motion.div>
+      {/* C. Metrics & Proof Strip */}
+      <section className="border-y border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          {METRICS_STRIP.map((m) => (
+            <div key={m.value} className="py-7 sm:px-6 first:sm:pl-0 last:sm:pr-0 space-y-1.5">
+              <p className="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
+                {m.value}
+              </p>
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{m.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-              {/* Interactive 3-Lens Purpose Card */}
+      {/* D. Core Modules (2x3 Clean Bento Grid) */}
+      <section id="modules" className="mx-auto max-w-6xl px-5 sm:px-8 py-20 sm:py-24 space-y-12">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.4 }}
+          className="max-w-2xl space-y-3"
+        >
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1D4ED8]">
+            Core Modules
+          </p>
+          <h2 className="font-serif text-3xl sm:text-5xl tracking-[-0.02em] text-[#0F172A]">
+            Every Classroom Subsystem, Unified.
+          </h2>
+          <p className="text-base text-[#475569]">
+            Built around real faculty and student workflows so paper exams, online quizzes, and study materials stay in sync.
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {CORE_MODULES.map((mod, idx) => {
+            const Icon = mod.icon;
+            return (
               <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                key={mod.id}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: 0.08 }}
-                className="lg:col-span-7 border border-white/[0.12] bg-[#161B24]/78 backdrop-blur-md p-6 sm:p-8 space-y-6"
+                transition={{ duration: 0.38, delay: idx * 0.04 }}
+                className="rounded-xl border border-slate-200 bg-white p-6 hover:border-[#1D4ED8]/50 transition-colors flex flex-col justify-between gap-5"
               >
-                <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-4">
-                  {PURPOSE_LENSES.map((lens) => {
-                    const active = lens.id === activeLens;
-                    return (
-                      <button
-                        key={lens.id}
-                        type="button"
-                        onMouseEnter={() => AudioEngine.playHoverDetent()}
-                        onClick={() => {
-                          AudioEngine.playChapterSnap(parseInt(lens.code, 10));
-                          setActiveLens(lens.id);
-                        }}
-                        className="px-3.5 py-2 border font-mono text-[10.5px] uppercase tracking-[0.16em] transition-all cursor-pointer"
-                        style={
-                          active
-                            ? {
-                                borderColor: lens.accent,
-                                backgroundColor: `${lens.accent}1f`,
-                                color: "#F1F5F9",
-                              }
-                            : {
-                                borderColor: "rgba(255,255,255,0.1)",
-                                color: "#94A3B8",
-                              }
-                        }
-                      >
-                        <span style={{ color: lens.accent }} className="mr-1.5">
-                          {lens.code}
-                        </span>
-                        {lens.label}
-                      </button>
-                    );
-                  })}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-[#FAFAFA] text-[#0F172A]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className={`rounded border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${mod.badgeTone}`}>
+                      {mod.tag}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#0F172A]">{mod.title}</h3>
+                  <p className="text-sm leading-relaxed text-[#475569]">{mod.desc}</p>
                 </div>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentLens.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24 }}
-                    className="space-y-4 min-h-[140px]"
-                  >
-                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em]">
-                      <span style={{ color: currentLens.accent }}>{currentLens.metric}</span>
-                      <span className="text-[#64748B]">EVALO // {currentLens.code}</span>
-                    </div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F1F5F9]">
-                      {currentLens.headline}
-                    </h3>
-                    <p className="font-sans text-sm sm:text-base leading-relaxed text-[#CBD5E1]">
-                      {currentLens.body}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
               </motion.div>
-            </div>
+            );
+          })}
+        </div>
+      </section>
 
-            {/* 3 Animated Semantic KPI Impact Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {IMPACT_KPIS.map((kpi, i) => (
-                <motion.div
-                  key={kpi.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.45, delay: i * 0.08 }}
-                  whileHover={{ y: -4 }}
-                  className="border border-white/[0.1] bg-[#161B24]/78 backdrop-blur-md p-6 space-y-4"
-                  style={{ borderTop: `2px solid ${kpi.accent}` }}
-                >
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#94A3B8]">{kpi.label}</span>
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: kpi.accent }}
-                    />
-                  </div>
-                  <p className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-[#F1F5F9]">
-                    {kpi.value}
-                  </p>
-                  <p className="font-sans text-xs text-[#94A3B8]">{kpi.sub}</p>
-                  <div className="h-1 w-full bg-white/[0.08] overflow-hidden">
-                    <motion.div
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: kpi.fillPct / 100 }}
-                      viewport={{ once: true, amount: 0.4 }}
-                      transition={{ duration: 0.85, delay: 0.15 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full origin-left"
-                      style={{ backgroundColor: kpi.accent }}
-                    />
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
+      {/* E. Interactive Playground (4-Tab Container) */}
+      <section id="demo" className="border-t border-slate-200 bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8 space-y-8">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.4 }}
+            className="text-center space-y-3"
+          >
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1D4ED8]">
+              Interactive Demo
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl tracking-[-0.02em] text-[#0F172A]">
+              Test Every Workflow Live.
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569]">
+              Try each core classroom workflow directly in your browser using anonymized sample data.
+            </p>
+          </motion.div>
 
-        {/* 10. Animated 6-Card Interactive Hardware Bento Grid */}
-        <section id="capabilities" className="px-6 sm:px-12 lg:px-20 py-24 border-t border-white/[0.08]">
-          <div className="mx-auto w-full max-w-6xl space-y-12">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-wrap items-end justify-between gap-4"
-            >
-              <div className="space-y-2.5 max-w-2xl">
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#10B981]">
-                  14 — Core Modules
-                </span>
-                <h2 className="font-display text-[clamp(2rem,4vw,3.4rem)] font-bold tracking-[-0.03em] leading-[1.06] text-[#F1F5F9]">
-                  Every Classroom Subsystem, Color-Coded.
-                </h2>
-              </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
-                Hover or tap any module
-              </span>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
-              {BENTO_MODULES.map((mod, i) => {
-                const Icon = mod.icon;
-                const isSelected = activeModuleId === mod.id;
+          {/* Horizontally scrollable segmented tab bar */}
+          <div className="flex justify-start sm:justify-center overflow-x-auto pb-1">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-[#FAFAFA] p-1 gap-1 shrink-0">
+              {DEMO_TABS.map((tab) => {
+                const active = activeTab === tab.id;
                 return (
-                  <motion.button
-                    key={mod.id}
+                  <button
+                    key={tab.id}
                     type="button"
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.45, delay: i * 0.06 }}
-                    whileHover={{ y: -3 }}
-                    onMouseEnter={() => {
-                      AudioEngine.playHoverDetent();
-                      setActiveModuleId(mod.id);
-                    }}
-                    onClick={() => setActiveModuleId(mod.id)}
-                    className={`${mod.span} text-left border bg-[#161B24]/80 backdrop-blur-md p-6 sm:p-7 flex flex-col justify-between gap-5 transition-colors cursor-pointer`}
-                    style={{
-                      borderColor: isSelected ? `${mod.accent}aa` : "rgba(255,255,255,0.1)",
-                      boxShadow: isSelected ? `0 0 28px -12px ${mod.accent}66` : "none",
-                    }}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#1D4ED8] text-white shadow-2xs"
+                        : "text-[#475569] hover:text-[#0F172A]"
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className="inline-flex h-10 w-10 items-center justify-center border bg-[#0C111A]/80"
-                        style={{ borderColor: `${mod.accent}55`, color: mod.accent }}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span
-                        className="inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em]"
-                        style={{ borderColor: `${mod.accent}55`, color: mod.accent }}
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full animate-pulse"
-                          style={{ backgroundColor: mod.accent }}
-                        />
-                        {mod.status}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F1F5F9]">
-                        {mod.title}
-                      </h3>
-                      <p className="font-sans text-sm leading-relaxed text-[#CBD5E1]">
-                        {mod.desc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-white/[0.08] pt-3.5 font-mono text-[10px] uppercase tracking-[0.16em]">
-                      <span style={{ color: mod.accent }}>{mod.metric}</span>
-                      <span className="text-[#64748B]">
-                        {isSelected ? "ACTIVE SPEC" : "VIEW"}
-                      </span>
-                    </div>
-                  </motion.button>
+                    {tab.label}
+                  </button>
                 );
               })}
             </div>
           </div>
-        </section>
 
-        {/* 11. Longer, Smoother Horizontal Workflow Showcase (320vh) */}
-        <section id="showcase" ref={horizontalRef} className="relative lg:h-[320vh] border-t border-white/[0.08]">
-          <div className="lg:sticky lg:top-0 lg:h-screen flex flex-col justify-center overflow-hidden px-6 sm:px-12 lg:px-20 py-20 lg:py-0">
-            <div className="mx-auto w-full max-w-6xl mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#F59E0B]">
-                  15 — Interactive Showcase
-                </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#F1F5F9] mt-1">
-                  Test Every Workflow Live
-                </h2>
-              </div>
-              <span className="hidden lg:inline font-mono text-[11px] uppercase tracking-[0.18em] text-[#94A3B8]">
-                Scroll slowly to pan horizontally →
-              </span>
-            </div>
-
-            <div
-              ref={horizontalTrackRef}
-              className="flex flex-col lg:flex-row gap-6 lg:w-max lg:pr-[16vw] will-change-transform"
-            >
-              {/* Mini Quiz */}
-              <div className="w-full lg:w-[440px] shrink-0 bg-[#161B24]/88 backdrop-blur-md border border-white/[0.12] border-t-2 border-t-[#3B82F6] p-6 sm:p-7 flex flex-col justify-between min-h-[340px]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#3B82F6]">01 / Interactive Quiz</span>
-                    <span className="text-[#94A3B8]">
-                      {quizDone ? "COMPLETE" : `Q${qIdx + 1} OF ${DEMO_QUESTIONS.length}`}
+          {/* Active Demo Container */}
+          <div className="rounded-xl border border-slate-200 bg-[#FAFAFA] p-6 sm:p-8 min-h-[340px] flex flex-col justify-between">
+            <AnimatePresence mode="wait">
+              {activeTab === "quiz" && (
+                <motion.div
+                  key="quiz"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6 flex-1 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
+                    <span className="text-[#1D4ED8] font-semibold">01 / Interactive Quiz</span>
+                    <span className="text-[#475569]">
+                      Item {qIdx + 1} of {DEMO_QUESTIONS.length}
                     </span>
                   </div>
+
                   {quizDone ? (
-                    <div className="py-10 text-center space-y-4">
-                      <p className="font-display text-5xl font-bold text-[#F1F5F9]">
+                    <div className="my-auto py-8 text-center space-y-4">
+                      <p className="font-mono text-4xl font-bold text-[#059669]">
                         {quizScore} / {DEMO_QUESTIONS.length}
+                      </p>
+                      <p className="text-sm text-[#475569]">
+                        Instant server-verified scoring with automatic key review.
                       </p>
                       <button
                         type="button"
                         onClick={handleResetQuiz}
-                        className="inline-flex items-center gap-2 border border-white/20 hover:border-[#3B82F6] px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#F1F5F9] cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white hover:border-[#1D4ED8] px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#0F172A] cursor-pointer"
                       >
-                        <RotateCcw className="h-3.5 w-3.5 text-[#3B82F6]" />
-                        Retry
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Retry Demo
                       </button>
                     </div>
                   ) : (
                     <>
-                      <p className="font-display text-lg font-semibold text-[#F1F5F9] leading-snug">
-                        {currentQ.question}
-                      </p>
-                      <div className="grid grid-cols-2 gap-2.5 pt-1">
-                        {currentQ.choices.map((c, idx) => {
-                          const isPicked = picked === idx;
-                          const isRight = idx === currentQ.answerIndex;
-                          let cls = "border-white/[0.12] bg-[#0C111A]/65 hover:border-[#3B82F6] text-[#F1F5F9]";
-                          if (picked !== null) {
-                            if (isRight) cls = "border-[#10B981] bg-[#10B981]/18 text-[#6EE7B7]";
-                            else if (isPicked) cls = "border-[#EF4444] bg-[#EF4444]/18 text-[#FCA5A5]";
-                            else cls = "border-white/[0.06] text-[#64748B]";
-                          }
-                          return (
-                            <button
-                              key={c}
-                              type="button"
-                              onClick={() => handlePickChoice(idx)}
-                              disabled={picked !== null}
-                              className={`border px-3 py-2.5 text-left font-sans text-xs font-medium transition-colors cursor-pointer disabled:cursor-default ${cls}`}
-                            >
-                              <span className="font-mono text-[#3B82F6] mr-1.5">{LETTERS[idx]}.</span>
-                              {c}
-                            </button>
-                          );
-                        })}
+                      <div className="space-y-4">
+                        <p className="font-display text-xl sm:text-2xl font-semibold text-[#0F172A]">
+                          {currentQ.question}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {currentQ.choices.map((c, idx) => {
+                            const isPicked = picked === idx;
+                            const isRight = idx === currentQ.answerIndex;
+                            let cls =
+                              "border-slate-200 bg-white hover:border-[#1D4ED8] text-[#0F172A]";
+                            if (picked !== null) {
+                              if (isRight)
+                                cls = "border-[#059669] bg-emerald-50 text-[#059669]";
+                              else if (isPicked)
+                                cls = "border-[#DC2626] bg-rose-50 text-[#DC2626]";
+                              else cls = "border-slate-200 bg-white/60 text-slate-400";
+                            }
+                            return (
+                              <button
+                                key={c}
+                                type="button"
+                                onClick={() => handlePickChoice(idx)}
+                                disabled={picked !== null}
+                                className={`rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                              >
+                                <span className="font-mono font-semibold text-[#1D4ED8] mr-2">
+                                  {LETTERS[idx]}.
+                                </span>
+                                {c}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2">
+                        <span className="font-mono text-xs text-[#475569]">
+                          Score: {quizScore} / {DEMO_QUESTIONS.length}
+                        </span>
+                        {picked !== null && (
+                          <button
+                            type="button"
+                            onClick={handleNextQ}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                          >
+                            {qIdx + 1 < DEMO_QUESTIONS.length ? "Next Item" : "Finish"}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                     </>
                   )}
-                </div>
-                {!quizDone && picked !== null && (
-                  <button
-                    type="button"
-                    onClick={handleNextQ}
-                    className="mt-4 w-full bg-[#3B82F6] hover:bg-[#2563EB] py-2.5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white cursor-pointer"
-                  >
-                    {qIdx + 1 < DEMO_QUESTIONS.length ? "Next Item →" : "Finish →"}
-                  </button>
-                )}
-              </div>
+                </motion.div>
+              )}
 
-              {/* Live OMR */}
-              <div className="w-full lg:w-[440px] shrink-0 bg-[#161B24]/88 backdrop-blur-md border border-white/[0.12] border-t-2 border-t-[#F59E0B] p-6 sm:p-7 flex flex-col justify-between min-h-[340px]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#F59E0B]">02 / Live OMR Override</span>
-                    <span className="text-[#F1F5F9]">
-                      {omrScore} / {OMR_KEY.length}
+              {activeTab === "omr" && (
+                <motion.div
+                  key="omr"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6 flex-1 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
+                    <span className="text-[#D97706] font-semibold">02 / Live OMR Override</span>
+                    <span className="font-bold text-[#0F172A]">
+                      Score: {omrScore} / {OMR_KEY.length}
                     </span>
                   </div>
-                  <div className="space-y-3 pt-1">
+
+                  <div className="space-y-3">
                     {OMR_KEY.map((keyIdx, rIdx) => {
                       const pick = omrShaded[rIdx];
                       const ok = pick === keyIdx;
                       return (
-                        <div key={rIdx} className="flex items-center justify-between text-xs">
-                          <span className="font-mono text-[#94A3B8] w-7">Q{rIdx + 1}</span>
-                          <div className="flex items-center gap-2">
+                        <div
+                          key={rIdx}
+                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm"
+                        >
+                          <span className="font-mono font-semibold text-[#475569] w-10">
+                            Q{rIdx + 1}
+                          </span>
+                          <div className="flex items-center gap-2.5">
                             {LETTERS.map((letter, cIdx) => (
                               <button
                                 key={letter}
                                 type="button"
-                                onClick={() => {
-                                  AudioEngine.playHoverDetent();
-                                  setOmrShaded((prev) => prev.map((v, i) => (i === rIdx ? cIdx : v)));
-                                }}
-                                className={`h-8 w-8 rounded-full border font-mono text-[11px] font-bold transition-colors cursor-pointer ${
+                                onClick={() =>
+                                  setOmrShaded((prev) =>
+                                    prev.map((v, i) => (i === rIdx ? cIdx : v))
+                                  )
+                                }
+                                className={`h-9 w-9 rounded-full border font-mono text-xs font-bold transition-colors cursor-pointer ${
                                   pick === cIdx && ok
-                                    ? "border-[#10B981] bg-[#10B981] text-white"
+                                    ? "border-[#059669] bg-[#059669] text-white"
                                     : pick === cIdx && !ok
-                                    ? "border-[#EF4444] bg-[#EF4444] text-white"
+                                    ? "border-[#DC2626] bg-[#DC2626] text-white"
                                     : keyIdx === cIdx
-                                    ? "border-[#10B981]/60 text-[#6EE7B7]"
-                                    : "border-[#334155] text-[#94A3B8] hover:border-[#F1F5F9]"
+                                    ? "border-emerald-300 bg-emerald-50 text-[#059669]"
+                                    : "border-slate-200 text-[#475569] hover:border-[#0F172A]"
                                 }`}
                               >
                                 {letter}
                               </button>
                             ))}
                           </div>
-                          <span className="w-10 text-right">
+                          <span className="w-8 text-right">
                             {ok ? (
-                              <CheckCircle2 className="h-4 w-4 text-[#10B981] ml-auto" />
+                              <CheckCircle2 className="h-5 w-5 text-[#059669] ml-auto" />
                             ) : (
-                              <XCircle className="h-4 w-4 text-[#EF4444] ml-auto" />
+                              <XCircle className="h-5 w-5 text-[#DC2626] ml-auto" />
                             )}
                           </span>
                         </div>
                       );
                     })}
                   </div>
-                </div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748B]">
-                  Anonymized Sample · Click Any Bubble
-                </p>
-              </div>
 
-              {/* Proctored Lobby */}
-              <div className="w-full lg:w-[440px] shrink-0 bg-[#161B24]/88 backdrop-blur-md border border-white/[0.12] border-t-2 border-t-[#EF4444] p-6 sm:p-7 flex flex-col justify-between min-h-[340px]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#EF4444]">03 / Proctored Lobby</span>
-                    <span className="text-[#94A3B8]">{lobbyLocked ? "LOCKED" : "OPEN"}</span>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#475569]">
+                    Anonymized Sample · Click any A/B/C/D bubble to override
+                  </p>
+                </motion.div>
+              )}
+
+              {activeTab === "lobby" && (
+                <motion.div
+                  key="lobby"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6 flex-1 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
+                    <span className="text-[#DC2626] font-semibold">03 / Proctored Lobby</span>
+                    <span
+                      className={`rounded border px-2.5 py-0.5 text-[10px] font-semibold ${
+                        lobbyLocked
+                          ? "border-rose-200 bg-rose-50 text-[#DC2626]"
+                          : "border-emerald-200 bg-emerald-50 text-[#059669]"
+                      }`}
+                    >
+                      {lobbyLocked ? "LOCKED" : "OPEN"}
+                    </span>
                   </div>
-                  <p className="font-display text-xl font-bold text-[#F1F5F9]">Sample Section CS-201</p>
-                  <div className="flex flex-wrap gap-2">
+
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="font-display text-xl font-bold text-[#0F172A]">
+                        Sample Section CS-201
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setLobbyLocked((l) => !l)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-[#1D4ED8] px-3.5 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[#0F172A] cursor-pointer"
+                        >
+                          {lobbyLocked ? (
+                            <Unlock className="h-3.5 w-3.5 text-[#059669]" />
+                          ) : (
+                            <Lock className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                          )}
+                          {lobbyLocked ? "Unlock Lobby" : "Lock Lobby"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTabFlags((v) => v + 1)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 font-mono text-xs uppercase tracking-[0.1em] text-[#DC2626] cursor-pointer"
+                        >
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          Simulate Alt-Tab
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3 text-center font-mono">
+                      <div className="rounded-lg border border-slate-200 bg-white p-4">
+                        <p className="text-2xl font-bold text-[#0F172A]">26</p>
+                        <p className="text-[11px] uppercase text-[#475569] mt-1">Submitted</p>
+                      </div>
+                      <div className="rounded-lg border border-slate-200 bg-white p-4">
+                        <p className="text-2xl font-bold text-[#059669]">3</p>
+                        <p className="text-[11px] uppercase text-[#475569] mt-1">Active</p>
+                      </div>
+                      <div className="rounded-lg border border-slate-200 bg-white p-4">
+                        <p className="text-2xl font-bold text-[#DC2626]">{tabFlags}</p>
+                        <p className="text-[11px] uppercase text-[#475569] mt-1">Flags</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#475569]">
+                    {lobbyLocked
+                      ? "Latecomers blocked from entering"
+                      : "Lobby accepting enrolled students"}
+                  </p>
+                </motion.div>
+              )}
+
+              {activeTab === "flashcard" && (
+                <motion.div
+                  key="flashcard"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6 flex-1 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em]">
+                    <span className="text-[#059669] font-semibold">04 / 3D Flashcard</span>
+                    <span className="text-[#475569]">TAP CARD TO FLIP</span>
+                  </div>
+
+                  <div className="perspective-1000 my-auto py-2">
                     <button
                       type="button"
-                      onClick={() => setLobbyLocked((l) => !l)}
-                      className="inline-flex items-center gap-1.5 border border-white/20 hover:border-[#3B82F6] bg-[#0C111A]/65 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F1F5F9] cursor-pointer"
+                      onClick={() => setCardFlipped((f) => !f)}
+                      className={`relative block h-48 w-full text-left transform-style-3d transition-transform duration-500 cursor-pointer ${
+                        cardFlipped ? "rotate-y-180" : ""
+                      }`}
                     >
-                      {lobbyLocked ? (
-                        <Unlock className="h-3.5 w-3.5 text-[#10B981]" />
-                      ) : (
-                        <Lock className="h-3.5 w-3.5 text-[#3B82F6]" />
-                      )}
-                      {lobbyLocked ? "Unlock Lobby" : "Lock Lobby"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTabFlags((v) => v + 1)}
-                      className="inline-flex items-center gap-1.5 border border-[#EF4444]/60 bg-[#EF4444]/15 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#FCA5A5] cursor-pointer"
-                    >
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                      Simulate Alt-Tab
+                      <div className="backface-hidden absolute inset-0 rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-center items-center text-center shadow-xs">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D4ED8] mb-2">
+                          Question
+                        </span>
+                        <p className="font-serif text-3xl text-[#0F172A]">ACID Properties</p>
+                      </div>
+                      <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border border-emerald-200 bg-emerald-50 p-6 flex flex-col justify-center items-center text-center shadow-xs">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#059669] mb-2">
+                          Answer
+                        </span>
+                        <p className="text-sm sm:text-base text-[#0F172A] leading-relaxed max-w-md">
+                          Atomicity, Consistency, Isolation, and Durability — core reliability guarantees for database transactions.
+                        </p>
+                      </div>
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 pt-2 text-center font-mono">
-                    <div className="border border-white/[0.1] bg-[#0C111A]/55 p-3">
-                      <p className="text-xl text-[#F1F5F9]">26</p>
-                      <p className="text-[10px] uppercase text-[#64748B]">Submitted</p>
-                    </div>
-                    <div className="border border-white/[0.1] bg-[#0C111A]/55 p-3">
-                      <p className="text-xl text-[#10B981]">3</p>
-                      <p className="text-[10px] uppercase text-[#64748B]">Active</p>
-                    </div>
-                    <div className="border border-white/[0.1] bg-[#0C111A]/55 p-3">
-                      <p className="text-xl text-[#EF4444]">{tabFlags}</p>
-                      <p className="text-[10px] uppercase text-[#64748B]">Flags</p>
-                    </div>
-                  </div>
-                </div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748B]">
-                  {lobbyLocked ? "Latecomers blocked from entering" : "Lobby accepting enrolled students"}
-                </p>
-              </div>
 
-              {/* 3D Flashcard */}
-              <div className="w-full lg:w-[440px] shrink-0 bg-[#161B24]/88 backdrop-blur-md border border-white/[0.12] border-t-2 border-t-[#10B981] p-6 sm:p-7 flex flex-col justify-between min-h-[340px]">
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
-                  <span className="text-[#10B981]">04 / 3D Flashcard</span>
-                  <span className="text-[#94A3B8]">TAP TO FLIP</span>
-                </div>
-                <div className="perspective-1000 my-auto py-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      AudioEngine.playHoverDetent();
-                      setCardFlipped((f) => !f);
-                    }}
-                    className={`relative block h-44 w-full text-left transform-style-3d transition-transform duration-500 cursor-pointer ${
-                      cardFlipped ? "rotate-y-180" : ""
-                    }`}
-                  >
-                    <div className="backface-hidden absolute inset-0 border border-[#3B82F6]/45 bg-[#0C111A] p-5 flex flex-col justify-center items-center text-center">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#3B82F6] mb-2">
-                        Question
-                      </span>
-                      <p className="font-display text-2xl font-bold text-[#F1F5F9]">ACID Properties</p>
-                    </div>
-                    <div className="backface-hidden rotate-y-180 absolute inset-0 border border-[#10B981]/55 bg-[#0B1F1A] p-5 flex flex-col justify-center items-center text-center">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#10B981] mb-2">
-                        Answer
-                      </span>
-                      <p className="font-sans text-sm text-[#E2E8F0] leading-relaxed">
-                        Atomicity, Consistency, Isolation, and Durability — core reliability guarantees for database transactions.
-                      </p>
-                    </div>
-                  </button>
-                </div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#64748B] flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-[#10B981]" />
-                  Shareable across your Study Circle
-                </p>
-              </div>
-            </div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#475569] flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 text-[#059669]" />
+                    Shareable across your Study Circle
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Keep Exploring Handoff Dock -> 01 The System */}
-        <KeepExploringDock view="intro" />
-      </div>
-    </main>
+      {/* F. Institutional Trust & Role Breakdown (Deep Navy Anchor Section) */}
+      <section
+        id="impact"
+        className="relative bg-[#0B1E36] text-white py-20 sm:py-24 overflow-hidden"
+      >
+        {/* Subtle CSS noise texture overlay */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.045]"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(255,255,255,0.8) 0.75px, transparent 0.75px)",
+            backgroundSize: "14px 14px",
+          }}
+        />
+
+        <div id="security" className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 space-y-12">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.4 }}
+            className="max-w-2xl space-y-3"
+          >
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">
+              Institutional Trust &amp; Security
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl tracking-[-0.02em] text-white">
+              Designed for Every Role on Campus.
+            </h2>
+            <p className="text-base text-slate-300">
+              Built on Microsoft Entra ID OAuth 2.0 and server-side grading keys so every campus stakeholder works inside a verified boundary.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {ROLE_BREAKDOWN.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.role}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
+                  className="rounded-xl bg-white/5 border border-white/10 p-7 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 border border-white/15 text-blue-200">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-300">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-white">{item.role}</h3>
+                    <p className="text-sm leading-relaxed text-slate-300">{item.desc}</p>
+                  </div>
+
+                  <ul className="space-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+                    {item.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* G. Bottom CTA & Clean Footer */}
+      <section className="mx-auto max-w-6xl px-5 sm:px-8 py-16 sm:py-20">
+        <div className="rounded-xl border border-slate-200 bg-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#0F172A]">
+              Ready to streamline your classroom assessments?
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569]">
+              Sign in with your institutional Microsoft 365 account to open your faculty or student workspace.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleMicrosoftSignIn}
+            disabled={msSubmitting}
+            className="inline-flex items-center justify-center gap-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white px-6 py-3.5 text-sm font-semibold transition-colors shadow-sm disabled:opacity-60 cursor-pointer shrink-0"
+          >
+            {msSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <MicrosoftLogo className="h-4 w-4 shrink-0" />
+            )}
+            <span>{!loading && user ? "Open Dashboard" : "Continue with Microsoft"}</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#475569]">
+          <p className="font-mono uppercase tracking-[0.12em]">
+            © 2026 Evalo · Developed by an STI Teacher
+          </p>
+          <div className="flex flex-wrap items-center gap-6 font-medium">
+            <a href="#modules" className="hover:text-[#0F172A] transition-colors">
+              Modules
+            </a>
+            <a href="#demo" className="hover:text-[#0F172A] transition-colors">
+              Interactive Demo
+            </a>
+            <a href="#impact" className="hover:text-[#0F172A] transition-colors">
+              Impact
+            </a>
+            <a href="#security" className="hover:text-[#0F172A] transition-colors">
+              Security
+            </a>
+            <Link
+              href="/login"
+              className="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors"
+            >
+              Sign In
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

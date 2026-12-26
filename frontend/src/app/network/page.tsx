@@ -6,6 +6,7 @@ import { FileSpreadsheet, GraduationCap, KeyRound, Users } from "lucide-react";
 import { ScrollController } from "@/components/exhibition/ScrollController";
 import { ExhibitionStageHud } from "@/components/exhibition/ExhibitionStageHud";
 import { KeepExploringDock } from "@/components/exhibition/KeepExploringDock";
+import { CanvasLayout } from "@/components/exhibition/CanvasLayout";
 import { VIEW_META } from "@/components/exhibition/exhibitionManifest";
 
 const TOPOLOGY_CARDS = [
@@ -47,7 +48,8 @@ export default function NetworkPage() {
   const stageRef = useRef<HTMLElement>(null);
 
   return (
-    <main>
+    <CanvasLayout>
+      <main>
       <ScrollController view="network" stageRef={stageRef} />
 
       <section id="network-stage" ref={stageRef} className={`relative ${VIEW_META.network.scrollHeightClass}`}>
@@ -118,5 +120,6 @@ export default function NetworkPage() {
         <KeepExploringDock view="network" />
       </div>
     </main>
+    </CanvasLayout>
   );
 }
