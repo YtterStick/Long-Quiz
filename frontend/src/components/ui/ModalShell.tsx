@@ -75,13 +75,13 @@ export function ModalShell({
       }}
     >
       <div
-        className={`w-full ${MAX_WIDTH_MAP[maxWidth]} max-h-[92vh] flex flex-col overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-xl animate-in zoom-in-95 duration-150`}
+        className={`w-full ${MAX_WIDTH_MAP[maxWidth]} max-h-[92vh] flex flex-col overflow-hidden rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] shadow-xl animate-in zoom-in-95 duration-150`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Clean Monochrome Header */}
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-300/90 dark:border-slate-700 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold tracking-[-0.01em] text-[#111111] dark:text-[#FAFAFA] leading-snug">
+            <h2 className="text-base font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 leading-snug">
               {title}
             </h2>
             {subtitle && (
@@ -109,7 +109,7 @@ export function ModalShell({
 
         {/* Right-Aligned Compact Footer */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 flex items-center justify-end gap-2 shrink-0">
+          <div className="px-5 py-3.5 border-t border-slate-300/90 dark:border-slate-700 bg-slate-50 dark:bg-[#18202E] flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

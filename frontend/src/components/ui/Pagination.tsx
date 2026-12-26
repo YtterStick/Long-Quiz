@@ -157,7 +157,7 @@ export function Pagination({
                   onClick={() => onPageChange(p)}
                   className={`min-w-7 h-7 px-1.5 rounded-md text-xs font-mono font-semibold transition-colors cursor-pointer ${
                     isCurrent
-                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                      ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
                       : "border border-border-default bg-surface-raised text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
                   }`}
                   aria-current={isCurrent ? "page" : undefined}

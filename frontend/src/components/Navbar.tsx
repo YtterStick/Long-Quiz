@@ -188,7 +188,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-sm ${
           user.role === "TEACHER"
-            ? "border-[#E5E5E5] bg-white/95 dark:border-[#27272A] dark:bg-[#09090B]/95"
+            ? "border-[#E5E5E5] bg-white/95 dark:border-[#27272A] dark:bg-[#141923]/95"
             : "border-border-default bg-surface-raised/95"
         }`}
       >
@@ -222,7 +222,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive
-                            ? "text-[#111111] dark:text-[#FAFAFA]"
+                            ? "text-slate-900 dark:text-slate-50"
                             : "text-neutral-500 dark:text-neutral-400"
                         }`}
                       />
@@ -268,7 +268,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive
-                            ? "text-[#111111] dark:text-[#FAFAFA]"
+                            ? "text-slate-900 dark:text-slate-50"
                             : "text-neutral-500 dark:text-neutral-400"
                         }`}
                       />
@@ -289,7 +289,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#111113] dark:hover:bg-[#18181B] transition-colors focus:outline-none cursor-pointer"
+                className="flex items-center gap-2 rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#1D2432] dark:hover:bg-[#18181B] transition-colors focus:outline-none cursor-pointer"
               >
                 <UserAvatar
                   name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
@@ -302,11 +302,11 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                   </p>
                 </div>
                 {user.role === "TEACHER" ? (
-                  <span className="hidden sm:inline-flex rounded border border-[#E5E5E5] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                  <span className="hidden sm:inline-flex rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-700 dark:border-slate-700 dark:bg-[#263042] dark:text-slate-300">
                     FACULTY
                   </span>
                 ) : user.role === "STUDENT" ? (
-                  <span className="hidden sm:inline-flex rounded border border-[#E5E5E5] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                  <span className="hidden sm:inline-flex rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-700 dark:border-slate-700 dark:bg-[#263042] dark:text-slate-300">
                     STUDENT
                   </span>
                 ) : (
@@ -319,15 +319,15 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-1.5 shadow-sm animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-neutral-200 dark:border-neutral-800 mb-1">
+                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-slate-300/90 dark:border-slate-700 mb-1">
                     <UserAvatar
                       name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
                       avatarUrl={user.avatar_url}
                       size="sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
                       <p className="font-mono text-xs text-neutral-500 truncate">
@@ -344,7 +344,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       setDropdownOpen(false);
                       if (onOpenPasswordModal) onOpenPasswordModal();
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     <Settings className="h-4 w-4 text-neutral-500 shrink-0" />
                     <span>Account Settings</span>
@@ -360,14 +360,14 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       )}
                       <span>Theme</span>
                     </div>
-                    <div className="inline-flex rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 p-0.5">
+                    <div className="inline-flex rounded-md border border-slate-300/90 dark:border-slate-700 bg-slate-100 dark:bg-[#263042] p-0.5">
                       <button
                         type="button"
                         onClick={() => setTheme("light")}
                         className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                           theme === "light"
-                            ? "bg-[#111111] text-white"
-                            : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-700 text-white"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         Light
@@ -377,8 +377,8 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                         onClick={() => setTheme("dark")}
                         className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                           theme === "dark"
-                            ? "bg-[#FAFAFA] text-[#111111]"
-                            : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-600 text-white"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         Dark
@@ -390,7 +390,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     Term: AY 2026
                   </div>
 
-                  <div className="my-1 border-t border-neutral-200 dark:border-neutral-800" />
+                  <div className="my-1 border-t border-slate-300/90 dark:border-slate-700" />
 
                   <button
                     onClick={() => {

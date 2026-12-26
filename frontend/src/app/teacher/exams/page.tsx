@@ -1029,13 +1029,13 @@ export default function TeacherExamsPage() {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={handleRequestCloseBuilder}
-                    className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-2 text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-2 text-neutral-500 hover:text-slate-900 dark:hover:text-white hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                     title="Back to Exams"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <div>
-                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-50">
                       {editingExam ? "Edit Exam & Reviewer" : "Exam, Key & Reviewer Builder"}
                     </h1>
                     <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
@@ -1051,7 +1051,7 @@ export default function TeacherExamsPage() {
                       setQuickImportContext("builder");
                       setIsQuickImportOpen(true);
                     }}
-                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                     title="Paste formatted questionnaire text with answer keys to automatically populate the builder"
                   >
                     <ClipboardList className="h-3.5 w-3.5 text-neutral-500" />
@@ -1064,7 +1064,7 @@ export default function TeacherExamsPage() {
                       setAiError(null);
                       setIsAiModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                     title={
                       aiQuota && aiQuota.remaining <= 0
                       ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
@@ -1180,12 +1180,12 @@ export default function TeacherExamsPage() {
               </div>
 
               {/* Online Quiz Configuration Card */}
-              <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] overflow-hidden">
+              <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#27272A] px-5 py-3.5">
                   <div className="flex items-center gap-2.5">
                     <Sliders className="h-4 w-4 text-neutral-500 shrink-0" />
                     <div>
-                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                         Online Quiz Configuration
                       </h3>
                       <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
@@ -1201,7 +1201,7 @@ export default function TeacherExamsPage() {
                     <div className="flex items-start gap-3">
                       <Shuffle className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                       <div>
-                        <label htmlFor="shuffleQuestionsToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                        <label htmlFor="shuffleQuestionsToggle" className="text-xs font-semibold text-slate-900 dark:text-slate-50 cursor-pointer block">
                           Rumble Question &amp; Choice Order
                         </label>
                         <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
@@ -1223,7 +1223,7 @@ export default function TeacherExamsPage() {
                       }}
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleQuestions
-                          ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                          ? "bg-blue-700 dark:bg-blue-600"
                           : "bg-[#E5E5E5] dark:bg-[#27272A]"
                       }`}
                     >
@@ -1242,7 +1242,7 @@ export default function TeacherExamsPage() {
                     <div className="flex items-start gap-3">
                       <BookOpen className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                       <div>
-                        <label htmlFor="shuffleOptionsToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                        <label htmlFor="shuffleOptionsToggle" className="text-xs font-semibold text-slate-900 dark:text-slate-50 cursor-pointer block">
                           Scramble Choices (Dynamic Answer Key)
                         </label>
                         <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
@@ -1258,7 +1258,7 @@ export default function TeacherExamsPage() {
                       onClick={() => setShuffleOptions(!shuffleOptions)}
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleOptions
-                          ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                          ? "bg-blue-700 dark:bg-blue-600"
                           : "bg-[#E5E5E5] dark:bg-[#27272A]"
                       }`}
                     >
@@ -1278,7 +1278,7 @@ export default function TeacherExamsPage() {
                       <div className="flex items-start gap-3">
                         <Timer className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                         <div>
-                          <label htmlFor="hasTimeLimitToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                          <label htmlFor="hasTimeLimitToggle" className="text-xs font-semibold text-slate-900 dark:text-slate-50 cursor-pointer block">
                             Exam Countdown Timer
                           </label>
                           <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
@@ -1294,7 +1294,7 @@ export default function TeacherExamsPage() {
                         onClick={() => setHasTimeLimit(!hasTimeLimit)}
                         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                           hasTimeLimit
-                            ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                            ? "bg-blue-700 dark:bg-blue-600"
                             : "bg-[#E5E5E5] dark:bg-[#27272A]"
                         }`}
                       >
@@ -1347,10 +1347,10 @@ export default function TeacherExamsPage() {
 
               {/* TAB 1: Answer Key Grid */}
               {builderTab === "keys" && (
-                <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5">
+                <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-5">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-[#E5E5E5] dark:border-[#27272A]">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
                         <KeyRound className="h-4 w-4 text-neutral-500" />
                         Official Answer Key
                       </h3>
@@ -1360,14 +1360,14 @@ export default function TeacherExamsPage() {
                     </div>
 
                     {/* Quick Fill Options */}
-                    <div className="flex items-center gap-1 bg-[#FAFAFA] dark:bg-[#18181B] p-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] text-xs">
+                    <div className="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#263042] p-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] text-xs">
                       <span className="font-mono text-[11px] text-[#525252] dark:text-[#A1A1AA] px-2">Quick Fill:</span>
                       {["A", "B", "C", "D"].map((opt) => (
                         <button
                           type="button"
                           key={opt}
                           onClick={() => handleQuickFillAll(opt)}
-                          className="h-6 px-2 rounded border border-transparent hover:border-[#E5E5E5] dark:hover:border-[#27272A] bg-white dark:bg-[#111113] font-mono text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111] transition-colors cursor-pointer"
+                          className="h-6 px-2 rounded border border-transparent hover:border-[#E5E5E5] dark:hover:border-[#27272A] bg-white dark:bg-[#1D2432] font-mono text-xs font-semibold text-slate-900 dark:text-slate-50 hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111] transition-colors cursor-pointer"
                         >
                           {opt}
                         </button>
@@ -1379,7 +1379,7 @@ export default function TeacherExamsPage() {
                     {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => (
                       <div
                         key={qNum}
-                        className="flex items-center justify-between rounded-md bg-[#FAFAFA] dark:bg-[#18181B] px-2.5 py-2 border border-[#E5E5E5] dark:border-[#27272A]"
+                        className="flex items-center justify-between rounded-md bg-[#F8FAFC] dark:bg-[#263042] px-2.5 py-2 border border-[#E5E5E5] dark:border-[#27272A]"
                       >
                         <span className="font-mono text-xs font-semibold tabular-nums text-[#525252] dark:text-[#A1A1AA]">
                           Q{qNum}
@@ -1394,8 +1394,8 @@ export default function TeacherExamsPage() {
                                 onClick={() => setKeys({ ...keys, [qNum]: opt })}
                                 className={`h-6 w-6 rounded font-mono text-xs font-semibold transition-colors cursor-pointer ${
                                   isSelected
-                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
-                                    : "border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                                    ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
+                                    : "border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
                                 }`}
                               >
                                 {opt}
@@ -1414,7 +1414,7 @@ export default function TeacherExamsPage() {
                     <button
                       type="button"
                       onClick={() => setBuilderTab("questions")}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:underline cursor-pointer"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-50 hover:underline cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                       Switch to Full Questionnaire →
@@ -1425,10 +1425,10 @@ export default function TeacherExamsPage() {
 
               {/* TAB 2: Questionnaire & Reviewer Content */}
               {builderTab === "questions" && (
-                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 space-y-4">
+                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#E5E5E5] dark:border-[#27272A]">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50 flex items-center gap-2">
                         <BookOpen className="h-4 w-4 text-neutral-500" />
                         Questionnaire &amp; Reviewer Details
                       </h3>
@@ -1438,14 +1438,14 @@ export default function TeacherExamsPage() {
                     </div>
 
                     {/* Monochrome Filter Bar */}
-                    <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] border border-[#E5E5E5] dark:border-[#27272A] self-start">
+                    <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#F8FAFC] dark:bg-[#263042] border border-[#E5E5E5] dark:border-[#27272A] self-start">
                       <button
                         type="button"
                         onClick={() => setQuestionFilter("all")}
                         className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "all"
-                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         All ({totalQuestions})
@@ -1455,8 +1455,8 @@ export default function TeacherExamsPage() {
                         onClick={() => setQuestionFilter("missing")}
                         className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "missing"
-                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         Missing (
@@ -1472,8 +1472,8 @@ export default function TeacherExamsPage() {
                         onClick={() => setQuestionFilter("completed")}
                         className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
                           questionFilter === "completed"
-                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
-                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         Ready (
@@ -1488,7 +1488,7 @@ export default function TeacherExamsPage() {
                   </div>
 
                   {/* Sticky Compact 1–50 Question Jump-Bar */}
-                  <div className="sticky top-14 z-10 -mx-5 px-5 py-2.5 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-sm border-b border-[#E5E5E5] dark:border-[#27272A]">
+                  <div className="sticky top-14 z-10 -mx-5 px-5 py-2.5 bg-white/95 dark:bg-[#1D2432]/95 backdrop-blur-sm border-b border-[#E5E5E5] dark:border-[#27272A]">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                         Jump to Question (1–{totalQuestions})
@@ -1512,8 +1512,8 @@ export default function TeacherExamsPage() {
                             }}
                             className={`h-6 min-w-6 px-1 rounded font-mono text-[11px] tabular-nums transition-colors cursor-pointer ${
                               hasPrompt
-                                ? "border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#111111] dark:text-[#FAFAFA] font-semibold hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111]"
-                                : "border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-transparent text-neutral-400 hover:border-[#111111] dark:hover:border-[#FAFAFA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                                ? "border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] text-slate-900 dark:text-slate-50 font-semibold hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111]"
+                                : "border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-transparent text-neutral-400 hover:border-[#111111] dark:hover:border-[#FAFAFA] hover:text-slate-900 dark:hover:text-white"
                             }`}
                           >
                             {qNum}
@@ -1546,10 +1546,10 @@ export default function TeacherExamsPage() {
                         <div
                           key={qNum}
                           id={`builder-question-${qNum}`}
-                          className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-4 space-y-3 scroll-mt-32"
+                          className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] p-4 space-y-3 scroll-mt-32"
                         >
                           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E5E5] dark:border-[#27272A]">
-                            <span className="font-mono text-xs font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                            <span className="font-mono text-xs font-semibold tabular-nums text-slate-900 dark:text-slate-50">
                               Q{qNum} <span className="text-neutral-400 font-normal">/ {totalQuestions}</span>
                             </span>
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#525252] dark:text-[#A1A1AA]">
@@ -1578,7 +1578,7 @@ export default function TeacherExamsPage() {
                                   [qNum]: { ...q, question_text: e.target.value },
                                 })
                               }
-                              className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none resize-y font-sans leading-relaxed"
+                              className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3 py-2 text-xs text-slate-900 dark:text-slate-50 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none resize-y font-sans leading-relaxed"
                             />
                           </div>
 
@@ -1593,8 +1593,8 @@ export default function TeacherExamsPage() {
                                   key={opt}
                                   className={`group flex items-center gap-2 rounded-md border p-2 transition-colors ${
                                     isCorrect
-                                      ? "border-[#111111] dark:border-[#FAFAFA] bg-white dark:bg-[#111113]"
-                                      : "border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]"
+                                      ? "border-blue-600 dark:border-blue-400 bg-white dark:bg-[#1D2432]"
+                                      : "border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]"
                                   }`}
                                 >
                                   <button
@@ -1607,8 +1607,8 @@ export default function TeacherExamsPage() {
                                     }
                                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                                       isCorrect
-                                        ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
-                                        : "border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                                        ? "bg-blue-700 text-white dark:bg-blue-600 dark:text-white"
+                                        : "border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white"
                                     }`}
                                   >
                                     {opt}
@@ -1623,7 +1623,7 @@ export default function TeacherExamsPage() {
                                         [qNum]: { ...q, [field]: e.target.value },
                                       })
                                     }
-                                    className="w-full bg-transparent text-xs text-[#111111] dark:text-[#FAFAFA] focus:outline-none"
+                                    className="w-full bg-transparent text-xs text-slate-900 dark:text-slate-50 focus:outline-none"
                                   />
                                 </div>
                               );
@@ -1642,7 +1642,7 @@ export default function TeacherExamsPage() {
                                   [qNum]: { ...q, explanation: e.target.value },
                                 })
                               }
-                              className="w-full rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs text-[#525252] dark:text-[#A1A1AA] focus:text-[#111111] dark:focus:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                              className="w-full rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#1D2432] px-3 py-1.5 text-xs text-[#525252] dark:text-[#A1A1AA] focus:text-[#111111] dark:focus:text-[#FAFAFA] focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1656,14 +1656,14 @@ export default function TeacherExamsPage() {
                 <button
                   type="button"
                   onClick={handleRequestCloseBuilder}
-                  className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
+                  className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-5 py-2 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center justify-center gap-2 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-6 py-2 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-6 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1694,7 +1694,7 @@ export default function TeacherExamsPage() {
                     setAiError(null);
                     setIsAiModalOpen(true);
                   }}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
                   title={
                     aiQuota && aiQuota.remaining <= 0
                       ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
@@ -1721,7 +1721,7 @@ export default function TeacherExamsPage() {
                     setQuickImportContext("builder");
                     setIsQuickImportOpen(true);
                   }}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] px-3.5 py-2 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
                   title="Paste formatted questionnaire text with answer keys to quickly create an exam"
                 >
                   <ClipboardList className="h-4 w-4 text-neutral-500" />
@@ -1730,7 +1730,7 @@ export default function TeacherExamsPage() {
 
                 <button
                   onClick={openNewBuilder}
-                  className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="h-4 w-4" />
                   Create Exam
@@ -1755,13 +1755,13 @@ export default function TeacherExamsPage() {
             )}
 
             {/* ── Blank Bubble Sheet Download Card ─────────────── */}
-            <div className="mb-8 rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="mb-8 rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] shrink-0">
                   <Printer className="h-5 w-5 text-neutral-500" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                     Blank OMR Bubble Sheet
                   </h3>
                   <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
@@ -1774,7 +1774,7 @@ export default function TeacherExamsPage() {
                     <select
                       value={blankQuestions}
                       onChange={(e) => setBlankQuestions(Number(e.target.value))}
-                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2.5 py-1 font-mono text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] px-2.5 py-1 font-mono text-xs text-slate-900 dark:text-slate-50 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none"
                     >
                       {[10, 20, 25, 30, 40, 50].map((n) => (
                         <option key={n} value={n}>{n} questions</option>
@@ -1786,7 +1786,7 @@ export default function TeacherExamsPage() {
               <button
                 onClick={openPreview}
                 disabled={previewLoading}
-                className="flex items-center justify-center gap-2 rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] px-4 py-2 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0 sm:self-center disabled:opacity-60 cursor-pointer"
+                className="flex items-center justify-center gap-2 rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#1D2432] px-4 py-2 text-xs font-semibold text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0 sm:self-center disabled:opacity-60 cursor-pointer"
               >
                 {previewLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin text-neutral-500" />
@@ -1879,12 +1879,12 @@ export default function TeacherExamsPage() {
                   return (
                     <div
                       key={exam.id}
-                      className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 flex flex-col justify-between group hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors"
+                      className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-5 flex flex-col justify-between group hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors"
                     >
                       <div>
                         {/* Header: Title and Delete */}
                         <div className="flex items-start justify-between gap-3 mb-2">
-                          <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] leading-snug">
+                          <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50 leading-snug">
                             {exam.title}
                           </h3>
                           {isOwner && (
@@ -1913,19 +1913,19 @@ export default function TeacherExamsPage() {
                         {(exam.has_time_limit || exam.shuffle_questions || exam.shuffle_options) && (
                           <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
                             {exam.has_time_limit && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
                                 <Timer className="h-3 w-3 text-neutral-400" />
                                 {exam.time_limit_minutes || 60}m Timer
                               </span>
                             )}
                             {exam.shuffle_questions && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
                                 <Shuffle className="h-3 w-3 text-neutral-400" />
                                 Rumbled Questions
                               </span>
                             )}
                             {exam.shuffle_options && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
                                 <BookOpen className="h-3 w-3 text-neutral-400" />
                                 Scrambled Keys
                               </span>
@@ -1934,7 +1934,7 @@ export default function TeacherExamsPage() {
                         )}
 
                         {/* Class Administration Notice */}
-                        <div className="flex items-center gap-2.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] p-2.5 border border-[#E5E5E5] dark:border-[#27272A] text-xs text-[#525252] dark:text-[#A1A1AA] my-3">
+                        <div className="flex items-center gap-2.5 rounded-md bg-[#F8FAFC] dark:bg-[#263042] p-2.5 border border-[#E5E5E5] dark:border-[#27272A] text-xs text-[#525252] dark:text-[#A1A1AA] my-3">
                           <School className="h-4 w-4 text-neutral-400 shrink-0" />
                           <span className="text-[11px] leading-tight">
                             To activate web quiz or release grades, assign this exam to your class in <strong>Class Sections</strong>.
@@ -1950,7 +1950,7 @@ export default function TeacherExamsPage() {
                               {/* Edit / View Answer Keys */}
                               <button
                                 onClick={() => openEditBuilder(exam, "keys")}
-                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] py-2 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                 title="Edit answer keys"
                               >
                                 <KeyRound className="h-3.5 w-3.5 text-neutral-500" />
@@ -1960,7 +1960,7 @@ export default function TeacherExamsPage() {
                               {/* Open Full-Page Editor directly on Tab 2 (Questionnaire & Reviewer) */}
                               <button
                                 onClick={() => openEditBuilder(exam, "questions")}
-                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] py-2 text-xs font-medium text-slate-900 dark:text-slate-50 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                 title="Edit questionnaire"
                               >
                                 <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
@@ -1974,7 +1974,7 @@ export default function TeacherExamsPage() {
                                 setBlankQuestions(exam.total_questions);
                                 openPreview();
                               }}
-                              className="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                              className="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:text-slate-900 dark:hover:text-white hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                             >
                               <Printer className="h-3.5 w-3.5 text-neutral-500" />
                               Preview Bubble Sheet ({exam.total_questions} Questions)

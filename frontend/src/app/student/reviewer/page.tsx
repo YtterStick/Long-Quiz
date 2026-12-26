@@ -19,8 +19,8 @@ export default function StudentReviewerPage() {
 
   if (authLoading || !user || user.role !== "STUDENT") {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#09090B] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-[#111111] dark:border-[#FAFAFA]" />
+      <div className="min-h-screen bg-[#EEF2F6] dark:bg-[#141923] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600 dark:border-blue-400" />
       </div>
     );
   }
@@ -31,11 +31,11 @@ export default function StudentReviewerPage() {
 
       <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4">
         <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-          <Link href="/student/dashboard" className="hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors">
+          <Link href="/student/dashboard" className="hover:text-slate-900 dark:hover:text-white transition-colors">
             Dashboard
           </Link>
           <span>/</span>
-          <span className="text-[#111111] dark:text-[#FAFAFA]">Study Reviewers</span>
+          <span className="text-slate-900 dark:text-slate-50">Study Reviewers</span>
         </div>
 
         <StudentHandoutReviewer />

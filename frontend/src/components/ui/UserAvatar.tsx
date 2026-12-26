@@ -42,7 +42,7 @@ export function UserAvatar({
         src={avatarUrl}
         alt={name || "User avatar"}
         onError={() => setImgError(true)}
-        className={`${sizeClass} shrink-0 rounded-full object-cover border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] ${className}`}
+        className={`${sizeClass} shrink-0 rounded-full object-cover border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] ${className}`}
       />
     );
   }
@@ -50,7 +50,7 @@ export function UserAvatar({
   return (
     <div
       aria-label={name || "User avatar"}
-      className={`${sizeClass} shrink-0 flex items-center justify-center rounded-full border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono font-semibold text-[#111111] dark:text-[#FAFAFA] select-none ${className}`}
+      className={`${sizeClass} shrink-0 flex items-center justify-center rounded-full border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] font-mono font-semibold text-slate-900 dark:text-slate-50 select-none ${className}`}
     >
       {getInitials(name)}
     </div>
