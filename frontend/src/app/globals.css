@@ -67,30 +67,30 @@
   :root {
     color-scheme: light;
 
-    /* Surface palette — Crisp Academic Slate Paper (Light) */
-    --color-surface-base: #eef2f6;
+    /* Surface palette — Warm Academic Paper (Light) */
+    --color-surface-base: #f4f2ee;
     --color-surface-raised: #ffffff;
     --color-surface-overlay: #ffffff;
-    --color-surface-subtle: #f8fafc;
-    --color-surface-muted: #e2e8f0;
+    --color-surface-subtle: #ece9e2;
+    --color-surface-muted: #e2ded5;
 
-    /* Border palette — Crisp Legible Slate Borders */
-    --color-border-default: #cbd5e1;
-    --color-border-subtle: #e2e8f0;
-    --color-border-emphasis: #94a3b8;
+    /* Border palette — Crisp Warm Borders */
+    --color-border-default: #d6d3cd;
+    --color-border-subtle: #e7e4de;
+    --color-border-emphasis: #b8b3aa;
 
-    /* Text palette — Deep High-Contrast Slate Ink */
-    --color-text-primary: #0f172a;
-    --color-text-secondary: #334155;
-    --color-text-muted: #475569;
-    --color-text-faint: #64748b;
+    /* Text palette — Rich Charcoal Ink */
+    --color-text-primary: #18181b;
+    --color-text-secondary: #3f3f46;
+    --color-text-muted: #52525b;
+    --color-text-faint: #71717a;
 
-    /* Accent: Cobalt (crisp, lively EdTech primary) */
-    --color-steel: #2563eb;
-    --color-steel-light: #3b82f6;
-    --color-steel-dim: #1d4ed8;
-    --color-steel-ghost: rgba(37, 99, 235, 0.08);
-    --color-steel-border: rgba(37, 99, 235, 0.22);
+    /* Accent: Editorial Forest Green */
+    --color-steel: #165b33;
+    --color-steel-light: #1e7442;
+    --color-steel-dim: #114627;
+    --color-steel-ghost: rgba(22, 91, 51, 0.08);
+    --color-steel-border: rgba(22, 91, 51, 0.25);
 
     /* Accent: Warm Honey Cream */
     --color-cream: #92400e;
@@ -121,43 +121,43 @@
     --color-sage-border: rgba(21, 128, 61, 0.24);
 
     --card-bg-glass: #ffffff;
-    --card-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
-    --card-hover-shadow: 0 10px 24px -8px rgba(28, 25, 23, 0.10);
+    --card-shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+    --card-hover-shadow: 0 8px 20px -6px rgba(24, 24, 27, 0.10);
 
-    /* Primary tactile button tokens (high contrast in both modes) */
-    --btn-primary-bg: #2563eb;
-    --btn-primary-hover: #1d4ed8;
-    --btn-primary-edge: #1e40af;
+    /* Primary tactile button tokens (Editorial Forest Green) */
+    --btn-primary-bg: #165b33;
+    --btn-primary-hover: #114627;
+    --btn-primary-edge: #0d361e;
     --btn-primary-text: #ffffff;
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Surface palette — Elevated Midnight Slate (Dark, high visibility on low-Hz monitors) */
-    --color-surface-base: #141923;
-    --color-surface-raised: #1d2432;
-    --color-surface-overlay: #232c3d;
-    --color-surface-subtle: #263042;
-    --color-surface-muted: #313d54;
+    /* Surface palette — Lifted Warm Graphite (Dark, high visibility on low-Hz monitors) */
+    --color-surface-base: #1a1b1e;
+    --color-surface-raised: #24262b;
+    --color-surface-overlay: #2a2d34;
+    --color-surface-subtle: #2e3138;
+    --color-surface-muted: #353841;
 
-    /* Border palette — Crisp Slate Borders */
-    --color-border-default: #334155;
-    --color-border-subtle: #283347;
-    --color-border-emphasis: #475569;
+    /* Border palette — Crisp Graphite Borders */
+    --color-border-default: #3a3d45;
+    --color-border-subtle: #2e3138;
+    --color-border-emphasis: #4d515c;
 
     /* Text palette — Crisp Legible Light */
-    --color-text-primary: #f8fafc;
-    --color-text-secondary: #e2e8f0;
-    --color-text-muted: #94a3b8;
-    --color-text-faint: #64748b;
+    --color-text-primary: #f4f4f5;
+    --color-text-secondary: #d4d4d8;
+    --color-text-muted: #a1a1aa;
+    --color-text-faint: #71717a;
 
-    /* Accent: Cobalt (dark mode legible) */
-    --color-steel: #60a5fa;
-    --color-steel-light: #93c5fd;
-    --color-steel-dim: #3b82f6;
-    --color-steel-ghost: rgba(96, 165, 250, 0.12);
-    --color-steel-border: rgba(96, 165, 250, 0.28);
+    /* Accent: Forest Green (legible calm sage/emerald on dark) */
+    --color-steel: #2e8b57;
+    --color-steel-light: #34d399;
+    --color-steel-dim: #227a48;
+    --color-steel-ghost: rgba(46, 139, 87, 0.14);
+    --color-steel-border: rgba(52, 211, 153, 0.28);
 
     /* Accent: Honey */
     --color-cream: #fcd34d;
@@ -187,14 +187,14 @@
     --color-sage-ghost: rgba(74, 222, 128, 0.11);
     --color-sage-border: rgba(74, 222, 128, 0.26);
 
-    --card-bg-glass: #161b24;
-    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-    --card-hover-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+    --card-bg-glass: #24262b;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --card-hover-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.42);
 
-    /* Primary tactile button tokens (high contrast in both modes) */
-    --btn-primary-bg: #3b82f6;
-    --btn-primary-hover: #2563eb;
-    --btn-primary-edge: #1d4ed8;
+    /* Primary tactile button tokens (Forest Green on dark) */
+    --btn-primary-bg: #227a48;
+    --btn-primary-hover: #1d6b3f;
+    --btn-primary-edge: #165b33;
     --btn-primary-text: #ffffff;
   }
 }

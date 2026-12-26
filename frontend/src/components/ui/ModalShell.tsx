@@ -75,17 +75,17 @@ export function ModalShell({
       }}
     >
       <div
-        className={`w-full ${MAX_WIDTH_MAP[maxWidth]} max-h-[92vh] flex flex-col overflow-hidden rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] shadow-xl animate-in zoom-in-95 duration-150`}
+        className={`w-full ${MAX_WIDTH_MAP[maxWidth]} max-h-[92vh] flex flex-col overflow-hidden rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] shadow-xl animate-in zoom-in-95 duration-150`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Clean Monochrome Header */}
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-300/90 dark:border-slate-700 shrink-0">
+        {/* Clean Editorial Header */}
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#D6D3CD] dark:border-[#3A3D45] shrink-0">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50 leading-snug">
+            <h2 className="text-base font-semibold tracking-[-0.01em] text-[#18181B] dark:text-[#F4F4F5] leading-snug">
               {title}
             </h2>
             {subtitle && (
-              <div className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 leading-relaxed">
                 {subtitle}
               </div>
             )}
@@ -97,7 +97,7 @@ export function ModalShell({
               onClick={onClose}
               disabled={disableDismiss}
               aria-label="Close modal"
-              className="rounded-md p-1 text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-40"
+              className="rounded-md p-1 text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer disabled:opacity-40"
             >
               <X className="h-4 w-4" />
             </button>
@@ -109,7 +109,7 @@ export function ModalShell({
 
         {/* Right-Aligned Compact Footer */}
         {footer && (
-          <div className="px-5 py-3.5 border-t border-slate-300/90 dark:border-slate-700 bg-slate-50 dark:bg-[#18202E] flex items-center justify-end gap-2 shrink-0">
+          <div className="px-5 py-3.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#1E2025] flex items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

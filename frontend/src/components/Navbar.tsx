@@ -185,13 +185,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 w-full border-b backdrop-blur-sm ${
-          user.role === "TEACHER"
-            ? "border-[#E5E5E5] bg-white/95 dark:border-[#27272A] dark:bg-[#141923]/95"
-            : "border-border-default bg-surface-raised/95"
-        }`}
-      >
+      <header className="sticky top-0 z-40 w-full border-b border-[#D6D3CD] bg-[#FFFFFF]/95 dark:border-[#3A3D45] dark:bg-[#24262B]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-3">
@@ -213,17 +207,17 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex h-14 items-center gap-2 border-b-2 text-xs whitespace-nowrap transition-colors select-none ${
+                      className={`flex h-14 items-center gap-2 border-b-2 text-sm whitespace-nowrap transition-colors select-none ${
                         isActive
-                          ? "border-[#111111] text-[#111111] font-semibold dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                          : "border-transparent text-[#525252] hover:text-[#111111] font-medium dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                          ? "border-[#165B33] text-[#165B33] font-semibold dark:border-[#34D399] dark:text-[#F4F4F5]"
+                          : "border-transparent text-[#3F3F46] hover:text-[#18181B] font-medium dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive
-                            ? "text-slate-900 dark:text-slate-50"
-                            : "text-neutral-500 dark:text-neutral-400"
+                            ? "text-[#165B33] dark:text-[#34D399]"
+                            : "text-[#71717A] dark:text-[#A1A1AA]"
                         }`}
                       />
                       <span>{item.label}</span>
@@ -259,17 +253,17 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                           window.history.pushState({}, "", url);
                         }
                       }}
-                      className={`flex h-14 items-center gap-2 border-b-2 text-xs whitespace-nowrap transition-colors select-none cursor-pointer ${
+                      className={`flex h-14 items-center gap-2 border-b-2 text-sm whitespace-nowrap transition-colors select-none cursor-pointer ${
                         isActive
-                          ? "border-[#111111] text-[#111111] font-semibold dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                          : "border-transparent text-[#525252] hover:text-[#111111] font-medium dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                          ? "border-[#165B33] text-[#165B33] font-semibold dark:border-[#34D399] dark:text-[#F4F4F5]"
+                          : "border-transparent text-[#3F3F46] hover:text-[#18181B] font-medium dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive
-                            ? "text-slate-900 dark:text-slate-50"
-                            : "text-neutral-500 dark:text-neutral-400"
+                            ? "text-[#165B33] dark:text-[#34D399]"
+                            : "text-[#71717A] dark:text-[#A1A1AA]"
                         }`}
                       />
                       <span>{item.label}</span>
@@ -289,7 +283,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#1D2432] dark:hover:bg-[#18181B] transition-colors focus:outline-none cursor-pointer"
+                className="flex items-center gap-2 rounded-md border border-[#D6D3CD] bg-[#FFFFFF] px-2.5 py-1.5 hover:bg-[#ECE9E2] dark:border-[#3A3D45] dark:bg-[#24262B] dark:hover:bg-[#2E3138] transition-colors focus:outline-none cursor-pointer"
               >
                 <UserAvatar
                   name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
@@ -297,16 +291,16 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                   size="xs"
                 />
                 <div className="hidden text-left md:block">
-                  <p className="text-xs font-semibold text-text-primary">
+                  <p className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                   </p>
                 </div>
                 {user.role === "TEACHER" ? (
-                  <span className="hidden sm:inline-flex rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-700 dark:border-slate-700 dark:bg-[#263042] dark:text-slate-300">
+                  <span className="hidden sm:inline-flex rounded border border-[#D6D3CD] bg-[#F4F2EE] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:border-[#3A3D45] dark:bg-[#2E3138] dark:text-[#D4D4D8]">
                     FACULTY
                   </span>
                 ) : user.role === "STUDENT" ? (
-                  <span className="hidden sm:inline-flex rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-700 dark:border-slate-700 dark:bg-[#263042] dark:text-slate-300">
+                  <span className="hidden sm:inline-flex rounded border border-[#D6D3CD] bg-[#F4F2EE] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#3F3F46] dark:border-[#3A3D45] dark:bg-[#2E3138] dark:text-[#D4D4D8]">
                     STUDENT
                   </span>
                 ) : (
@@ -314,26 +308,26 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     {user.role}
                   </span>
                 )}
-                <ChevronDown className={`h-3.5 w-3.5 text-text-muted transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-[#52525B] dark:text-[#A1A1AA] transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-slate-300/90 dark:border-slate-700 bg-white dark:bg-[#1D2432] p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-slate-300/90 dark:border-slate-700 mb-1">
+                <div className="absolute right-0 mt-2 w-64 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-1.5 shadow-lg animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="flex items-center gap-2.5 px-2.5 py-2.5 border-b border-[#D6D3CD] dark:border-[#3A3D45] mb-1">
                     <UserAvatar
                       name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
                       avatarUrl={user.avatar_url}
                       size="sm"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 truncate">
+                      <p className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                         {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                       </p>
-                      <p className="font-mono text-xs text-neutral-500 truncate">
+                      <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] truncate">
                         {user.microsoft_email || `@${user.username}`}
                       </p>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 mt-0.5">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717A] mt-0.5">
                         Microsoft 365 SSO
                       </p>
                     </div>
@@ -344,30 +338,30 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       setDropdownOpen(false);
                       if (onOpenPasswordModal) onOpenPasswordModal();
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors cursor-pointer"
                   >
-                    <Settings className="h-4 w-4 text-neutral-500 shrink-0" />
+                    <Settings className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
                     <span>Account Settings</span>
                   </button>
 
                   {/* Inline Segmented Theme Switcher */}
                   <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
-                    <div className="flex items-center gap-2.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA]">
+                    <div className="flex items-center gap-2.5 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8]">
                       {theme === "dark" ? (
-                        <Moon className="h-4 w-4 text-neutral-500 shrink-0" />
+                        <Moon className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
                       ) : (
-                        <Sun className="h-4 w-4 text-neutral-500 shrink-0" />
+                        <Sun className="h-4 w-4 text-[#71717A] dark:text-[#A1A1AA] shrink-0" />
                       )}
                       <span>Theme</span>
                     </div>
-                    <div className="inline-flex rounded-md border border-slate-300/90 dark:border-slate-700 bg-slate-100 dark:bg-[#263042] p-0.5">
+                    <div className="inline-flex rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#ECE9E2] dark:bg-[#2E3138] p-0.5">
                       <button
                         type="button"
                         onClick={() => setTheme("light")}
-                        className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
                           theme === "light"
-                            ? "bg-blue-700 text-white"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#165B33] text-white"
+                            : "text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                       >
                         Light
@@ -375,10 +369,10 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                       <button
                         type="button"
                         onClick={() => setTheme("dark")}
-                        className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
                           theme === "dark"
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-[#227A48] text-white"
+                            : "text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                         }`}
                       >
                         Dark
@@ -386,18 +380,18 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     </div>
                   </div>
 
-                  <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+                  <div className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
                     Term: AY 2026
                   </div>
 
-                  <div className="my-1 border-t border-slate-300/90 dark:border-slate-700" />
+                  <div className="my-1 border-t border-[#D6D3CD] dark:border-[#3A3D45]" />
 
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
                       setLogoutModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                   >
                     <LogOut className="h-4 w-4 shrink-0" />
                     <span>Sign Out</span>

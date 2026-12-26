@@ -6,7 +6,7 @@ import { DashboardBackdrop } from "@/components/ui/DashboardBackdrop";
  */
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="teacher-portal relative isolate min-h-screen bg-[#EEF2F6] text-slate-900 dark:bg-[#141923] dark:text-slate-50 antialiased">
+    <div className="teacher-portal relative isolate min-h-screen bg-[#F4F2EE] text-[#18181B] dark:bg-[#1A1B1E] dark:text-[#F4F4F5] antialiased">
       <DashboardBackdrop role="student" />
       {children}
     </div>
