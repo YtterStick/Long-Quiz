@@ -222,7 +222,18 @@ Return ONLY a valid JSON object matching this schema:
         formatted_questions = []
         formatted_keys = []
         
-        for idx, q in enumerate(raw_questions[:question_count], start=1):
+        seen_stems = set()
+        deduped_questions = []
+        for q in raw_questions:
+            stem_raw = str(q.get("question_text", "")).strip()
+            norm_stem = re.sub(r"\s+", " ", re.sub(r"^\[[^\]]+\]\s*", "", stem_raw)).strip().lower()
+            if norm_stem and norm_stem in seen_stems:
+                continue
+            if norm_stem:
+                seen_stems.add(norm_stem)
+            deduped_questions.append(q)
+
+        for idx, q in enumerate(deduped_questions[:question_count], start=1):
             c_opt = str(q.get("correct_option", "A")).strip().upper()
             if c_opt not in ("A", "B", "C", "D"):
                 c_opt = "A"
@@ -234,7 +245,7 @@ Return ONLY a valid JSON object matching this schema:
                 "option_b": q.get("option_b", "Option B"),
                 "option_c": q.get("option_c", "Option C"),
                 "option_d": q.get("option_d", "Option D"),
-                "explanation": q.get("explanation", ""),
+                "explanation": q.get("explanation", "") or "",
             })
 
             formatted_keys.append({

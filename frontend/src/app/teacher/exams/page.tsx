@@ -1417,91 +1417,145 @@ export default function TeacherExamsPage() {
 
               {/* TAB 2: Questionnaire & Reviewer Content */}
               {builderTab === "questions" && (
-                <div className="glass-card rounded-2xl p-6 border border-border-default space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#E5E5E5] dark:border-[#27272A]">
                     <div>
-                      <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 text-tan" />
-                        Questionnaire & Reviewer Details
+                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                        <BookOpen className="h-4 w-4 text-neutral-500" />
+                        Questionnaire &amp; Reviewer Details
                       </h3>
-                      <p className="text-xs text-text-muted">
-                        Add the question text, multiple choice labels, and explanations. When the exam is public, students can study these as a reviewer alongside their score!
+                      <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                        Add question prompts, A–D choices, and optional explanations. Click a choice letter badge to set the answer key.
                       </p>
+                    </div>
+
+                    {/* Monochrome Filter Bar */}
+                    <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] border border-[#E5E5E5] dark:border-[#27272A] self-start">
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("all")}
+                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                          questionFilter === "all"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        All ({totalQuestions})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("missing")}
+                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                          questionFilter === "missing"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        Missing (
+                        {
+                          Array.from({ length: totalQuestions }, (_, i) => i + 1).filter(
+                            (n) => !questionsData[n]?.question_text?.trim()
+                          ).length
+                        }
+                        )
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuestionFilter("completed")}
+                        className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                          questionFilter === "completed"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        Ready (
+                        {
+                          Array.from({ length: totalQuestions }, (_, i) => i + 1).filter(
+                            (n) => !!questionsData[n]?.question_text?.trim()
+                          ).length
+                        }
+                        )
+                      </button>
                     </div>
                   </div>
 
-                  <div className="space-y-4 max-h-150 overflow-y-auto pr-2">
-                    {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => {
+                  {/* Sticky Compact 1–50 Question Jump-Bar */}
+                  <div className="sticky top-14 z-10 -mx-5 px-5 py-2.5 bg-white/95 dark:bg-[#111113]/95 backdrop-blur-sm border-b border-[#E5E5E5] dark:border-[#27272A]">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                        Jump to Question (1–{totalQuestions})
+                      </span>
+                      <span className="font-mono text-[10px] text-neutral-400">
+                        Dashed = Missing prompt
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => {
+                        const hasPrompt = !!questionsData[qNum]?.question_text?.trim();
+                        return (
+                          <button
+                            key={qNum}
+                            type="button"
+                            onClick={() => {
+                              const el = document.getElementById(`builder-question-${qNum}`);
+                              if (el) {
+                                el.scrollIntoView({ behavior: "smooth", block: "center" });
+                              }
+                            }}
+                            className={`h-6 min-w-6 px-1 rounded font-mono text-[11px] tabular-nums transition-colors cursor-pointer ${
+                              hasPrompt
+                                ? "border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#111111] dark:text-[#FAFAFA] font-semibold hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111]"
+                                : "border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-transparent text-neutral-400 hover:border-[#111111] dark:hover:border-[#FAFAFA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                            }`}
+                          >
+                            {qNum}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {Array.from({ length: totalQuestions }, (_, i) => i + 1)
+                      .filter((qNum) => {
+                        const hasPrompt = !!questionsData[qNum]?.question_text?.trim();
+                        if (questionFilter === "missing") return !hasPrompt;
+                        if (questionFilter === "completed") return hasPrompt;
+                        return true;
+                      })
+                      .map((qNum) => {
                       const q = questionsData[qNum] || {};
                       const correctKey = keys[qNum] || "A";
+                      const hasPrompt = !!q.question_text?.trim();
+                      const hasChoices = !!(
+                        q.option_a?.trim() ||
+                        q.option_b?.trim() ||
+                        q.option_c?.trim() ||
+                        q.option_d?.trim()
+                      );
 
                       return (
                         <div
                           key={qNum}
-                          className="rounded-2xl border border-border-default bg-surface-base p-4 space-y-3.5 hover:border-border-emphasis transition-colors"
+                          id={`builder-question-${qNum}`}
+                          className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-4 space-y-3 scroll-mt-32"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-default/60">
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-text-secondary">
-                                Question {qNum} of {totalQuestions}
-                              </span>
-                              {(() => {
-                                const hasPrompt = !!q.question_text?.trim();
-                                const hasChoices = !!(
-                                  q.option_a?.trim() ||
-                                  q.option_b?.trim() ||
-                                  q.option_c?.trim() ||
-                                  q.option_d?.trim()
-                                );
-                                if (hasPrompt && hasChoices) {
-                                  return (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-ghost text-sage border border-sage-border">
-                                      <CheckCircle2 className="h-2.5 w-2.5" />
-                                      Question Ready
-                                    </span>
-                                  );
-                                }
-                                if (hasPrompt) {
-                                  return (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tan-ghost text-tan border border-tan-border">
-                                      <CheckCircle2 className="h-2.5 w-2.5" />
-                                      Question Added
-                                    </span>
-                                  );
-                                }
-                                return (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-muted text-text-muted">
-                                    No Question Yet
-                                  </span>
-                                );
-                              })()}
-                            </div>
-
-                            {/* Quick Answer Key Picker for this question */}
-                            <div className="flex items-center gap-1.5 bg-surface-overlay px-2 py-1 rounded-xl border border-border-default">
-                              <span className="text-[11px] font-semibold text-text-muted flex items-center gap-1 mr-0.5">
-                                <KeyRound className="h-3 w-3 text-sage" />
-                                Answer Key:
-                              </span>
-                              {(["A", "B", "C", "D"] as const).map((opt) => {
-                                const isSelected = correctKey === opt;
-                                return (
-                                  <button
-                                    type="button"
-                                    key={opt}
-                                    onClick={() => setKeys({ ...keys, [qNum]: opt })}
-                                    title={`Set ${opt} as answer key for Question ${qNum}`}
-                                    className={`h-6 w-6 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                                      isSelected
-                                        ? "bg-sage text-white shadow-md shadow-sage/30 scale-105 ring-2 ring-sage/40"
-                                        : "bg-surface-base text-text-muted hover:bg-surface-subtle hover:text-text-primary"
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E5E5] dark:border-[#27272A]">
+                            <span className="font-mono text-xs font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                              Q{qNum} <span className="text-neutral-400 font-normal">/ {totalQuestions}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                  hasPrompt && hasChoices
+                                    ? "bg-emerald-500"
+                                    : hasPrompt
+                                    ? "bg-amber-500"
+                                    : "bg-neutral-300 dark:bg-neutral-600"
+                                }`}
+                              />
+                              {hasPrompt && hasChoices ? "Ready" : hasPrompt ? "Prompt Added" : "Empty"}
+                            </span>
                           </div>
 
                           {/* Question text */}
@@ -1516,88 +1570,63 @@ export default function TeacherExamsPage() {
                                   [qNum]: { ...q, question_text: e.target.value },
                                 })
                               }
-                              className="w-full rounded-xl border border-border-emphasis bg-surface-overlay px-3 py-2 text-xs text-text-primary focus:border-steel focus:outline-none resize-y font-sans leading-relaxed"
+                              className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none resize-y font-sans leading-relaxed"
                             />
                           </div>
 
-                          {/* Options A - D */}
-                          <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                              <label className="text-[11px] font-medium text-text-muted">
-                                Choices (Click letter or Key pill to set correct answer)
-                              </label>
-                              <span className="text-[10px] text-text-muted font-mono">
-                                Correct Key: <strong className="text-sage">{correctKey}</strong>
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              {(["A", "B", "C", "D"] as const).map((opt) => {
-                                const field = `option_${opt.toLowerCase()}` as keyof QuestionItem;
-                                const isCorrect = correctKey === opt;
+                          {/* Options A - D (Single Key Interaction) */}
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {(["A", "B", "C", "D"] as const).map((opt) => {
+                              const field = `option_${opt.toLowerCase()}` as keyof QuestionItem;
+                              const isCorrect = correctKey === opt;
 
-                                return (
-                                  <div
-                                    key={opt}
-                                    className={`group flex items-center gap-2 rounded-xl border p-2 transition-all ${
+                              return (
+                                <div
+                                  key={opt}
+                                  className={`group flex items-center gap-2 rounded-md border p-2 transition-colors ${
+                                    isCorrect
+                                      ? "border-[#111111] dark:border-[#FAFAFA] bg-white dark:bg-[#111113]"
+                                      : "border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]"
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setKeys({ ...keys, [qNum]: opt })}
+                                    title={
                                       isCorrect
-                                        ? "border-sage-border bg-sage-ghost/50 ring-1 ring-sage/30 shadow-sm"
-                                        : "border-border-default bg-surface-overlay hover:border-border-emphasis"
+                                        ? `Choice ${opt} is the active answer key`
+                                        : `Set ${opt} as answer key`
+                                    }
+                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                                      isCorrect
+                                        ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                        : "border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                                     }`}
                                   >
-                                    <button
-                                      type="button"
-                                      onClick={() => setKeys({ ...keys, [qNum]: opt })}
-                                      title={
-                                        isCorrect
-                                          ? "Currently correct Answer Key"
-                                          : `Click to set ${opt} as Answer Key`
-                                      }
-                                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer ${
-                                        isCorrect
-                                          ? "bg-sage text-white shadow-sm ring-2 ring-sage/40"
-                                          : "bg-surface-muted text-text-muted hover:bg-sage/20 hover:text-sage"
-                                      }`}
-                                    >
-                                      {opt}
-                                    </button>
-                                    <input
-                                      type="text"
-                                      placeholder={`Choice ${opt}`}
-                                      value={(q[field] as string) || ""}
-                                      onChange={(e) =>
-                                        setQuestionsData({
-                                          ...questionsData,
-                                          [qNum]: { ...q, [field]: e.target.value },
-                                        })
-                                      }
-                                      className="w-full bg-transparent text-xs text-text-primary focus:outline-none"
-                                    />
-                                    {isCorrect ? (
-                                      <span className="flex items-center gap-1 text-[10px] text-sage font-bold px-2 py-0.5 rounded-md bg-sage/15 whitespace-nowrap border border-sage-border">
-                                        <CheckCircle2 className="h-3 w-3" />
-                                        Key
-                                      </span>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        onClick={() => setKeys({ ...keys, [qNum]: opt })}
-                                        className="text-[10px] text-text-muted hover:text-sage font-medium whitespace-nowrap px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-sage-ghost cursor-pointer"
-                                        title={`Mark choice ${opt} as the correct answer key`}
-                                      >
-                                        Set key
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
+                                    {opt}
+                                  </button>
+                                  <input
+                                    type="text"
+                                    placeholder={`Choice ${opt}`}
+                                    value={(q[field] as string) || ""}
+                                    onChange={(e) =>
+                                      setQuestionsData({
+                                        ...questionsData,
+                                        [qNum]: { ...q, [field]: e.target.value },
+                                      })
+                                    }
+                                    className="w-full bg-transparent text-xs text-[#111111] dark:text-[#FAFAFA] focus:outline-none"
+                                  />
+                                </div>
+                              );
+                            })}
                           </div>
 
-                          {/* Explanation */}
+                          {/* Optional Explanation */}
                           <div>
                             <input
                               type="text"
-                              placeholder="Reviewer explanation / notes (shown to students when reviewing their score)..."
+                              placeholder="Reviewer explanation / hint (optional)..."
                               value={q.explanation || ""}
                               onChange={(e) =>
                                 setQuestionsData({
@@ -1605,7 +1634,7 @@ export default function TeacherExamsPage() {
                                   [qNum]: { ...q, explanation: e.target.value },
                                 })
                               }
-                              className="w-full rounded-xl border border-dashed border-border-emphasis bg-surface-overlay px-3 py-1.5 text-xs text-text-muted focus:text-text-primary focus:border-tan focus:outline-none"
+                              className="w-full rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs text-[#525252] dark:text-[#A1A1AA] focus:text-[#111111] dark:focus:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1718,22 +1747,26 @@ export default function TeacherExamsPage() {
             )}
 
             {/* ── Blank Bubble Sheet Download Card ─────────────── */}
-            <div className="mb-8 rounded-2xl border border-steel-border bg-steel-ghost p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="mb-8 rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-steel-ghost shrink-0">
-                  <Printer className="h-5 w-5 text-steel" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] shrink-0">
+                  <Printer className="h-5 w-5 text-neutral-500" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-text-primary">Blank OMR Bubble Sheet</h3>
-                  <p className="text-xs text-text-muted mt-0.5">
+                  <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                    Blank OMR Bubble Sheet
+                  </h3>
+                  <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
                     Download a blank answer sheet to print and distribute. Students shade bubbles by hand, then you scan it.
                   </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <label className="text-xs text-text-muted">No. of Questions:</label>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <label className="font-mono text-[11px] text-[#525252] dark:text-[#A1A1AA]">
+                      No. of Questions:
+                    </label>
                     <select
                       value={blankQuestions}
                       onChange={(e) => setBlankQuestions(Number(e.target.value))}
-                      className="rounded-lg border border-border-emphasis bg-surface-overlay px-2 py-1 text-xs text-text-primary focus:border-steel focus:outline-none"
+                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2.5 py-1 font-mono text-xs text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
                     >
                       {[10, 20, 25, 30, 40, 50].map((n) => (
                         <option key={n} value={n}>{n} questions</option>
@@ -1745,12 +1778,12 @@ export default function TeacherExamsPage() {
               <button
                 onClick={openPreview}
                 disabled={previewLoading}
-                className="flex items-center justify-center gap-2 rounded-xl bg-steel px-5 py-2.5 text-xs font-bold text-white hover:bg-steel-light transition-colors shrink-0 sm:self-center disabled:opacity-60"
+                className="flex items-center justify-center gap-2 rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] px-4 py-2 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0 sm:self-center disabled:opacity-60 cursor-pointer"
               >
                 {previewLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin text-neutral-500" />
                 ) : (
-                  <Printer className="h-4 w-4" />
+                  <Printer className="h-4 w-4 text-neutral-500" />
                 )}
                 {previewLoading ? "Loading..." : "Preview & Download"}
               </button>
@@ -1838,18 +1871,18 @@ export default function TeacherExamsPage() {
                   return (
                     <div
                       key={exam.id}
-                      className="glass-card glass-card-hover rounded-2xl p-6 border border-border-default flex flex-col justify-between group transition-all"
+                      className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 flex flex-col justify-between group hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors"
                     >
                       <div>
                         {/* Header: Title and Delete */}
                         <div className="flex items-start justify-between gap-3 mb-2">
-                          <h3 className="text-base font-bold text-text-primary group-hover:text-tan-light transition-colors leading-snug">
+                          <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] leading-snug">
                             {exam.title}
                           </h3>
                           {isOwner && (
                             <button
                               onClick={() => setExamToDelete(exam)}
-                              className="text-text-muted hover:text-burgundy-light hover:bg-burgundy-ghost rounded-lg transition-colors p-1.5 shrink-0"
+                              className="text-neutral-400 hover:text-rose-600 hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] rounded-md transition-colors p-1.5 shrink-0 cursor-pointer"
                               title="Delete Exam"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -1857,14 +1890,14 @@ export default function TeacherExamsPage() {
                           )}
                         </div>
 
-                        {/* Exam specs */}
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted mb-3">
-                          <span className="font-semibold text-text-secondary">{exam.total_questions} Questions</span>
-                          <span>•</span>
-                          <span className="text-sage font-mono font-medium">{exam.answer_keys.length} Keys Configured</span>
-                          <span>•</span>
-                          <span className={questionCount > 0 ? "text-tan font-medium" : "text-text-faint"}>
-                            {questionCount > 0 ? `${questionCount} Questions in Reviewer` : "No Prompts Yet"}
+                        {/* Uniform Monochrome Monospace Exam Specs */}
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#525252] dark:text-[#A1A1AA] tabular-nums mb-3">
+                          <span>{exam.total_questions} Questions</span>
+                          <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                          <span>{exam.answer_keys.length} Keys Configured</span>
+                          <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                          <span>
+                            {questionCount > 0 ? `${questionCount} in Reviewer` : "No Prompts Yet"}
                           </span>
                         </div>
 
@@ -1872,20 +1905,20 @@ export default function TeacherExamsPage() {
                         {(exam.has_time_limit || exam.shuffle_questions || exam.shuffle_options) && (
                           <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
                             {exam.has_time_limit && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-steel/15 text-steel-light border border-steel-border">
-                                <Timer className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                                <Timer className="h-3 w-3 text-neutral-400" />
                                 {exam.time_limit_minutes || 60}m Timer
                               </span>
                             )}
                             {exam.shuffle_questions && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-tan-ghost text-tan border border-tan-border">
-                                <Shuffle className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                                <Shuffle className="h-3 w-3 text-neutral-400" />
                                 Rumbled Questions
                               </span>
                             )}
                             {exam.shuffle_options && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sage-ghost text-sage border border-sage-border">
-                                <BookOpen className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] font-mono text-[10px] font-medium text-[#525252] dark:text-[#A1A1AA]">
+                                <BookOpen className="h-3 w-3 text-neutral-400" />
                                 Scrambled Keys
                               </span>
                             )}
@@ -1893,8 +1926,8 @@ export default function TeacherExamsPage() {
                         )}
 
                         {/* Class Administration Notice */}
-                        <div className="flex items-center gap-2.5 rounded-xl bg-surface-base p-2.5 border border-border-default text-xs text-text-muted my-3">
-                          <School className="h-4 w-4 text-tan shrink-0" />
+                        <div className="flex items-center gap-2.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] p-2.5 border border-[#E5E5E5] dark:border-[#27272A] text-xs text-[#525252] dark:text-[#A1A1AA] my-3">
+                          <School className="h-4 w-4 text-neutral-400 shrink-0" />
                           <span className="text-[11px] leading-tight">
                             To activate web quiz or release grades, assign this exam to your class in <strong>Class Sections</strong>.
                           </span>
@@ -1902,27 +1935,27 @@ export default function TeacherExamsPage() {
                       </div>
 
                       {/* Action buttons */}
-                      <div className="mt-4 space-y-2 pt-3 border-t border-border-default">
+                      <div className="mt-4 space-y-2 pt-3 border-t border-[#E5E5E5] dark:border-[#27272A]">
                         {isOwner && (
                           <div className="space-y-2">
                             <div className="grid grid-cols-2 gap-2">
                               {/* Edit / View Answer Keys */}
                               <button
                                 onClick={() => openEditBuilder(exam, "keys")}
-                                className="flex items-center justify-center gap-1.5 rounded-xl border border-border-default bg-surface-overlay py-2 text-xs font-semibold text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                 title="Edit answer keys"
                               >
-                                <KeyRound className="h-3.5 w-3.5 text-tan" />
+                                <KeyRound className="h-3.5 w-3.5 text-neutral-500" />
                                 Edit Keys
                               </button>
 
-                              {/* Questionnaire Modal Button */}
+                              {/* Open Full-Page Editor directly on Tab 2 (Questionnaire & Reviewer) */}
                               <button
-                                onClick={() => openQuestionnaireModal(exam)}
-                                className="flex items-center justify-center gap-1.5 rounded-xl border border-steel-border bg-steel/15 py-2 text-xs font-bold text-tan-light hover:bg-steel/25 transition-all cursor-pointer"
+                                onClick={() => openEditBuilder(exam, "questions")}
+                                className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                                 title="Edit questionnaire"
                               >
-                                <BookOpen className="h-3.5 w-3.5" />
+                                <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                                 Questionnaire
                               </button>
                             </div>
@@ -1933,9 +1966,9 @@ export default function TeacherExamsPage() {
                                 setBlankQuestions(exam.total_questions);
                                 openPreview();
                               }}
-                              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle py-1.5 text-[11px] font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                              className="w-full flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                             >
-                              <Printer className="h-3.5 w-3.5" />
+                              <Printer className="h-3.5 w-3.5 text-neutral-500" />
                               Preview Bubble Sheet ({exam.total_questions} Questions)
                             </button>
                           </div>
@@ -1971,352 +2004,7 @@ export default function TeacherExamsPage() {
         )}
       </main>
 
-      {/* ── Dedicated Questionnaire Editor Modal ────────────────── */}
-      {questionnaireExam && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-          onClick={handleRequestCloseQuestionnaire}
-        >
-          <div
-            className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-lg w-full max-w-4xl max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border-default shrink-0">
-              <div>
-                <div className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-tan" />
-                  <h2 className="text-lg font-bold text-text-primary">
-                    Questionnaire & Reviewer: {questionnaireExam.title}
-                  </h2>
-                </div>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Write question prompts, multiple-choice choices, study explanations, and select correct answer keys.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuickImportContext("questionnaire");
-                    setIsQuickImportOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 rounded-xl border border-steel-border bg-steel-ghost px-3.5 py-1.5 text-xs font-bold text-steel hover:bg-steel/20 transition-all cursor-pointer shadow-sm"
-                  title="Paste questionnaire text with answer keys to auto-fill"
-                >
-                  <ClipboardList className="h-3.5 w-3.5" />
-                  Paste / Quick Import
-                </button>
-
-                <button
-                  onClick={handleRequestCloseQuestionnaire}
-                  className="rounded-xl bg-surface-subtle p-2 text-text-secondary hover:bg-surface-muted hover:text-text-primary transition-colors cursor-pointer"
-                  title="Close questionnaire"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Filter & Progress Bar */}
-            <div className="flex items-center justify-between px-6 py-3 bg-surface-base border-b border-border-default shrink-0">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-text-muted font-medium">Filter:</span>
-                <button
-                  onClick={() => setQuestionFilter("all")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                    questionFilter === "all"
-                      ? "bg-steel text-white"
-                      : "bg-surface-overlay text-text-secondary"
-                  }`}
-                >
-                  All ({questionnaireList.length})
-                </button>
-                <button
-                  onClick={() => setQuestionFilter("missing")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                    questionFilter === "missing"
-                      ? "bg-steel text-white"
-                      : "bg-surface-overlay text-text-secondary"
-                  }`}
-                >
-                  Missing Question ({questionnaireList.filter((q) => !q.question_text?.trim()).length})
-                </button>
-                <button
-                  onClick={() => setQuestionFilter("completed")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                    questionFilter === "completed"
-                      ? "bg-steel text-white"
-                      : "bg-surface-overlay text-text-secondary"
-                  }`}
-                >
-                  Question Ready ({questionnaireList.filter((q) => q.question_text?.trim()).length})
-                </button>
-              </div>
-
-              {questionnaireSuccess && (
-                <div className="flex items-center gap-1.5 text-xs text-sage font-semibold animate-pulse">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>{questionnaireSuccess}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Questionnaire Questions List */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              {loadingQuestionnaire ? (
-                <SkeletonQuestionnaireList count={4} />
-              ) : (
-                questionnaireList
-                  .filter((q) => {
-                    if (questionFilter === "missing") return !q.question_text?.trim();
-                    if (questionFilter === "completed") return !!q.question_text?.trim();
-                    return true;
-                  })
-                  .map((q) => {
-                    const correctKey = questionnaireKeys[q.question_number] || "A";
-
-                    return (
-                      <div
-                        key={q.question_number}
-                        className="rounded-2xl border border-border-default bg-surface-base p-4 space-y-3.5 hover:border-border-emphasis transition-colors"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-default/60">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-text-secondary">
-                              Question #{q.question_number}
-                            </span>
-                            {(() => {
-                              const hasPrompt = !!q.question_text?.trim();
-                              const hasChoices = !!(
-                                q.option_a?.trim() ||
-                                q.option_b?.trim() ||
-                                q.option_c?.trim() ||
-                                q.option_d?.trim()
-                              );
-                              if (hasPrompt && hasChoices) {
-                                return (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-ghost text-sage border border-sage-border">
-                                    <CheckCircle2 className="h-2.5 w-2.5" />
-                                    Question Ready
-                                  </span>
-                                );
-                              }
-                              if (hasPrompt) {
-                                return (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-tan-ghost text-tan border border-tan-border">
-                                    <CheckCircle2 className="h-2.5 w-2.5" />
-                                    Question Added
-                                  </span>
-                                );
-                              }
-                              return (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-muted text-text-muted">
-                                  No Question Yet
-                                </span>
-                              );
-                            })()}
-                          </div>
-
-                          {/* Quick Answer Key Picker for this question */}
-                          <div className="flex items-center gap-1.5 bg-surface-overlay px-2 py-1 rounded-xl border border-border-default">
-                            <span className="text-[11px] font-semibold text-text-muted flex items-center gap-1 mr-0.5">
-                              <KeyRound className="h-3 w-3 text-sage" />
-                              Answer Key:
-                            </span>
-                            {(["A", "B", "C", "D"] as const).map((opt) => {
-                              const isSelected = correctKey === opt;
-                              return (
-                                <button
-                                  type="button"
-                                  key={opt}
-                                  onClick={() =>
-                                    setQuestionnaireKeys((prev) => ({
-                                      ...prev,
-                                      [q.question_number]: opt,
-                                    }))
-                                  }
-                                  title={`Select ${opt} as correct answer for Question ${q.question_number}`}
-                                  className={`h-6 w-6 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                                    isSelected
-                                      ? "bg-sage text-white shadow-md shadow-sage/30 scale-105 ring-2 ring-sage/40"
-                                      : "bg-surface-base text-text-muted hover:bg-surface-subtle hover:text-text-primary"
-                                  }`}
-                                >
-                                  {opt}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Question Text */}
-                        <div>
-                          <label className="block text-[11px] font-medium text-text-muted mb-1">
-                            Question Prompt
-                          </label>
-                          <textarea
-                            rows={2}
-                            placeholder={`e.g. What is the powerhouse of the cell?`}
-                            value={q.question_text || ""}
-                            onChange={(e) => {
-                              const updated = questionnaireList.map((item) =>
-                                item.question_number === q.question_number
-                                  ? { ...item, question_text: e.target.value }
-                                  : item
-                              );
-                              setQuestionnaireList(updated);
-                            }}
-                            className="w-full rounded-xl border border-border-emphasis bg-surface-overlay px-3 py-2 text-xs text-text-primary focus:border-steel focus:outline-none"
-                          />
-                        </div>
-
-                        {/* Options A - D */}
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-[11px] font-medium text-text-muted">
-                              Choices (Click letter or Key pill to set correct answer)
-                            </label>
-                            <span className="text-[10px] text-text-muted font-mono">
-                              Correct Key: <strong className="text-sage">{correctKey}</strong>
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            {(["A", "B", "C", "D"] as const).map((opt) => {
-                              const field = `option_${opt.toLowerCase()}` as keyof QuestionItem;
-                              const isCorrect = correctKey === opt;
-
-                              return (
-                                <div
-                                  key={opt}
-                                  className={`group flex items-center gap-2 rounded-xl border p-2 transition-all ${
-                                    isCorrect
-                                      ? "border-sage-border bg-sage-ghost/50 ring-1 ring-sage/30 shadow-sm"
-                                      : "border-border-default bg-surface-overlay hover:border-border-emphasis"
-                                  }`}
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setQuestionnaireKeys((prev) => ({
-                                        ...prev,
-                                        [q.question_number]: opt,
-                                      }))
-                                    }
-                                    title={
-                                      isCorrect
-                                        ? "Currently correct Answer Key"
-                                        : `Click to set ${opt} as Answer Key`
-                                    }
-                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer ${
-                                      isCorrect
-                                        ? "bg-sage text-white shadow-sm ring-2 ring-sage/40"
-                                        : "bg-surface-muted text-text-muted hover:bg-sage/20 hover:text-sage"
-                                    }`}
-                                  >
-                                    {opt}
-                                  </button>
-                                  <input
-                                    type="text"
-                                    placeholder={`Choice ${opt}`}
-                                    value={(q[field] as string) || ""}
-                                    onChange={(e) => {
-                                      const updated = questionnaireList.map((item) =>
-                                        item.question_number === q.question_number
-                                          ? { ...item, [field]: e.target.value }
-                                          : item
-                                      );
-                                      setQuestionnaireList(updated);
-                                    }}
-                                    className="w-full bg-transparent text-xs text-text-primary focus:outline-none"
-                                  />
-                                  {isCorrect ? (
-                                    <span className="flex items-center gap-1 text-[10px] text-sage font-bold px-2 py-0.5 rounded-md bg-sage/15 whitespace-nowrap border border-sage-border">
-                                      <CheckCircle2 className="h-3 w-3" />
-                                      Key
-                                    </span>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setQuestionnaireKeys((prev) => ({
-                                          ...prev,
-                                          [q.question_number]: opt,
-                                        }))
-                                      }
-                                      className="text-[10px] text-text-muted hover:text-sage font-medium whitespace-nowrap px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-sage-ghost cursor-pointer"
-                                      title={`Mark choice ${opt} as the correct answer key`}
-                                    >
-                                      Set key
-                                    </button>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Explanation Note */}
-                        <div>
-                          <label className="block text-[11px] font-medium text-text-muted mb-1">
-                            Reviewer Explanation / Hint (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Why is this the correct answer? Explain to help students review..."
-                            value={q.explanation || ""}
-                            onChange={(e) => {
-                              const updated = questionnaireList.map((item) =>
-                                item.question_number === q.question_number
-                                  ? { ...item, explanation: e.target.value }
-                                  : item
-                              );
-                              setQuestionnaireList(updated);
-                            }}
-                            className="w-full rounded-xl border border-dashed border-border-emphasis bg-surface-overlay px-3 py-1.5 text-xs text-text-muted focus:text-text-primary focus:border-tan focus:outline-none"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-border-default shrink-0 bg-surface-base">
-              <div className="flex items-center gap-2 text-xs text-text-muted">
-                <span>
-                  {questionnaireList.filter((q) => q.question_text?.trim()).length} of {questionnaireList.length} questions configured
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleRequestCloseQuestionnaire}
-                  className="rounded-xl border border-border-emphasis bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-muted cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  type="button"
-                  disabled={savingQuestionnaire}
-                  onClick={handleSaveQuestionnaire}
-                  className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-white shadow-md shadow-steel/20 hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
-                >
-                  {savingQuestionnaire ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4" />
-                  )}
-                  Save Questionnaire
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Questionnaire editing is unified into the full-page 2-tab builder above */}
 
       {/* Discard Questionnaire Changes Confirmation Modal */}
       <ConfirmModal
