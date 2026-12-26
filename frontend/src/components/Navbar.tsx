@@ -406,11 +406,11 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
       {/* Logout Confirmation Dialog */}
       <ConfirmModal
         isOpen={logoutModalOpen}
-        title="Sign Out Confirmation"
-        message="Are you sure you want to sign out of your account?"
+        title="Sign out of Evalo?"
+        message="You will be returned to the sign-in screen. Any unsaved changes on this page may be lost."
         confirmText="Sign Out"
-        cancelText="Stay Logged In"
-        variant="danger"
+        cancelText="Cancel"
+        variant="default"
         onConfirm={() => {
           setLogoutModalOpen(false);
           logout();

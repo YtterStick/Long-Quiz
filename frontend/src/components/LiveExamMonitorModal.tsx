@@ -510,6 +510,20 @@ export function LiveExamMonitorModal({
     });
   }, [data?.students, searchQuery, statusFilter]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const totalStudentsCount = data?.total_students || 1;
@@ -519,8 +533,16 @@ export function LiveExamMonitorModal({
   const offlinePercent = Math.max(0, 100 - inLobbyPercent - takingPercent - submittedPercent);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-5xl rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] shadow-lg flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-2 sm:p-4 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="w-full max-w-5xl rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-xl flex flex-col max-h-[94vh] overflow-hidden animate-in fade-in zoom-in-95 transition-all"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* ── Top Header ─────────────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 px-4 py-3.5 sm:p-5 border-b border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#09090B] shrink-0">
           <div className="min-w-0">

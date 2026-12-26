@@ -3174,7 +3174,7 @@ export default function TeacherSectionsPage() {
 
                 {/* Floating Bulk-Action Bar */}
                 {selectedDirIds.size > 0 && (
-                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-2xl border border-border-emphasis bg-surface-overlay/95 backdrop-blur-xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
+                  <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-3xl rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113]/95 backdrop-blur-xl px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in slide-in-from-bottom-3">
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-steel text-white px-2.5 py-0.5 text-xs font-bold">
                         {selectedDirIds.size} selected
@@ -3243,8 +3243,8 @@ export default function TeacherSectionsPage() {
 
       {/* Modal: Student Info & Management (Clicking any student) */}
       {selectedStudentDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay/95 p-6 shadow-lg backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-lg rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113]/95 p-6 shadow-lg backdrop-blur-2xl space-y-5 animate-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-start justify-between border-b border-border-default pb-4">
               <div className="flex items-center gap-3.5">
@@ -3555,7 +3555,7 @@ export default function TeacherSectionsPage() {
       {/* Modal: Enroll Registered Student into Current Section */}
       {isEnrollExistingOpen && selectedSection && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
           onClick={() => setIsEnrollExistingOpen(false)}
         >
           <div
@@ -3733,8 +3733,8 @@ export default function TeacherSectionsPage() {
 
       {/* Modal: Register Student (New Account) */}
       {isAddStudentOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-md rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Register Student</h2>
             <p className="text-xs text-text-muted mb-5">
               Create a student account or enroll an existing global account. Assign their student ID with static prefix <strong className="text-tan">02000</strong> and 6-digit OMR bubble digit.
@@ -3905,8 +3905,8 @@ export default function TeacherSectionsPage() {
 
       {/* Modal: Create Section */}
       {isCreateSectionOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-md rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-6 shadow-lg">
             <h2 className="text-lg font-bold text-text-primary mb-2">Create Section</h2>
             <p className="text-xs text-text-muted mb-5">
               Specify the section name and course subject.
@@ -3965,8 +3965,8 @@ export default function TeacherSectionsPage() {
 
       {/* Excel / CSV Bulk Upload Modal */}
       {isCsvUploadOpen && selectedSection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-6 shadow-lg space-y-4 animate-in fade-in zoom-in-95 my-8">
             <div className="flex items-start justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border">
@@ -4174,8 +4174,8 @@ export default function TeacherSectionsPage() {
       />
       {/* Assign Exam to Section Modal */}
       {isAssignExamOpen && selectedSection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in">
-          <div className="w-full max-w-xl rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in">
+          <div className="w-full max-w-xl rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-6 shadow-lg space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">Assign Exam to {selectedSection.name}</h2>
@@ -4317,7 +4317,7 @@ export default function TeacherSectionsPage() {
 
       {/* ── MODAL: EDIT SECTION & SUBJECT ─────────────────────── */}
       {editingSection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">
@@ -4402,7 +4402,7 @@ export default function TeacherSectionsPage() {
 
       {/* ── MODAL: EDIT STUDENT NAME & DETAILS ─────────────────── */}
       {editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-2xl border border-border-default bg-surface-raised p-6 shadow-lg space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-border-default pb-3">
               <div className="flex items-center gap-2.5">

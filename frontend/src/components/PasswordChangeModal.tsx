@@ -25,6 +25,7 @@ import {
   DEFAULT_TEACHER_AVATAR_CONFIG,
 } from "@/types/avatar";
 import { checkSensitiveMotto } from "@/lib/content-filter";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 interface PasswordChangeModalProps {
   isOpen: boolean;
@@ -218,37 +219,22 @@ export function PasswordChangeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-lg rounded-2xl border border-border-emphasis bg-surface-overlay p-6 shadow-md relative max-h-[92vh] overflow-y-auto">
-        {!forced && onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-5 right-5 p-1.5 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
-            aria-label="Close settings modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-
-        {/* Modal Header */}
-        <div className="flex items-center gap-3 border-b border-border-default pb-4 mb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border">
-            {activeTab === "profile" && !forced ? <User className="h-5 w-5" /> : <KeyRound className="h-5 w-5" />}
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-text-primary">
-              {forced ? "First-Time Password Change Required" : "Account Settings & Profile"}
-            </h2>
-            <p className="text-xs text-text-muted">
-              {forced
-                ? "For security reasons, you must set a new password before accessing your dashboard."
-                : activeTab === "profile"
-                ? "Manage your institutional identity, student character, and motto."
-                : "Manage your account security and password."}
-            </p>
-          </div>
-        </div>
+    <ModalShell
+      isOpen={isOpen}
+      onClose={() => {
+        if (!forced && onClose) onClose();
+      }}
+      disableDismiss={forced || loading}
+      maxWidth="lg"
+      title={forced ? "First-Time Password Change Required" : "Account Settings & Profile"}
+      subtitle={
+        forced
+          ? "For security reasons, you must set a new password before accessing your dashboard."
+          : activeTab === "profile"
+          ? "Manage your institutional identity and profile."
+          : "Manage your account security and password."
+      }
+    >
 
         {/* Tab switch bar only for ADMIN accounts (Teacher/Student use Microsoft SSO) */}
         {!forced && user?.role === "ADMIN" && (
@@ -540,7 +526,7 @@ export function PasswordChangeModal({
               <button
                 type="submit"
                 disabled={loading || success}
-                className="w-1/2 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-opacity disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -554,7 +540,6 @@ export function PasswordChangeModal({
             </div>
           </form>
         )}
-      </div>
-    </div>
+    </ModalShell>
   );
 }
