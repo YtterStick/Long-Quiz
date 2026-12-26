@@ -228,7 +228,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
             {/* Student Desktop Navigation Links */}
             {user.role === "STUDENT" && (
-              <nav className="hidden md:inline-flex items-center gap-0.5 ml-6">
+              <nav className="hidden md:inline-flex items-center gap-5 ml-7">
                 {studentNav.map((item) => {
                   const isReviewerRoute = pathname.startsWith("/student/reviewer");
                   const isActive = isReviewerRoute
@@ -252,13 +252,19 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                           window.history.pushState({}, "", url);
                         }
                       }}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors select-none cursor-pointer ${
+                      className={`flex h-14 items-center gap-2 border-b-2 text-xs whitespace-nowrap transition-colors select-none cursor-pointer ${
                         isActive
-                          ? "bg-surface-subtle text-text-primary font-semibold"
-                          : "text-text-muted hover:text-text-primary hover:bg-surface-subtle/60"
+                          ? "border-[#111111] text-[#111111] font-semibold dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                          : "border-transparent text-[#525252] hover:text-[#111111] font-medium dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                       }`}
                     >
-                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-sage" : "text-text-muted"}`} />
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? "text-[#111111] dark:text-[#FAFAFA]"
+                            : "text-neutral-500 dark:text-neutral-400"
+                        }`}
+                      />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -269,18 +275,14 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
           {/* Right Controls: Notification Bell & User Profile */}
           <div className="flex items-center gap-2">
-            {user.role !== "TEACHER" && <ThemeToggle />}
+            {user.role !== "TEACHER" && user.role !== "STUDENT" && <ThemeToggle />}
             {user.role === "STUDENT" && <StudentNotificationBell />}
 
             {/* User Profile Dropdown */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className={`flex items-center gap-2 border px-2.5 py-1.5 transition-colors focus:outline-none cursor-pointer ${
-                  user.role === "TEACHER"
-                    ? "rounded-md border-[#E5E5E5] bg-white hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#111113] dark:hover:bg-[#18181B]"
-                    : "rounded-lg border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis"
-                }`}
+                className="flex items-center gap-2 rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1.5 hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#111113] dark:hover:bg-[#18181B] transition-colors focus:outline-none cursor-pointer"
               >
                 <UserAvatar
                   name={toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`) || user.username}
@@ -295,6 +297,10 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                 {user.role === "TEACHER" ? (
                   <span className="hidden sm:inline-flex rounded border border-[#E5E5E5] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
                     FACULTY
+                  </span>
+                ) : user.role === "STUDENT" ? (
+                  <span className="hidden sm:inline-flex rounded border border-[#E5E5E5] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                    STUDENT
                   </span>
                 ) : (
                   <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>

@@ -114,18 +114,20 @@ export function ConfirmModal({
 
   const badgeTone = {
     danger:
-      "bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30",
-    primary: "bg-steel-ghost text-steel border-steel-border",
+      "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60",
+    primary:
+      "bg-[#FAFAFA] dark:bg-[#18181B] text-[#111111] dark:text-[#FAFAFA] border-[#E5E5E5] dark:border-[#27272A]",
     warning:
-      "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+      "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/60",
   }[variant];
 
   const confirmButtonTone = {
     danger:
-      "bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 text-white shadow-red-600/25",
-    primary: "bg-steel hover:bg-steel-light text-white shadow-steel/20",
+      "bg-rose-600 hover:bg-rose-700 text-white",
+    primary:
+      "bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] text-white dark:text-[#111111]",
     warning:
-      "bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 text-white shadow-amber-600/20",
+      "bg-amber-600 hover:bg-amber-700 text-white",
   }[variant];
 
   const subtitleLabel =
@@ -148,14 +150,14 @@ export function ConfirmModal({
       }}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-border-emphasis bg-surface-raised shadow-lg animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-lg animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-3.5 px-6 pt-6 pb-4">
+        <div className="flex items-start justify-between gap-3.5 px-6 pt-5 pb-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${badgeTone}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border ${badgeTone}`}
             >
               {isDeleteOrRemove && variant === "danger" ? (
                 <Trash2 className="h-5 w-5" />
@@ -247,12 +249,12 @@ export function ConfirmModal({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="flex items-center gap-3 border-t border-border-default bg-surface-subtle/40 px-6 py-4">
+        <div className="flex items-center gap-2.5 border-t border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#09090B] px-6 py-3.5">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 min-h-11 rounded-2xl border border-border-emphasis bg-surface-raised px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-4 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {cancelText}
           </button>
@@ -260,7 +262,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`flex-1 min-h-11 flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait ${confirmButtonTone}`}
+            className={`flex-1 flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait ${confirmButtonTone}`}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />

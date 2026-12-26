@@ -113,23 +113,23 @@ C | 2. B`;
       onClick={onClose}
     >
       <div
-        className="relative flex flex-col bg-surface-overlay border border-border-emphasis rounded-2xl shadow-lg w-full max-w-5xl max-h-[92vh] overflow-hidden"
+        className="relative flex flex-col bg-white dark:bg-[#111113] border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg w-full max-w-5xl max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-default shrink-0 bg-surface-base">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 shrink-0 bg-[#FAFAFA] dark:bg-[#09090B]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage-ghost border border-sage-border text-sage">
-              <ClipboardList className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white dark:bg-[#111113] border border-neutral-200 dark:border-neutral-800 text-neutral-500">
+              <ClipboardList className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-                Quick Import Questionnaire & Answer Keys
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-steel-ghost text-steel border border-steel-border">
+              <h2 className="font-display text-base sm:text-lg font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                Quick Import Questionnaire &amp; Answer Keys
+                <span className="font-mono text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-neutral-500">
                   Auto-Parser
                 </span>
               </h2>
-              <p className="text-xs text-text-muted mt-0.5">
+              <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
                 Paste your question sheet with options and answer keys. The parser extracts prompts, choices A–D, topics, and keys automatically.
               </p>
             </div>
@@ -137,7 +137,7 @@ C | 2. B`;
 
           <button
             onClick={onClose}
-            className="rounded-xl bg-surface-subtle p-2 text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors cursor-pointer"
+            className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
             title="Close modal"
           >
             <X className="h-4 w-4" />
@@ -412,7 +412,7 @@ C | 2. B | 3. C | 4. B | 5. B`}
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border-emphasis bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+              className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-4 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -421,7 +421,7 @@ C | 2. B | 3. C | 4. B | 5. B`}
               type="button"
               onClick={handleApply}
               disabled={parseResult.total === 0}
-              className="flex items-center gap-2 rounded-xl gradient-bg-primary px-5 py-2 text-xs font-bold text-white shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <CheckCircle2 className="h-4 w-4" />
               {parseResult.total > 0

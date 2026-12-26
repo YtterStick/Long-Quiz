@@ -162,27 +162,26 @@ export function SectionGradebookModal({
       }}
     >
       <div
-        className="relative w-full max-w-5xl max-h-[94vh] rounded-2xl bg-surface-raised border border-border-default shadow-lg flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-5xl max-h-[94vh] rounded-lg bg-white dark:bg-[#111113] border border-neutral-200 dark:border-neutral-800 shadow-lg flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── Top Header ─────────────────────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6 border-b border-border-default/80 bg-surface-base shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#09090B] shrink-0">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="rounded-full bg-steel-ghost px-2.5 py-0.5 text-[11px] font-bold text-steel border border-steel-border">
+            <div className="flex items-center gap-2 flex-wrap mb-1.5">
+              <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                 Section: {sectionName}
               </span>
-              <span className="rounded-full bg-tan-ghost px-2.5 py-0.5 text-[11px] font-bold text-tan border border-tan-border">
+              <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                 Exam: {examTitle}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-text-primary flex items-center gap-2 truncate">
-              <FileSpreadsheet className="h-5 w-5 text-tan shrink-0" />
+            <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2 truncate">
+              <FileSpreadsheet className="h-5 w-5 text-neutral-500 shrink-0" />
               <span>Section Gradebook &amp; Attendance Records</span>
             </h2>
-            <p className="text-xs text-text-muted mt-1 leading-relaxed">
-              Complete roster for {sectionName} • {examTitle}. Students who didn&apos;t submit are marked as 0 with{" "}
-              <span className="text-burgundy-light font-bold">ABSENT</span> status.
+            <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-1 leading-relaxed">
+              Complete roster for {sectionName} · {examTitle}. Students who didn&apos;t submit are marked as 0 with ABSENT status.
             </p>
           </div>
 
@@ -192,12 +191,12 @@ export function SectionGradebookModal({
               type="button"
               onClick={handleExportExcel}
               disabled={exportingExcel || loading}
-              className="flex items-center gap-2 rounded-xl border border-sage-border bg-sage-ghost px-3.5 py-2 text-xs font-bold text-sage hover:bg-sage/20 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer disabled:opacity-50"
               title="Download official gradebook spreadsheet (.xlsx) with all students"
             >
               {exportingExcel ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-sage" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Exporting...</span>
                 </>
               ) : (
@@ -292,14 +291,14 @@ export function SectionGradebookModal({
           {/* Filter Bar & Search */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-base border border-border-default self-start">
+            <div className="flex items-center gap-1 p-0.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] border border-neutral-200 dark:border-neutral-800 self-start">
               <button
                 type="button"
                 onClick={() => setStatusFilter("ALL")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === "ALL"
-                    ? "bg-steel text-white shadow-xs font-bold"
-                    : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 All ({gradebook?.total_enrolled ?? 0})
@@ -307,10 +306,10 @@ export function SectionGradebookModal({
               <button
                 type="button"
                 onClick={() => setStatusFilter("GRADED")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === "GRADED"
-                    ? "bg-sage text-white font-bold shadow-xs"
-                    : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Graded ({gradebook?.graded_count ?? 0})

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { auth as authApi } from "@/lib/api";
 import { AlertCircle, ArrowRight, IdCard, Loader2, UserCheck } from "lucide-react";
+import { ExamIcon } from "@/components/ui/ExamIcon";
 
 export default function MicrosoftCallbackPage() {
   const router = useRouter();
@@ -100,27 +101,22 @@ export default function MicrosoftCallbackPage() {
   };
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-[#0D0C0E] vensa-iso-grid px-4 py-8 text-[#F2F2F2]">
-      <div className="w-full max-w-md bg-[#1A0B0B]/95 border border-white/15 border-t-2 border-t-[#E52521] p-7 sm:p-9">
-        <div className="flex items-center gap-2.5 mb-6">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3V21" stroke="#E52521" strokeWidth="1.8" />
-            <path d="M12 12L20 7.5" stroke="#E52521" strokeWidth="1.8" />
-            <path d="M12 12L4 16.5" stroke="#F2F2F2" strokeWidth="1.4" />
-            <circle cx="12" cy="12" r="2" fill="#E52521" />
-          </svg>
-          <span className="font-condensed text-xs font-bold uppercase tracking-[0.26em] text-[#F2F2F2]">
+    <main className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA] text-[#111111] dark:bg-[#09090B] dark:text-[#FAFAFA] px-4 py-8 antialiased">
+      <div className="w-full max-w-md rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-7 sm:p-9">
+        <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+          <ExamIcon className="h-6 w-6 shrink-0" />
+          <span className="font-display text-base font-bold tracking-[-0.02em]">
             Evalo
           </span>
         </div>
 
         {status === "loading" && (
           <div className="py-8 text-center space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin text-[#E52521] mx-auto" />
-            <h1 className="font-sans text-lg font-medium text-[#F2F2F2]">
+            <Loader2 className="h-6 w-6 animate-spin text-[#111111] dark:text-[#FAFAFA] mx-auto" />
+            <h1 className="font-display text-lg font-semibold text-[#111111] dark:text-[#FAFAFA]">
               Completing Microsoft Sign-In
             </h1>
-            <p className="font-condensed text-xs text-[#A8A8A8]">
+            <p className="font-mono text-xs text-[#525252] dark:text-[#A1A1AA]">
               Verifying your Microsoft account and role...
             </p>
           </div>
@@ -128,14 +124,14 @@ export default function MicrosoftCallbackPage() {
 
         {status === "error" && (
           <div className="space-y-4">
-            <div className="flex items-start gap-2.5 border border-[#E52521] bg-[#E52521]/10 p-3.5 text-xs text-[#ffb3b1]">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#E52521]" />
+            <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 text-xs text-rose-700 dark:text-rose-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMsg || "Unable to complete Microsoft sign-in."}</span>
             </div>
             <button
               type="button"
               onClick={() => router.replace("/login")}
-              className="w-full bg-[#E52521] hover:bg-[#c91e1a] py-3 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors cursor-pointer"
+              className="w-full rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-2.5 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer"
             >
               Back to Sign In
             </button>
@@ -144,43 +140,45 @@ export default function MicrosoftCallbackPage() {
 
         {status === "needs_id" && (
           <form onSubmit={handleCompleteWithId} className="space-y-4">
-            <div className="border border-white/15 bg-[#0D0C0E]/70 p-3.5 flex items-center gap-3">
-              <UserCheck className="h-5 w-5 text-[#E52521] shrink-0" />
+            <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-3.5 flex items-center gap-3">
+              <UserCheck className="h-4 w-4 text-neutral-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#F2F2F2] truncate">
+                <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
                   {msProfile?.name || `${msProfile?.first_name || ""} ${msProfile?.last_name || ""}`.trim()}
                 </p>
-                <p className="text-[11px] text-[#9A9A9A] font-mono truncate">{msProfile?.email}</p>
+                <p className="text-[11px] text-neutral-500 font-mono truncate">{msProfile?.email}</p>
               </div>
             </div>
 
             <div>
-              <h1 className="font-sans text-base font-medium text-[#F2F2F2]">Confirm Your Student ID</h1>
-              <p className="font-condensed text-xs text-[#A8A8A8] mt-1">
-                We couldn&apos;t auto-detect your Student ID from your Microsoft email. Enter your 6-digit or 11-digit (<code className="font-mono text-[#F2F2F2]">02000...</code>) Student ID once to link your account.
+              <h1 className="font-display text-base font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                Confirm Your Student ID
+              </h1>
+              <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-1 leading-relaxed">
+                We couldn&apos;t auto-detect your Student ID from your Microsoft email. Enter your 6-digit or 11-digit (<code className="font-mono text-[#111111] dark:text-[#FAFAFA]">02000...</code>) Student ID once to link your account.
               </p>
             </div>
 
             {errorMsg && (
-              <div className="flex items-start gap-2 border border-[#E52521] bg-[#E52521]/10 p-3 text-xs text-[#ffb3b1]">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#E52521]" />
+              <div className="flex items-start gap-2 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             <div>
-              <label className="block font-condensed text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 mb-1.5">
+              <label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] mb-1.5">
                 Student ID
               </label>
               <div className="relative">
-                <IdCard className="absolute left-3.5 top-3 h-4 w-4 text-white/40" />
+                <IdCard className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
                 <input
                   type="text"
                   required
                   value={studentIdInput}
                   onChange={(e) => setStudentIdInput(e.target.value)}
                   placeholder="e.g. 02000100001 or 100001"
-                  className="w-full rounded-none border border-white/20 bg-[#0D0C0E]/80 py-2.5 pl-10 pr-4 font-mono text-sm text-[#F2F2F2] placeholder:text-white/30 focus:border-[#E52521] focus:outline-none"
+                  className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] py-2 pl-9 pr-3 font-mono text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
                 />
               </div>
             </div>
@@ -188,7 +186,7 @@ export default function MicrosoftCallbackPage() {
             <button
               type="submit"
               disabled={submittingId || !studentIdInput.trim()}
-              className="flex w-full items-center justify-center gap-2 bg-[#E52521] hover:bg-[#c91e1a] py-3 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-white transition-colors disabled:opacity-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-2.5 text-xs font-semibold text-white dark:text-[#111111] transition-colors disabled:opacity-50 cursor-pointer"
             >
               {submittingId ? (
                 <>

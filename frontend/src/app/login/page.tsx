@@ -8,6 +8,7 @@ import { auth as authApi } from "@/lib/api";
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { SkeletonDashboardPage } from "@/components/ui/Skeleton";
 import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
+import { ExamIcon } from "@/components/ui/ExamIcon";
 
 export default function LoginPage() {
   const { user, loading } = useAuth();
@@ -86,28 +87,35 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0C111A] text-[#F1F5F9] flex items-center justify-center px-6 py-24">
-      <main className="w-full max-w-md bg-[#161B24]/92 backdrop-blur-md border border-[#1E293B] border-t-2 border-t-[#3B82F6] p-8 sm:p-10 space-y-6">
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2 text-[#3B82F6]">
-            <ShieldCheck className="h-4 w-4" />
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
-              Microsoft 365 SSO
-            </span>
-          </div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#F1F5F9]">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] dark:bg-[#09090B] dark:text-[#FAFAFA] flex items-center justify-center px-6 py-20 antialiased">
+      <main className="w-full max-w-md rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-8 sm:p-10 space-y-6">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <ExamIcon className="h-7 w-7 shrink-0" />
+            <span className="font-display text-lg font-bold tracking-[-0.02em]">Evalo</span>
+          </Link>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] dark:text-[#A1A1AA]">
+            <ShieldCheck className="h-3.5 w-3.5 text-neutral-500" />
+            Microsoft 365 SSO
+          </span>
+        </div>
+
+        <div className="space-y-2 border-t border-[#E5E5E5] dark:border-[#27272A] pt-6">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#111111] dark:text-[#FAFAFA]">
             Sign In to Evalo
           </h1>
-          <p className="font-sans text-sm leading-relaxed text-[#CBD5E1]">
+          <p className="font-sans text-sm leading-relaxed text-[#525252] dark:text-[#A1A1AA]">
             Use your institutional{" "}
-            <span className="font-mono text-xs text-[#F1F5F9]">@fairview.sti.edu.ph</span>{" "}
+            <span className="font-mono text-xs text-[#111111] dark:text-[#FAFAFA]">
+              @fairview.sti.edu.ph
+            </span>{" "}
             Microsoft account. Faculty and students are routed automatically.
           </p>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2.5 border border-[#F87171] bg-[#F87171]/10 p-3 text-xs text-[#FCA5A5]">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#F87171]" />
+          <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -116,7 +124,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleMicrosoftSignIn}
           disabled={submitting}
-          className="group flex w-full items-center justify-center gap-3 bg-[#3B82F6] hover:bg-[#2563EB] py-3.5 px-5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors disabled:opacity-50 cursor-pointer"
+          className="group flex w-full items-center justify-center gap-2.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-3 px-5 text-xs font-semibold text-white dark:text-[#111111] transition-colors disabled:opacity-50 cursor-pointer"
         >
           {submitting ? (
             <>
@@ -132,8 +140,8 @@ export default function LoginPage() {
           )}
         </button>
 
-        <div className="border-t border-[#1E293B] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
-          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-[#F1F5F9] transition-colors">
+        <div className="border-t border-[#E5E5E5] dark:border-[#27272A] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] dark:text-[#A1A1AA]">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors">
             <ArrowLeft className="h-3 w-3" />
             Home
           </Link>

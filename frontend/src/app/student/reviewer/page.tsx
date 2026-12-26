@@ -157,46 +157,43 @@ export default function StudentReviewerPage() {
       <Navbar />
 
       <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4 sm:space-y-6">
-        {/* Streamlined Reviewer Header (NO WelcomeHero, NO Wardrobe clutter) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl sm:rounded-2xl bg-surface-raised border border-border-default shadow-xs">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        {/* Streamlined Reviewer Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg bg-white dark:bg-[#111113] border border-[#E5E5E5] dark:border-[#27272A]">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/student/dashboard"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-default bg-surface-base text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition active:scale-95 text-xs font-bold shadow-xs shrink-0"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors text-xs font-medium shrink-0"
               title="Return to Student Dashboard"
               aria-label="Return to Student Dashboard"
             >
-              <ChevronLeft className="h-4 w-4" />
-              <LayoutDashboard className="h-3.5 w-3.5 text-sage" />
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <LayoutDashboard className="h-3.5 w-3.5 text-neutral-500" />
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-text-muted">
-                <Link href="/student/dashboard" className="hover:text-text-primary transition-colors">
+              <div className="flex items-center gap-1.5 flex-wrap font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                <Link href="/student/dashboard" className="hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors">
                   Dashboard
                 </Link>
                 <span>/</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-steel uppercase tracking-wider font-mono">
-                  <BookOpen className="h-3 w-3" />
-                  Study Reviewers
-                </span>
+                <span>Study Reviewers</span>
               </div>
-              <h1 className="text-base sm:text-xl font-bold text-text-primary truncate leading-tight mt-0.5">
+              <h1 className="font-display text-base sm:text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] truncate leading-tight mt-0.5">
                 Flashcards &amp; Practice Reviewer
               </h1>
             </div>
           </div>
 
           {/* Sub-mode Switcher: AI Handout vs Teacher Decks */}
-          <div className="grid grid-cols-2 p-1 rounded-xl sm:rounded-2xl bg-surface-subtle border border-border-default w-full sm:w-auto shrink-0">
+          <div className="grid grid-cols-2 p-0.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] border border-[#E5E5E5] dark:border-[#27272A] w-full sm:w-auto shrink-0">
             <button
               type="button"
               onClick={() => setMode("ai_handout")}
-              className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg sm:rounded-xl text-xs font-bold transition-all cursor-pointer min-h-10 ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                 mode === "ai_handout"
-                  ? "bg-steel text-white shadow-sm shadow-steel/20"
-                  : "text-text-muted hover:text-text-primary"
+                  ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                  : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
@@ -206,21 +203,17 @@ export default function StudentReviewerPage() {
             <button
               type="button"
               onClick={() => setMode("public_exams")}
-              className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg sm:rounded-xl text-xs font-bold transition-all cursor-pointer min-h-10 ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
                 mode === "public_exams"
-                  ? "bg-steel text-white shadow-sm shadow-steel/20"
-                  : "text-text-muted hover:text-text-primary"
+                  ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                  : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
               }`}
             >
               <FileText className="h-3.5 w-3.5 shrink-0" />
               <span>Teacher Decks</span>
               {publicReviewers.length > 0 && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded font-mono shrink-0 ${
-                    mode === "public_exams" ? "bg-white/20 text-white" : "bg-surface-muted text-text-muted"
-                  }`}
-                >
-                  {publicReviewers.length}
+                <span className="text-[10px] font-mono tabular-nums opacity-75">
+                  ({publicReviewers.length})
                 </span>
               )}
             </button>
@@ -236,14 +229,14 @@ export default function StudentReviewerPage() {
 
         {/* ── Mode 2: Teacher Public Questionnaires & Official Answer Keys ── */}
         {mode === "public_exams" && (
-          <div className="glass-card rounded-2xl sm:rounded-2xl p-4 sm:p-6 border border-border-default space-y-4 rv-fade">
+          <div className="rounded-lg p-5 sm:p-6 border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] space-y-4 rv-fade">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-tan" />
+                <h2 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-neutral-500" />
                   Teacher Public Questionnaires
                 </h2>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
                   Browse official questionnaires and answer keys released by your teachers.
                 </p>
               </div>
@@ -287,19 +280,19 @@ export default function StudentReviewerPage() {
                   return (
                     <div
                       key={rev.id}
-                      className="rounded-2xl border border-border-default bg-surface-base/80 p-4 sm:p-5 transition-all"
+                      className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-4 sm:p-5 transition-colors"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
-                          <span className="rounded-full bg-tan-ghost px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan-border">
+                          <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
                             Public Reviewer
                           </span>
-                          <h3 className="text-base sm:text-lg font-bold text-text-primary mt-1.5">
+                          <h3 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA] mt-1.5">
                             {rev.title}
                           </h3>
-                          <div className="flex items-center gap-3 text-xs text-text-muted mt-1">
+                          <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-neutral-500 mt-1">
                             <span>{rev.total_questions} Questions</span>
-                            <span>•</span>
+                            <span>·</span>
                             <span>
                               {rev.questions.filter((q) => q.question_text?.trim()).length} Prompts Configured
                             </span>
@@ -309,7 +302,7 @@ export default function StudentReviewerPage() {
                         <button
                           type="button"
                           onClick={() => setExpandedReviewerIndex(isExpanded ? null : globalIdx)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-steel/20 w-full sm:w-auto cursor-pointer"
+                          className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors w-full sm:w-auto cursor-pointer"
                         >
                           <BookOpen className="h-4 w-4" />
                           <span>{isExpanded ? "Hide Reviewer" : "Open Study Reviewer"}</span>
