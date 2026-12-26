@@ -52,11 +52,13 @@ import {
   GeneratedReviewerDeck,
   ReviewerFlashcard,
   ReviewerQuizCard,
+  ReviewerTopic,
   FriendSharedDeckItem,
   CustomStudentDeckItem,
 } from "@/lib/api";
 import { ShareDeckModal } from "@/components/reviewer/ShareDeckModal";
 import { CustomDeckModal } from "@/components/reviewer/CustomDeckModal";
+import { StudyReviewerEditor } from "@/components/reviewer/StudyReviewerEditor";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { StudentAvatar } from "@/components/avatar/StudentAvatar";
 import { parseAvatarConfig } from "@/types/avatar";
@@ -403,20 +405,6 @@ export function StudentHandoutReviewer() {
   const [freshQuizLoading, setFreshQuizLoading] = useState(false);
   const [freshQuizModalOpen, setFreshQuizModalOpen] = useState(false);
   const [isEditingInline, setIsEditingInline] = useState(false);
-  const [editorTitle, setEditorTitle] = useState("");
-  const [editorFolderId, setEditorFolderId] = useState("general");
-  const [editorTab, setEditorTab] = useState<"flashcards" | "quiz" | "pointers">("flashcards");
-  const [editorFlashcards, setEditorFlashcards] = useState<ReviewerFlashcard[]>([]);
-  const [editorQuizCards, setEditorQuizCards] = useState<ReviewerQuizCard[]>([]);
-  const [editorTopics, setEditorTopics] = useState<
-    Array<{
-      topic_name: string;
-      description: string;
-      key_terms: Array<{ term: string; definition: string }>;
-      bullet_points: string[];
-      exam_tips: string[];
-    }>
-  >([]);
   const [editorSaving, setEditorSaving] = useState(false);
 
   const showToast = (msg: string) => {
@@ -847,55 +835,54 @@ export function StudentHandoutReviewer() {
 
   const openInlineEditor = (deck: GeneratedReviewerDeck) => {
     setActiveDeck(deck);
-    setEditorTitle(deck.title || "");
-    setEditorFolderId((deck as any).folder_id || "general");
-    setEditorFlashcards(
-      (deck.flashcards || []).map((c) => ({ ...c }))
-    );
-    setEditorQuizCards(
-      (deck.quiz_cards || []).map((q, idx) => ({
-        ...q,
-        question_number: q.question_number || idx + 1,
-        options: { ...q.options },
-      }))
-    );
-    setEditorTopics(
-      (deck.topics || []).map((t) => ({
-        topic_name: t.topic_name || "",
-        description: t.description || "",
-        key_terms: [...(t.key_terms || [])],
-        bullet_points: [...(t.bullet_points || [])],
-        exam_tips: [...(t.exam_tips || [])],
-      }))
-    );
-    setEditorTab("flashcards");
     setIsEditingInline(true);
     setView("study");
     scrollToTop();
   };
 
-  const saveInlineEditor = async () => {
+  const saveInlineEditor = async (payload: {
+    title: string;
+    folderId: string;
+    flashcards: ReviewerFlashcard[];
+    quizCards: ReviewerQuizCard[];
+    topics: ReviewerTopic[];
+  }) => {
     if (!activeDeck) return;
-    const trimmedTitle = editorTitle.trim() || activeDeck.title || "Untitled Deck";
+    const trimmedTitle = payload.title.trim() || activeDeck.title || "Untitled Deck";
     setEditorSaving(true);
     try {
-      const folderObj = folders.find((f) => f.id === editorFolderId);
-      const normalizedQuiz = editorQuizCards
+      const folderObj = folders.find((f) => f.id === payload.folderId);
+      const normalizedQuiz = payload.quizCards
         .filter((q) => q.question.trim())
-        .map((q, idx) => ({
-          ...q,
-          question_number: idx + 1,
-        }));
-      const normalizedCards = editorFlashcards.filter(
+        .map((q, idx) => {
+          const key = (["A", "B", "C", "D"].includes(q.correct_option)
+            ? q.correct_option
+            : "A") as "A" | "B" | "C" | "D";
+          return {
+            ...q,
+            question_number: idx + 1,
+            correct_option: key,
+            correct_answer_text: q.options?.[key] || "",
+          };
+        });
+      const normalizedCards = payload.flashcards.filter(
         (c) => c.front.trim() || c.back.trim()
       );
-      const normalizedTopics = editorTopics.filter(
-        (t) => t.topic_name.trim() || t.description.trim() || t.bullet_points.length > 0
-      );
+      const normalizedTopics = payload.topics
+        .map((t) => ({
+          ...t,
+          bullet_points: (t.bullet_points || []).filter((b) => b.trim()),
+        }))
+        .filter(
+          (t) =>
+            t.topic_name.trim() ||
+            t.description.trim() ||
+            t.bullet_points.length > 0
+        );
       const updatedDeck: any = {
         ...activeDeck,
         title: trimmedTitle,
-        folder_id: editorFolderId,
+        folder_id: payload.folderId,
         folder_name: folderObj?.name || "General",
         folder_color: folderObj?.color || "steel",
         flashcards: normalizedCards,
@@ -1566,345 +1553,14 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
       {/* STUDY VIEW — focused, one deck at a time                      */}
       {/* ════════════════════════════════════════════════════════════ */}
       {view === "study" && activeDeck && !loading && isEditingInline ? (
-        <div className="space-y-4 rv-fade">
-          {/* Sticky Edit Header */}
-          <div className="sticky top-14 z-20 rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF]/95 dark:bg-[#24262B]/95 backdrop-blur-sm p-4 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2.5">
-                <input
-                  type="text"
-                  value={editorTitle}
-                  onChange={(e) => setEditorTitle(e.target.value)}
-                  placeholder="Deck title"
-                  className="flex-1 min-w-0 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                />
-                <select
-                  value={editorFolderId}
-                  onChange={(e) => setEditorFolderId(e.target.value)}
-                  aria-label="Deck folder"
-                  className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 font-mono text-xs text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                >
-                  {folders.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center justify-end gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsEditingInline(false)}
-                  disabled={editorSaving}
-                  className="rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-3.5 py-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={saveInlineEditor}
-                  disabled={editorSaving}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  {editorSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                  Save Changes
-                </button>
-              </div>
-            </div>
-
-            {/* Underline Editor Tabs */}
-            <div className="mt-3 flex items-center gap-6 border-t border-[#D6D3CD] dark:border-[#3A3D45] pt-2.5">
-              {(
-                [
-                  { id: "flashcards", label: `Flashcards (${editorFlashcards.length})` },
-                  { id: "quiz", label: `Quiz Questions (${editorQuizCards.length})` },
-                  { id: "pointers", label: `Pointers (${editorTopics.length})` },
-                ] as const
-              ).map((t) => {
-                const active = editorTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setEditorTab(t.id)}
-                    className={`pb-1.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#165B33] dark:border-[#34D399] text-[#18181B] dark:text-[#F4F4F5]"
-                        : "border-transparent text-neutral-500 hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Flashcards Editor */}
-          {editorTab === "flashcards" && (
-            <section className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 sm:p-5 space-y-3">
-              <div className="hidden sm:grid sm:grid-cols-[1fr_1fr_36px] gap-3 px-1 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-                <span>Front / Term</span>
-                <span>Back / Definition</span>
-                <span />
-              </div>
-              {editorFlashcards.length === 0 ? (
-                <div className="rounded-md border border-dashed border-[#D6D3CD] dark:border-[#4D515C] p-6 text-center text-xs text-neutral-500">
-                  No flashcards yet. Add one below.
-                </div>
-              ) : (
-                <div className="divide-y divide-[#D6D3CD] dark:divide-[#3A3D45]">
-                  {editorFlashcards.map((card, idx) => (
-                    <div
-                      key={idx}
-                      className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_36px] gap-2.5 py-3 first:pt-0 last:pb-0 items-start"
-                    >
-                      <input
-                        type="text"
-                        value={card.front}
-                        onChange={(e) => {
-                          const next = [...editorFlashcards];
-                          next[idx] = { ...next[idx], front: e.target.value };
-                          setEditorFlashcards(next);
-                        }}
-                        placeholder="Front / Term"
-                        className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                      />
-                      <textarea
-                        rows={2}
-                        value={card.back}
-                        onChange={(e) => {
-                          const next = [...editorFlashcards];
-                          next[idx] = { ...next[idx], back: e.target.value };
-                          setEditorFlashcards(next);
-                        }}
-                        placeholder="Back / Definition"
-                        className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditorFlashcards((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        aria-label="Delete flashcard"
-                        className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() =>
-                  setEditorFlashcards((prev) => [
-                    ...prev,
-                    { id: `card-${Date.now()}`, front: "", back: "", category: "General" },
-                  ])
-                }
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-3.5 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Flashcard
-              </button>
-            </section>
-          )}
-
-          {/* Quiz Questions Editor */}
-          {editorTab === "quiz" && (
-            <section className="space-y-3">
-              {editorQuizCards.map((q, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold tabular-nums text-neutral-500">
-                      Q{idx + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditorQuizCards((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete
-                    </button>
-                  </div>
-                  <textarea
-                    rows={2}
-                    value={q.question}
-                    onChange={(e) => {
-                      const next = [...editorQuizCards];
-                      next[idx] = { ...next[idx], question: e.target.value };
-                      setEditorQuizCards(next);
-                    }}
-                    placeholder="Question stem..."
-                    className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {(["A", "B", "C", "D"] as const).map((optKey) => {
-                      const isKey = q.correct_option === optKey;
-                      return (
-                        <div
-                          key={optKey}
-                          className={`flex items-center gap-2 rounded-md border p-1.5 transition-colors ${
-                            isKey
-                              ? "border-[#165B33] dark:border-[#34D399] bg-[#F4F2EE] dark:bg-[#2E3138]"
-                              : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138]"
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = [...editorQuizCards];
-                              next[idx] = { ...next[idx], correct_option: optKey };
-                              setEditorQuizCards(next);
-                            }}
-                            title={`Mark ${optKey} as correct answer`}
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-bold transition-colors cursor-pointer ${
-                              isKey
-                                ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
-                                : "border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] text-neutral-500 hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
-                            }`}
-                          >
-                            {optKey}
-                          </button>
-                          <input
-                            type="text"
-                            value={q.options[optKey] || ""}
-                            onChange={(e) => {
-                              const next = [...editorQuizCards];
-                              next[idx] = {
-                                ...next[idx],
-                                options: { ...next[idx].options, [optKey]: e.target.value },
-                              };
-                              setEditorQuizCards(next);
-                            }}
-                            placeholder={`Choice ${optKey}`}
-                            className="flex-1 min-w-0 bg-transparent text-xs text-[#18181B] dark:text-[#F4F4F5] focus:outline-none"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <input
-                    type="text"
-                    value={q.explanation || ""}
-                    onChange={(e) => {
-                      const next = [...editorQuizCards];
-                      next[idx] = { ...next[idx], explanation: e.target.value };
-                      setEditorQuizCards(next);
-                    }}
-                    placeholder="Optional explanation..."
-                    className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs text-[#3F3F46] dark:text-[#D4D4D8] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setEditorQuizCards((prev) => [
-                    ...prev,
-                    {
-                      id: `quiz-${Date.now()}`,
-                      question_number: prev.length + 1,
-                      question: "",
-                      options: { A: "", B: "", C: "", D: "" },
-                      correct_option: "A",
-                      correct_answer_text: "",
-                      explanation: "",
-                    },
-                  ])
-                }
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-3.5 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Question
-              </button>
-            </section>
-          )}
-
-          {/* Pointers Editor */}
-          {editorTab === "pointers" && (
-            <section className="space-y-3">
-              {editorTopics.map((topic, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-neutral-500">
-                      Topic {idx + 1}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditorTopics((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-neutral-400 hover:text-rose-600 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={topic.topic_name}
-                    onChange={(e) => {
-                      const next = [...editorTopics];
-                      next[idx] = { ...next[idx], topic_name: e.target.value };
-                      setEditorTopics(next);
-                    }}
-                    placeholder="Topic name"
-                    className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                  />
-                  <textarea
-                    rows={2}
-                    value={topic.description}
-                    onChange={(e) => {
-                      const next = [...editorTopics];
-                      next[idx] = { ...next[idx], description: e.target.value };
-                      setEditorTopics(next);
-                    }}
-                    placeholder="Summary"
-                    className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                  />
-                  <textarea
-                    rows={3}
-                    value={topic.bullet_points.join("\n")}
-                    onChange={(e) => {
-                      const next = [...editorTopics];
-                      next[idx] = {
-                        ...next[idx],
-                        bullet_points: e.target.value.split("\n"),
-                      };
-                      setEditorTopics(next);
-                    }}
-                    placeholder="One key point per line..."
-                    className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1.5 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
-                  />
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() =>
-                  setEditorTopics((prev) => [
-                    ...prev,
-                    { topic_name: "", description: "", key_terms: [], bullet_points: [], exam_tips: [] },
-                  ])
-                }
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-3.5 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Topic
-              </button>
-            </section>
-          )}
-        </div>
+        <StudyReviewerEditor
+          deck={activeDeck}
+          folders={folders}
+          saving={editorSaving}
+          onCancel={() => setIsEditingInline(false)}
+          onSave={saveInlineEditor}
+          onNotify={showToast}
+        />
       ) : view === "study" && activeDeck && !loading ? (
         <div className="space-y-4 rv-fade">
           {/* Deck Header */}
