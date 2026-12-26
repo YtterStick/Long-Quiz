@@ -1379,7 +1379,8 @@ async def update_student(
     current_user: User = Depends(require_role(Role.TEACHER)),
 ):
     """
-    Update student profile (first name, last name), student ID, or section assignment as teacher.
+    Enroll an existing student into one of the teacher's sections.
+    Student name and ID are synced from Microsoft 365 and cannot be edited by teachers.
     """
     result = await db.execute(
         select(Student)
@@ -1391,10 +1392,14 @@ async def update_student(
         raise HTTPException(status_code=404, detail="Student not found")
 
     user = student.user
-    if body.first_name is not None and body.first_name.strip():
-        user.first_name = body.first_name.strip()
-    if body.last_name is not None and body.last_name.strip():
-        user.last_name = body.last_name.strip()
+    if (
+        (body.first_name is not None and body.first_name.strip() and body.first_name.strip() != (user.first_name or "").strip())
+        or (body.last_name is not None and body.last_name.strip() and body.last_name.strip() != (user.last_name or "").strip())
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Student name is synced from Microsoft 365 and cannot be edited by teachers.",
+        )
 
     if body.student_number is not None and str(body.student_number).strip():
         try:
@@ -1402,15 +1407,10 @@ async def update_student(
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
         if new_num != student.student_number:
-            exists = await db.execute(
-                select(Student).where(Student.student_number == new_num, Student.id != student_id)
+            raise HTTPException(
+                status_code=403,
+                detail="Student ID is synced from Microsoft 365 and cannot be edited by teachers.",
             )
-            if exists.scalar_one_or_none():
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Student ID {format_full_student_id(new_num)} is already in use by another student."
-                )
-            student.student_number = new_num
 
     teacher = await _get_teacher(current_user, db)
     if body.section_id is not None:
@@ -1450,23 +1450,11 @@ async def delete_student(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role(Role.TEACHER)),
 ):
-    """Permanently delete a student account and user from the system."""
-    result = await db.execute(
-        select(Student).where(Student.id == student_id)
+    """Teachers cannot permanently delete Microsoft-linked student accounts; they can only unenroll them from their own sections."""
+    raise HTTPException(
+        status_code=403,
+        detail="Teachers cannot permanently delete student accounts. Remove the student from your class section instead.",
     )
-    student = result.scalar_one_or_none()
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
-
-    # Delete user (cascades to student)
-    user_result = await db.execute(select(User).where(User.id == student.user_id))
-    user = user_result.scalar_one_or_none()
-    if user:
-        await db.delete(user)
-    else:
-        await db.delete(student)
-    await db.flush()
-    return {"message": "Student deleted successfully"}
 
 
 @router.get("/password-reset-requests", response_model=list[PasswordResetRequestOut])

@@ -817,18 +817,6 @@ export default function TeacherStudentsPage() {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              openEditModal(s);
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-text-muted hover:text-steel hover:bg-steel-ghost border border-transparent hover:border-steel-border transition-colors cursor-pointer"
-                            title="Edit Student Name & Details"
-                          >
-                            <Pencil className="h-3 w-3" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
                               openStudentDetail(s);
                             }}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-steel hover:bg-steel-ghost border border-transparent hover:border-steel-border transition-colors cursor-pointer"
@@ -905,18 +893,6 @@ export default function TeacherStudentsPage() {
 
                 {/* Right: Actions */}
                 <div className="flex items-center gap-2 shrink-0 justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-border-default/50">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openEditModal(s);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-text-muted hover:text-steel hover:bg-steel-ghost border border-transparent hover:border-steel-border transition-colors cursor-pointer"
-                    title="Edit Student Info"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    <span>Edit</span>
-                  </button>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1614,15 +1590,6 @@ export default function TeacherStudentsPage() {
                     <h2 className="text-base font-bold text-text-primary">
                       {selectedStudentDetail.user.first_name} {selectedStudentDetail.user.last_name}
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(selectedStudentDetail)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-border-default bg-surface-subtle hover:bg-surface-muted text-[11px] font-bold text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-                      title="Edit Student Name"
-                    >
-                      <Pencil className="h-3 w-3 text-steel" />
-                      <span>Edit Name</span>
-                    </button>
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="font-mono text-xs text-steel font-bold">
@@ -1843,14 +1810,9 @@ export default function TeacherStudentsPage() {
 
             {/* Footer */}
             <div className="flex items-center justify-between pt-2 border-t border-border-default">
-              <button
-                type="button"
-                onClick={() => setStudentToDelete(selectedStudentDetail)}
-                className="text-xs text-rose-500 hover:underline flex items-center gap-1 font-bold cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete Account</span>
-              </button>
+              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                Microsoft 365 SSO · Identity locked
+              </span>
               <button
                 type="button"
                 onClick={() => setSelectedStudentDetail(null)}
