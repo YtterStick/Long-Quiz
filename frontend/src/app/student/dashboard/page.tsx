@@ -338,9 +338,21 @@ export default function StudentDashboard() {
   const activeTakingExamRef = useRef<ExamTakingDetail | null>(null);
   const takingAnswersRef = useRef<Record<number, string>>({});
   const isExamInProgressRef = useRef(false);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const [loadingTakingExam, setLoadingTakingExam] = useState(false);
+  const [submittingOnlineExam, setSubmittingOnlineExam] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+
+  // Question Navigator (1 - 50 sidebar progress & quick jump)
+  const [activeQuestionIndex, setActiveQuestionIndex] = useState<number>(0);
+  const [isSidePanelBlocked, setIsSidePanelBlocked] = useState<boolean>(false);
+  const [questionFilter, setQuestionFilter] = useState<"all" | "unanswered" | "answered">("all");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     activeTakingExamRef.current = activeTakingExam;
+    setActiveQuestionIndex(0);
   }, [activeTakingExam]);
 
   useEffect(() => {
@@ -350,34 +362,116 @@ export default function StudentDashboard() {
   useEffect(() => {
     isExamInProgressRef.current = isExamInProgress;
   }, [isExamInProgress]);
-  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
-  const [loadingTakingExam, setLoadingTakingExam] = useState(false);
-  const [submittingOnlineExam, setSubmittingOnlineExam] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
 
-  // Question Navigator (1 - 50 sidebar progress & quick jump)
-  const [highlightedQuestionNumber, setHighlightedQuestionNumber] = useState<number | null>(null);
-  const [questionFilter, setQuestionFilter] = useState<"all" | "unanswered" | "answered">("all");
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  // Continuously check viewport integrity (detect docked browser side panels / DevTools / split-screen)
+  useEffect(() => {
+    if (!isExamInProgress && !isWaitingInLobby) {
+      setIsSidePanelBlocked(false);
+      return;
+    }
+
+    const checkViewport = () => {
+      if (typeof window === "undefined") return;
+      const screenDelta = window.screen.width - window.innerWidth;
+      const outerDelta = window.outerWidth - window.innerWidth;
+      const blocked = screenDelta > 160 || outerDelta > 160;
+      setIsSidePanelBlocked(blocked);
+    };
+
+    checkViewport();
+    const onResize = () => checkViewport();
+    const onFs = () => {
+      checkViewport();
+      setTimeout(checkViewport, 120);
+    };
+
+    window.addEventListener("resize", onResize);
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("webkitfullscreenchange", onFs);
+    };
+  }, [isExamInProgress, isWaitingInLobby]);
+
+  // Keyboard shortcuts during active unblocked 1-question-at-a-time exam
+  useEffect(() => {
+    if (
+      !isExamInProgress ||
+      !activeTakingExam ||
+      !isFullscreenActive ||
+      isWindowAway ||
+      isSidePanelBlocked ||
+      confirmSubmitOpen
+    ) {
+      return;
+    }
+
+    const onKeyNav = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const total = activeTakingExam.questions.length;
+      if (total === 0) return;
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setActiveQuestionIndex((prev) => Math.max(0, prev - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setActiveQuestionIndex((prev) => Math.min(total - 1, prev + 1));
+      } else {
+        const keyMap: Record<string, "A" | "B" | "C" | "D"> = {
+          "1": "A",
+          "2": "B",
+          "3": "C",
+          "4": "D",
+          a: "A",
+          A: "A",
+          b: "B",
+          B: "B",
+          c: "C",
+          C: "C",
+          d: "D",
+          D: "D",
+        };
+        const mapped = keyMap[e.key];
+        if (mapped) {
+          const currentQ = activeTakingExam.questions[activeQuestionIndex];
+          if (currentQ) {
+            e.preventDefault();
+            handleSelectOption(currentQ.question_number, mapped);
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyNav);
+    return () => window.removeEventListener("keydown", onKeyNav);
+  }, [
+    isExamInProgress,
+    activeTakingExam,
+    isFullscreenActive,
+    isWindowAway,
+    isSidePanelBlocked,
+    confirmSubmitOpen,
+    activeQuestionIndex,
+  ]);
 
   const scrollToQuestion = (questionNumber: number) => {
-    const el = document.getElementById(`exam-question-${questionNumber}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      setHighlightedQuestionNumber(questionNumber);
-      setTimeout(() => {
-        setHighlightedQuestionNumber((prev) => (prev === questionNumber ? null : prev));
-      }, 1800);
+    if (!activeTakingExam) return;
+    const idx = activeTakingExam.questions.findIndex((q) => q.question_number === questionNumber);
+    if (idx !== -1) {
+      setActiveQuestionIndex(idx);
     }
     setMobileNavOpen(false);
   };
 
   const handleJumpToNextUnanswered = () => {
     if (!activeTakingExam) return;
-    const unanswered = activeTakingExam.questions.find((q) => !takingAnswers[q.question_number]);
-    if (unanswered) {
-      scrollToQuestion(unanswered.question_number);
+    const idx = activeTakingExam.questions.findIndex((q) => !takingAnswers[q.question_number]);
+    if (idx !== -1) {
+      setActiveQuestionIndex(idx);
+      setMobileNavOpen(false);
     }
   };
 
@@ -796,8 +890,20 @@ export default function StudentDashboard() {
     } catch (e) {
       console.warn("Fullscreen request error:", e);
     }
-    setIsWindowAway(false);
-    awayRef.current = false;
+    const checkViewportBlocked = () => {
+      if (typeof window === "undefined") return false;
+      const screenDelta = window.screen.width - window.innerWidth;
+      const outerDelta = window.outerWidth - window.innerWidth;
+      const blocked = screenDelta > 160 || outerDelta > 160;
+      setIsSidePanelBlocked(blocked);
+      return blocked;
+    };
+
+    const blocked = checkViewportBlocked();
+    if (!blocked && typeof document !== "undefined" && document.fullscreenElement) {
+      setIsWindowAway(false);
+      awayRef.current = false;
+    }
     if (alertTimerRef.current) {
       clearTimeout(alertTimerRef.current);
       alertTimerRef.current = null;
@@ -3045,394 +3151,168 @@ export default function StudentDashboard() {
       )}
 
 
-      {/* 3. Modal: Active Proctored Online Exam */}
-      {isExamInProgress && activeTakingExam && (
+      {/* 3. Modal: Active Proctored Online Exam (Strictly unmounted unless fullscreen + focused + no side panel) */}
+      {isExamInProgress && activeTakingExam && isFullscreenActive && !isWindowAway && !isSidePanelBlocked && (
         <div
           ref={examContainerRef}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base dark:bg-black p-0 sm:p-3 select-none overflow-hidden"
+          onCopy={(e) => e.preventDefault()}
+          onCut={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
+          className="fixed inset-0 z-50 flex flex-col bg-[#FAFAFA] dark:bg-[#09090B] select-none overflow-hidden"
         >
-          <div className={`w-full max-w-6xl h-full sm:h-[96vh] flex flex-col sm:rounded-lg border-0 sm:border border-border-default bg-surface-overlay shadow-lg overflow-hidden transition-all duration-200 ${(!isFullscreenActive || isWindowAway) ? "filter blur-2xl opacity-10 pointer-events-none select-none" : ""}`}>
-            {/* Modal Header with Fullscreen Indicator */}
-            <div className="flex items-center justify-between px-6 py-3.5 border-b border-border-default bg-surface-base shrink-0">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-steel/15 px-2.5 py-0.5 text-[10px] font-bold text-steel-light border border-steel/30">
-                    <Maximize className="h-3 w-3" />
-                    Proctored Fullscreen Exam
-                  </span>
-                  {(activeTakingExam.shuffle_questions || activeTakingExam.shuffle_options) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-tan-ghost px-2.5 py-0.5 text-[10px] font-bold text-tan border border-tan-border">
-                      <Shuffle className="h-3 w-3" />
-                      Randomized Layout
-                    </span>
-                  )}
-                  <span className="text-xs text-text-muted">By {activeTakingExam.teacher_name}</span>
-                </div>
-                <h2 className="text-base sm:text-lg font-bold text-text-primary mt-0.5">
-                  {activeTakingExam.title}
-                </h2>
-              </div>
-
-              {/* Header Right: Live Countdown Timer & Progress Tracker */}
-              <div className="flex items-center gap-2.5 sm:gap-4">
-                {/* Mobile Navigator Drawer Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setMobileNavOpen((prev) => !prev)}
-                  className="md:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-steel/40 bg-steel/15 text-steel-light text-xs font-bold transition-all cursor-pointer"
-                  title="Toggle Question Navigator"
-                >
-                  <ListOrdered className="h-4 w-4" />
-                  <span>1-{activeTakingExam.questions.length}</span>
-                </button>
-                {/* Live Countdown Timer Widget */}
-                {timeRemaining !== null && (
-                  <div
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
-                      timeRemaining <= 60
-                        ? "bg-burgundy-ghost text-burgundy-light border-burgundy-border animate-pulse shadow-sm shadow-burgundy/20"
-                        : timeRemaining <= 300
-                        ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
-                        : "bg-surface-subtle text-text-primary border-border-default"
-                    }`}
-                  >
-                    <Timer
-                      className={`h-4 w-4 ${
-                        timeRemaining <= 60
-                          ? "animate-spin text-burgundy-light"
-                          : timeRemaining <= 300
-                          ? "text-amber-400"
-                          : "text-steel-light"
-                      }`}
-                    />
-                    <div className="flex flex-col text-left leading-none font-mono">
-                      <span className="text-[9px] uppercase tracking-wider text-text-muted font-sans font-bold">
-                        {timeRemaining <= 60 ? "Ending Soon" : "Time Left"}
-                      </span>
-                      <span className="text-sm font-bold tracking-tight mt-0.5">
-                        {formatTimeRemaining(timeRemaining)}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Question Progress Tracker */}
-                <div className="text-right">
-                  <span className="font-mono text-xs font-bold text-tan">
-                    {Object.keys(takingAnswers).length} of {activeTakingExam.questions.length} Answered
-                  </span>
-                  <div className="w-28 sm:w-32 h-1.5 rounded-full bg-surface-subtle mt-1 overflow-hidden">
-                    <div
-                      className="h-full bg-steel transition-all duration-300"
-                      style={{
-                        width: `${(Object.keys(takingAnswers).length / (activeTakingExam.questions.length || 1)) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
+          {/* Top Bar (h-14 border-b) */}
+          <header className="h-14 shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-4 sm:px-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((prev) => !prev)}
+                className="md:hidden inline-flex items-center gap-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 px-2.5 py-1.5 font-mono text-xs text-neutral-700 dark:text-neutral-200 cursor-pointer"
+                title="Toggle Question Navigator"
+              >
+                <ListOrdered className="h-4 w-4" />
+                <span>{activeQuestionIndex + 1}/{activeTakingExam.questions.length}</span>
+              </button>
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 shrink-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Proctored
+              </span>
+              <h2 className="truncate text-sm sm:text-base font-semibold tracking-[-0.01em] text-[#111111] dark:text-[#FAFAFA]">
+                {activeTakingExam.title}
+              </h2>
             </div>
 
-            {/* Main Content Area: Left Question Navigator (1 - 50) + Right Questions Body */}
-            <div className="flex flex-1 overflow-hidden relative">
-              {/* Left Sidebar: Vertical Progress Stepper (1 - 50) */}
-              <aside
-                className={`border-r border-border-default bg-surface-subtle/50 flex flex-col shrink-0 transition-all duration-200 ${
-                  mobileNavOpen
-                    ? "absolute inset-y-0 left-0 z-30 w-72 bg-surface-overlay shadow-lg flex"
-                    : "hidden md:flex md:w-56 lg:w-60"
-                }`}
-              >
-                {/* Sidebar Header */}
-                <div className="p-3.5 border-b border-border-default/80 flex items-center justify-between bg-surface-base/80 shrink-0">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-                      <ListOrdered className="h-3.5 w-3.5 text-steel-light" />
-                      <span>Exam Progress</span>
-                    </h3>
-                    <p className="text-[11px] text-text-muted mt-0.5">
-                      <span className="font-semibold text-text-primary font-mono">{Object.keys(takingAnswers).length}</span> of {activeTakingExam.questions.length} answered
-                    </p>
-                  </div>
-                  {mobileNavOpen && (
-                    <button
-                      type="button"
-                      onClick={() => setMobileNavOpen(false)}
-                      className="p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-muted md:hidden cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+              {timeRemaining !== null && (
+                <div
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
+                    timeRemaining <= 60
+                      ? "border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400"
+                      : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-[#111111] dark:text-[#FAFAFA]"
+                  }`}
+                >
+                  <Timer className="h-3.5 w-3.5 text-neutral-500" />
+                  <span>{formatTimeRemaining(timeRemaining)}</span>
                 </div>
+              )}
+              <span className="font-mono text-xs tabular-nums text-neutral-500">
+                Answered:{" "}
+                <strong className="text-[#111111] dark:text-[#FAFAFA]">
+                  {Object.keys(takingAnswers).length} / {activeTakingExam.questions.length}
+                </strong>
+              </span>
+            </div>
+          </header>
 
-                {/* Overall Linear Completion Bar */}
-                <div className="px-3.5 py-2.5 border-b border-border-default/60 bg-surface-base/40 shrink-0">
-                  <div className="flex items-center justify-between text-[11px] font-bold mb-1">
-                    <span className="text-text-muted">Completion</span>
-                    <span className="text-steel font-mono">
-                      {Math.round((Object.keys(takingAnswers).length / (activeTakingExam.questions.length || 1)) * 100)}%
-                    </span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-surface-subtle border border-border-default/50 overflow-hidden">
-                    <div
-                      className="h-full bg-steel transition-all duration-300 rounded-full"
-                      style={{
-                        width: `${(Object.keys(takingAnswers).length / (activeTakingExam.questions.length || 1)) * 100}%`,
-                      }}
-                    />
-                  </div>
+          {/* Main Body: Left Sidebar (260px) + Single Active Question */}
+          <div className="flex flex-1 overflow-hidden relative">
+            {/* Left Sidebar */}
+            <aside
+              className={`border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] flex flex-col shrink-0 ${
+                mobileNavOpen
+                  ? "absolute inset-y-0 left-0 z-30 w-[260px] shadow-xl flex"
+                  : "hidden md:flex md:w-[260px]"
+              }`}
+            >
+              {/* Progress Bar */}
+              <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 space-y-2 shrink-0">
+                <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-neutral-500">
+                  <span>PROGRESS</span>
+                  <span>
+                    {Math.round(
+                      (Object.keys(takingAnswers).length /
+                        (activeTakingExam.questions.length || 1)) *
+                        100
+                    )}
+                    %
+                  </span>
                 </div>
-
-                {/* Quick Filter Pills */}
-                <div className="p-2 border-b border-border-default/60 flex items-center gap-1 bg-surface-base/40 text-[10px] shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setQuestionFilter("all")}
-                    className={`flex-1 py-1 rounded-lg font-bold transition-all text-center cursor-pointer ${
-                      questionFilter === "all"
-                        ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
-                        : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
-                    }`}
-                  >
-                    All ({activeTakingExam.questions.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuestionFilter("unanswered")}
-                    className={`flex-1 py-1 rounded-lg font-bold transition-all text-center cursor-pointer ${
-                      questionFilter === "unanswered"
-                        ? "bg-amber-500 text-white shadow-xs"
-                        : "text-amber-500 dark:text-amber-400 hover:bg-amber-500/10"
-                    }`}
-                  >
-                    Missing ({activeTakingExam.questions.length - Object.keys(takingAnswers).length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuestionFilter("answered")}
-                    className={`flex-1 py-1 rounded-lg font-bold transition-all text-center cursor-pointer ${
-                      questionFilter === "answered"
-                        ? "bg-emerald-600 text-white shadow-xs"
-                        : "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
-                    }`}
-                  >
-                    Done ({Object.keys(takingAnswers).length})
-                  </button>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                  <div
+                    className="h-full bg-[#111111] dark:bg-[#FAFAFA] transition-all duration-200"
+                    style={{
+                      width: `${
+                        (Object.keys(takingAnswers).length /
+                          (activeTakingExam.questions.length || 1)) *
+                        100
+                      }%`,
+                    }}
+                  />
                 </div>
+              </div>
 
-                {/* Jump to Next Unanswered Button */}
-                {Object.keys(takingAnswers).length < activeTakingExam.questions.length && (
-                  <div className="p-2 border-b border-border-default/40 bg-amber-500/5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleJumpToNextUnanswered}
-                      className="w-full py-1.5 px-2 rounded-xl text-[11px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-500 dark:text-amber-300 hover:bg-amber-500/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                    >
-                      <span>Jump to Next Unanswered</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Vertical Progress Stepper Track (1 - 50) */}
-                <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-0.5">
-                  {activeTakingExam.questions.map((q, idx) => {
-                    const isAnswered = Boolean(takingAnswers[q.question_number]);
-                    const isTargeted = highlightedQuestionNumber === q.question_number;
-                    const isLast = idx === activeTakingExam.questions.length - 1;
-
-                    if (questionFilter === "unanswered" && isAnswered) return null;
-                    if (questionFilter === "answered" && !isAnswered) return null;
-
+              {/* Filter Tabs */}
+              <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+                <div className="grid grid-cols-3 gap-1 rounded-md bg-neutral-100 dark:bg-neutral-900 p-1 border border-neutral-200 dark:border-neutral-800 text-[11px] font-medium">
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "unanswered", label: "Missing" },
+                      { id: "answered", label: "Done" },
+                    ] as const
+                  ).map((tab) => {
+                    const isTabActive = questionFilter === tab.id;
                     return (
-                      <div key={q.question_number} className="relative flex items-stretch group">
-                        {/* Connecting Vertical Stepper Line */}
-                        {!isLast && (
-                          <div
-                            className={`absolute left-3.5 top-7 bottom-0 w-0.5 -ml-[1px] transition-colors ${
-                              isAnswered ? "bg-steel/40" : "bg-border-default/70"
-                            }`}
-                          />
-                        )}
-
-                        {/* Step Button */}
-                        <button
-                          type="button"
-                          onClick={() => scrollToQuestion(q.question_number)}
-                          title={`Question ${q.question_number}: ${isAnswered ? "Answered (Protected)" : "Unanswered"}`}
-                          className={`flex items-center gap-3 w-full py-1.5 px-1.5 rounded-xl text-left transition-all cursor-pointer relative z-10 ${
-                            isTargeted
-                              ? "bg-steel/15 text-text-primary ring-1 ring-steel/50"
-                              : "hover:bg-surface-base/80 text-text-secondary"
-                          }`}
-                        >
-                          {/* Circular Step Node (Shows Checkmark if answered, or question number if unanswered) */}
-                          <div
-                            className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                              isTargeted
-                                ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-md ring-2 ring-steel/40 ring-offset-1"
-                                : isAnswered
-                                ? "bg-steel/20 border-2 border-steel text-steel-light shadow-xs"
-                                : "bg-surface-base border-2 border-border-default text-text-muted group-hover:border-steel/60 group-hover:text-text-primary"
-                            }`}
-                          >
-                            {isAnswered ? (
-                              <Check className="h-3.5 w-3.5 text-steel stroke-[3]" />
-                            ) : (
-                              <span className="font-mono text-[11px]">{q.question_number}</span>
-                            )}
-                          </div>
-
-                          {/* Step Label (NO choices A/B/C/D shown to protect exam privacy) */}
-                          <div className="flex flex-col min-w-0">
-                            <span
-                              className={`text-xs font-semibold leading-tight truncate ${
-                                isTargeted
-                                  ? "text-steel font-bold"
-                                  : isAnswered
-                                  ? "text-text-primary"
-                                  : "text-text-muted"
-                              }`}
-                            >
-                              Question {q.question_number}
-                            </span>
-                            <span
-                              className={`text-[10px] leading-tight ${
-                                isAnswered ? "text-steel-light font-medium" : "text-text-faint"
-                              }`}
-                            >
-                              {isAnswered ? "Answered" : "Unanswered"}
-                            </span>
-                          </div>
-                        </button>
-                      </div>
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setQuestionFilter(tab.id)}
+                        className={`rounded py-1 transition-colors cursor-pointer ${
+                          isTabActive
+                            ? "bg-white dark:bg-neutral-800 text-[#111111] dark:text-[#FAFAFA] font-semibold shadow-xs"
+                            : "text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
                     );
                   })}
                 </div>
-              </aside>
+              </div>
 
-              {/* Questions Scrollable Body */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 scroll-smooth">
-                {submitError && (
-                  <div className="flex items-center gap-2 rounded-xl bg-burgundy-ghost border border-burgundy-border p-3 text-xs text-burgundy-light">
-                    <AlertCircle className="h-4 w-4 shrink-0" />
-                    <span>{submitError}</span>
-                  </div>
-                )}
-
-                {activeTakingExam.questions.length === 0 ? (
-                  <div className="py-12 text-center text-xs text-text-muted">
-                    No questions found in this exam.
-                  </div>
-                ) : (
-                  activeTakingExam.questions.map((q) => {
-                    const selectedOption = takingAnswers[q.question_number];
-                    const isTargeted = highlightedQuestionNumber === q.question_number;
-                    const optionsList: Array<{ key: string; text?: string | null }> = [
-                      { key: "A", text: q.option_a },
-                      { key: "B", text: q.option_b },
-                      { key: "C", text: q.option_c },
-                      { key: "D", text: q.option_d },
-                    ];
-
+              {/* 1-50 Square Jump Grid */}
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
+                <div className="grid grid-cols-5 gap-1.5">
+                  {activeTakingExam.questions.map((q, idx) => {
+                    const isAnswered = Boolean(takingAnswers[q.question_number]);
+                    const isActive = idx === activeQuestionIndex;
+                    if (questionFilter === "unanswered" && isAnswered) return null;
+                    if (questionFilter === "answered" && !isAnswered) return null;
                     return (
-                      <div
+                      <button
                         key={q.question_number}
-                        id={`exam-question-${q.question_number}`}
-                        className={`rounded-lg border transition-all duration-300 p-5 space-y-4 shadow-sm ${
-                          isTargeted
-                            ? "border-steel ring-2 ring-steel/60 bg-steel/5 shadow-md shadow-steel/10"
-                            : "border-border-default bg-surface-base"
+                        type="button"
+                        onClick={() => {
+                          setActiveQuestionIndex(idx);
+                          setMobileNavOpen(false);
+                        }}
+                        className={`h-9 rounded-md font-mono text-xs tabular-nums transition-colors cursor-pointer ${
+                          isActive
+                            ? "border-2 border-[#111111] dark:border-white bg-white dark:bg-[#18181B] text-[#111111] dark:text-white font-bold"
+                            : isAnswered
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] font-medium"
+                            : "border border-neutral-300 dark:border-neutral-700 bg-transparent text-neutral-500 hover:border-neutral-500 dark:hover:border-neutral-500"
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-bold text-text-muted">
-                            Question #{q.question_number}
-                          </span>
-                          {selectedOption ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-steel/15 px-2.5 py-0.5 text-[10px] font-bold text-steel-light border border-steel/30">
-                              <Check className="h-3 w-3" />
-                              Answered
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-medium text-amber-500 dark:text-amber-300 border border-amber-500/30">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                              Unanswered
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Question Text Prompt */}
-                        <p className="text-sm font-semibold text-text-primary leading-relaxed">
-                          {q.question_text || `Question ${q.question_number}`}
-                        </p>
-
-                        {/* Multiple Choice Options Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                          {optionsList.map(({ key, text }) => {
-                            const isSelected = selectedOption === key;
-
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                onClick={() => handleSelectOption(q.question_number, key)}
-                                className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer select-none ${
-                                  isSelected
-                                    ? "border-steel bg-steel/20 text-text-primary ring-1 ring-steel shadow-md"
-                                    : "border-border-emphasis/60 bg-surface-subtle/70 hover:bg-surface-muted hover:border-steel/50 text-text-secondary"
-                                }`}
-                              >
-                                <div
-                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono font-bold text-xs transition-colors ${
-                                    isSelected
-                                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-sm"
-                                      : "bg-surface-base border border-border-emphasis text-text-muted"
-                                  }`}
-                                >
-                                  {key}
-                                </div>
-                                <span className="text-xs font-medium leading-snug flex-1">
-                                  {text || `Option ${key}`}
-                                </span>
-                                {isSelected && (
-                                  <Check className="h-4 w-4 shrink-0 text-steel-light" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                        {q.question_number}
+                      </button>
                     );
-                  })
-                )}
-              </div>
-            </div>
+                  })}
+                </div>
 
-            {/* Modal Sticky Footer */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-6 py-4 border-t border-border-default shrink-0 bg-surface-base">
-              <div className="text-xs text-text-muted flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-text-primary font-mono">
-                  {Object.keys(takingAnswers).length} / {activeTakingExam.questions.length}
-                </span>
-                <span>questions answered</span>
                 {Object.keys(takingAnswers).length < activeTakingExam.questions.length && (
-                  <>
-                    <span className="text-amber-500 font-medium">
-                      ({activeTakingExam.questions.length - Object.keys(takingAnswers).length} remaining)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleJumpToNextUnanswered}
-                      className="text-xs font-bold text-steel-light hover:underline cursor-pointer ml-1"
-                    >
-                      Jump to next unanswered →
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={handleJumpToNextUnanswered}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                  >
+                    <span>Jump to Next Unanswered</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              {/* Pinned Submit Answers Footer */}
+              <div className="p-3.5 border-t border-neutral-200 dark:border-neutral-800 shrink-0 bg-white dark:bg-[#111113]">
                 <button
                   type="button"
                   disabled={submittingOnlineExam || activeTakingExam.questions.length === 0}
@@ -3443,68 +3323,238 @@ export default function StudentDashboard() {
                       handleConfirmSubmit();
                     }
                   }}
-                  className="flex items-center gap-2 rounded-xl gradient-bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {submittingOnlineExam ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Send className="h-4 w-4" />
+                    <Send className="h-3.5 w-3.5" />
                   )}
-                  Submit Answers
+                  <span>Submit Answers</span>
                 </button>
               </div>
-            </div>
+            </aside>
+
+            {/* Single-Question Main Panel */}
+            <main className="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center justify-start">
+              <div className="w-full max-w-2xl space-y-5">
+                {submitError && (
+                  <div className="flex items-center gap-2 rounded-md border border-rose-300 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                {activeTakingExam.questions.length === 0 ? (
+                  <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-12 text-center text-xs text-neutral-500">
+                    No questions found in this exam.
+                  </div>
+                ) : (() => {
+                  const q =
+                    activeTakingExam.questions[activeQuestionIndex] ||
+                    activeTakingExam.questions[0];
+                  const selectedOption = takingAnswers[q.question_number];
+                  const optionsList: Array<{ key: string; text?: string | null }> = [
+                    { key: "A", text: q.option_a },
+                    { key: "B", text: q.option_b },
+                    { key: "C", text: q.option_c },
+                    { key: "D", text: q.option_d },
+                  ];
+                  const isFirst = activeQuestionIndex === 0;
+                  const isLast = activeQuestionIndex === activeTakingExam.questions.length - 1;
+
+                  return (
+                    <div
+                      key={q.question_number}
+                      id={`exam-question-${q.question_number}`}
+                      className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-6 sm:p-8 space-y-6"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 tabular-nums">
+                          Question {activeQuestionIndex + 1} of {activeTakingExam.questions.length}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] uppercase text-neutral-600 dark:text-neutral-300">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              selectedOption ? "bg-emerald-500" : "bg-neutral-400"
+                            }`}
+                          />
+                          {selectedOption ? "Answered" : "Unanswered"}
+                        </span>
+                      </div>
+
+                      <p className="text-base sm:text-lg font-medium text-[#111111] dark:text-[#FAFAFA] leading-relaxed">
+                        {q.question_text || `Question ${q.question_number}`}
+                      </p>
+
+                      <div className="space-y-2.5">
+                        {optionsList.map(({ key, text }) => {
+                          const isSelected = selectedOption === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => handleSelectOption(q.question_number, key)}
+                              className={`flex w-full items-center gap-3.5 rounded-md border p-3.5 text-left transition-colors cursor-pointer select-none ${
+                                isSelected
+                                  ? "border-[#111111] dark:border-[#FAFAFA] bg-neutral-100 dark:bg-neutral-900 text-[#111111] dark:text-[#FAFAFA]"
+                                  : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-600"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-bold transition-colors ${
+                                  isSelected
+                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                    : "border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] text-neutral-500"
+                                }`}
+                              >
+                                {key}
+                              </span>
+                              <span className="text-sm leading-snug flex-1">
+                                {text || `Option ${key}`}
+                              </span>
+                              {isSelected && (
+                                <Check className="h-4 w-4 shrink-0 text-[#111111] dark:text-[#FAFAFA]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Previous / Next Controls */}
+                      <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          disabled={isFirst}
+                          onClick={() => setActiveQuestionIndex((prev) => Math.max(0, prev - 1))}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          <span>&larr; Previous</span>
+                        </button>
+                        <span className="hidden sm:inline font-mono text-[11px] text-neutral-400">
+                          Keys: A–D or 1–4 · Arrows to navigate
+                        </span>
+                        {isLast ? (
+                          <button
+                            type="button"
+                            disabled={submittingOnlineExam}
+                            onClick={() => {
+                              if (
+                                Object.keys(takingAnswers).length <
+                                activeTakingExam.questions.length
+                              ) {
+                                setConfirmSubmitOpen(true);
+                              } else {
+                                handleConfirmSubmit();
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
+                          >
+                            <span>Submit Answers</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveQuestionIndex((prev) =>
+                                Math.min(activeTakingExam.questions.length - 1, prev + 1)
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
+                          >
+                            <span>Next &rarr;</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </main>
           </div>
         </div>
       )}
 
-      {/* 4. Mandatory Fullscreen & Security Lock Screen */}
-      {/* If exam is in progress or student is in lobby, and browser is NOT in fullscreen or window/focus was lost, HARD BLOCK THE ENTIRE UI */}
-      {(isExamInProgress || isWaitingInLobby) && (!isFullscreenActive || isWindowAway) && (
-        <div className="fixed inset-0 z-70 flex items-center justify-center bg-surface-base dark:bg-black p-4 select-none animate-in fade-in">
-          <div className="w-full max-w-md rounded-lg border border-burgundy-border bg-surface-overlay p-6 shadow-lg text-center space-y-4">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-burgundy-ghost text-burgundy-light border border-burgundy-border">
-              <ShieldAlert className="h-8 w-8" />
+      {/* 4. Mandatory Fullscreen, Side-Panel & Security Violation Screen */}
+      {(isExamInProgress || isWaitingInLobby) &&
+        (!isFullscreenActive || isWindowAway || isSidePanelBlocked) && (
+          <div className="fixed inset-0 z-70 flex items-center justify-center bg-[#09090B] p-4 select-none">
+            <div className="bg-[#111113] border border-neutral-800 rounded-lg max-w-md w-full p-6 space-y-5">
+              {isSidePanelBlocked ? (
+                <>
+                  <div className="space-y-2.5">
+                    <span className="inline-block rounded border border-amber-900/60 bg-amber-950/50 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                      Viewport Integrity
+                    </span>
+                    <h2 className="text-lg font-semibold tracking-[-0.01em] text-white">
+                      Close Browser Side Panels
+                    </h2>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      Close all browser side panels, extensions, or split-screen windows and re-enter fullscreen to continue.
+                    </p>
+                  </div>
+                </>
+              ) : !isFullscreenActive && antiCheatStrikes === 0 && tabSwitchCount === 0 ? (
+                <>
+                  <div className="space-y-2.5">
+                    <span className="inline-block rounded border border-neutral-800 bg-neutral-900 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-300">
+                      Proctored Fullscreen
+                    </span>
+                    <h2 className="text-lg font-semibold tracking-[-0.01em] text-white">
+                      Enter Fullscreen to Begin
+                    </h2>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      This assessment is proctored. Questions will only load once full-screen mode is active.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-2.5">
+                    <span className="inline-block rounded border border-rose-900/60 bg-rose-950/50 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-400">
+                      STRIKE {Math.min(antiCheatStrikes, 3)} OF 3
+                    </span>
+                    <h2 className="text-lg font-semibold tracking-[-0.01em] text-white">
+                      Security Violation Detected
+                    </h2>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      {!isFullscreenActive
+                        ? "You exited proctored full-screen mode. All exam questions have been locked and removed from view."
+                        : "Window focus lost or prohibited shortcut detected. Examination interaction is paused."}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 border border-neutral-800 divide-x divide-neutral-800 rounded-md overflow-hidden">
+                    <div className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-neutral-300">
+                      STRIKES: <span className="text-white font-semibold">{antiCheatStrikes} / 3</span>
+                    </div>
+                    <div className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-neutral-300">
+                      FOCUS LOST: <span className="text-white font-semibold">{tabSwitchCount}</span>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-neutral-500 leading-relaxed">
+                    {antiCheatStrikes < 2
+                      ? "Reaching 3 strikes will automatically submit your examination."
+                      : antiCheatStrikes === 2
+                      ? "Final warning: one more violation will immediately submit your examination."
+                      : "Maximum strikes reached. Examination is being submitted."}
+                  </p>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleReEnterFullscreen}
+                className="bg-white text-neutral-950 hover:bg-neutral-200 font-medium w-full py-2.5 rounded-md text-xs transition-colors cursor-pointer"
+              >
+                {!isFullscreenActive && antiCheatStrikes === 0 && tabSwitchCount === 0 && !isSidePanelBlocked
+                  ? "Enter Fullscreen to Begin"
+                  : "Re-Enter Fullscreen & Resume Exam"}
+              </button>
             </div>
-            <h2 className="text-lg font-bold text-burgundy-light">
-              {!isFullscreenActive
-                ? "Full-Screen Mode Required"
-                : antiCheatStrikes === 1
-                ? "Warning: Security Violation (Strike 1 of 3)"
-                : antiCheatStrikes === 2
-                ? "FINAL WARNING: Security Violation (Strike 2 of 3)"
-                : "Exam Locked — Security Violation"}
-            </h2>
-            <p className="text-xs text-text-secondary leading-relaxed">
-              {!isFullscreenActive
-                ? "You cannot view, interact with, or take this examination outside of proctored full-screen mode. Exiting full-screen is strictly prohibited."
-                : "Window focus lost or prohibited shortcut detected (such as Ctrl+Alt+Del, Alt-Tab, or F11). Examination interaction is paused."}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-burgundy-ghost/50 border border-burgundy-border p-3 text-xs font-mono font-bold text-burgundy-light">
-                Strikes: {antiCheatStrikes} / 3
-              </div>
-              <div className="rounded-xl bg-burgundy-ghost/50 border border-burgundy-border p-3 text-xs font-mono font-bold text-burgundy-light">
-                Alt-Tabs / Escapes: {tabSwitchCount}
-              </div>
-            </div>
-            <p className="text-[11px] text-text-muted">
-              {antiCheatStrikes < 2
-                ? "You have strikes remaining. Please resume your examination. Reaching 3 strikes will automatically submit your quiz."
-                : antiCheatStrikes === 2
-                ? "This is your LAST warning! One more violation will immediately submit your examination."
-                : "Maximum strikes reached. Examination is being submitted."}
-            </p>
-            <button
-              type="button"
-              onClick={handleReEnterFullscreen}
-              className="w-full rounded-xl bg-burgundy-light text-white font-bold py-3 text-xs shadow-md cursor-pointer hover:opacity-95 transition-all active:scale-98"
-            >
-              Re-Enter Fullscreen & Resume Exam
-            </button>
           </div>
-        </div>
-      )}
+        )}
 
       {/* 5. In-Exam Security Warning Toast (Only active when in fullscreen and not in lock overlay) */}
       {antiCheatAlert && isFullscreenActive && !isWindowAway && (
