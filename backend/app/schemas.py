@@ -377,6 +377,8 @@ class StudentAvailableExamOut(BaseModel):
     time_limit_minutes: int = 60
     created_at: datetime
     teacher_name: str
+    section_name: Optional[str] = None
+    subject: Optional[str] = None
     question_count: int
     has_submitted: bool = False
     submission_id: Optional[str] = None
@@ -458,6 +460,8 @@ class TeacherDashboardStats(BaseModel):
 class GradeItem(BaseModel):
     exam_id: str
     exam_title: str
+    section_name: Optional[str] = None
+    subject: Optional[str] = None
     total_score: int
     max_score: int
     percentage: float

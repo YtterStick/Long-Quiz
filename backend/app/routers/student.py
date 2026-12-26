@@ -362,7 +362,9 @@ async def get_grades(
     section_exam_by_id: dict[str, SectionExam] = {}
     if sec_ids:
         se_res = await db.execute(
-            select(SectionExam).where(SectionExam.section_id.in_(sec_ids))
+            select(SectionExam)
+            .options(selectinload(SectionExam.section))
+            .where(SectionExam.section_id.in_(sec_ids))
         )
         for se in se_res.scalars().all():
             section_exam_status[se.exam_id] = bool(section_exam_status.get(se.exam_id, False) or se.is_grades_released)
@@ -472,9 +474,15 @@ async def get_grades(
                 )
             disp_answers = _build_complete_answers_out(sub, disp_questions, disp_keys)
 
+        se_meta = section_exam_by_id.get(sub.exam_id)
+        sec_name = se_meta.section.name if (se_meta and se_meta.section) else None
+        sec_subj = se_meta.section.subject if (se_meta and se_meta.section) else None
+
         grades.append(GradeItem(
             exam_id=sub.exam.id,
             exam_title=sub.exam.title,
+            section_name=sec_name,
+            subject=sec_subj,
             total_score=sub.total_score,
             max_score=sub.max_score,
             percentage=round(sub.total_score / sub.max_score * 100, 1) if sub.max_score else 0,
@@ -561,6 +569,7 @@ async def list_available_exams(
         se_res = await db.execute(
             select(SectionExam)
             .options(
+                selectinload(SectionExam.section),
                 selectinload(SectionExam.exam).selectinload(Exam.teacher).selectinload(Teacher.user),
             )
             .where(
@@ -633,6 +642,8 @@ async def list_available_exams(
             time_limit_minutes=tlm,
             created_at=exam.created_at,
             teacher_name=teacher_name,
+            section_name=se_item.section.name if (se_item and se_item.section) else None,
+            subject=se_item.section.subject if (se_item and se_item.section) else None,
             question_count=exam.total_questions or 50,
             has_submitted=has_sub,
             submission_id=sub.id if sub else None,

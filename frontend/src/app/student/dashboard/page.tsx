@@ -83,6 +83,8 @@ interface QuestionItem {
 interface GradeItem {
   exam_id?: string;
   exam_title: string;
+  section_name?: string | null;
+  subject?: string | null;
   total_score: number;
   max_score: number;
   percentage: number;
@@ -129,6 +131,8 @@ interface AvailableExamItem {
   time_limit_minutes?: number;
   created_at: string;
   teacher_name: string;
+  section_name?: string | null;
+  subject?: string | null;
   question_count: number;
   has_submitted: boolean;
   submission_id?: string | null;
@@ -1641,7 +1645,12 @@ export default function StudentDashboard() {
       >
         {/* Compact Student Header (Overview Tab Only) */}
         {activeTab === "dashboard" && (() => {
-          const heroSectionName = info?.section_name || info?.enrolled_courses?.[0]?.section_name || null;
+          const enrolledList =
+            info?.enrolled_courses && info.enrolled_courses.length > 0
+              ? info.enrolled_courses
+              : info?.section_name
+              ? [{ section_id: info.section_id || "primary", section_name: info.section_name, subject: "", teacher_name: "" }]
+              : [];
           const heroStudentId =
             info?.full_student_id ||
             (info?.student_number ? `02000${String(info.student_number).padStart(6, "0")}` : null);
@@ -1656,10 +1665,6 @@ export default function StudentDashboard() {
                   Welcome back, {studentFullName}
                 </h1>
                 <div className="flex items-center gap-2 flex-wrap font-mono text-xs text-neutral-500 tabular-nums">
-                  {heroSectionName && <span>Section: {heroSectionName}</span>}
-                  {heroSectionName && heroStudentId && (
-                    <span className="text-neutral-300 dark:text-neutral-700">·</span>
-                  )}
                   {heroStudentId && (
                     <button
                       type="button"
@@ -1680,6 +1685,22 @@ export default function StudentDashboard() {
                         <Copy className="h-3 w-3 opacity-60" />
                       )}
                     </button>
+                  )}
+                  {heroStudentId && enrolledList.length > 0 && (
+                    <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                  )}
+                  {enrolledList.length > 0 && (
+                    <div className="inline-flex items-center gap-1.5 flex-wrap">
+                      {enrolledList.map((course) => (
+                        <span
+                          key={course.section_id || course.section_name}
+                          title={course.subject || course.section_name}
+                          className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-300"
+                        >
+                          {course.section_name}
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>
@@ -1850,8 +1871,13 @@ export default function StudentDashboard() {
                         className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] p-4 flex flex-col justify-between space-y-3.5"
                       >
                         <div>
-                          <div className="flex items-center justify-end gap-2 mb-2">
-                            <span className="text-[11px] font-mono tabular-nums text-neutral-500">
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            {exam.section_name ? (
+                              <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate max-w-[65%]">
+                                {exam.section_name}{exam.subject ? ` · ${exam.subject}` : ""}
+                              </span>
+                            ) : <span />}
+                            <span className="text-[11px] font-mono tabular-nums text-neutral-500 shrink-0">
                               {exam.total_questions} Questions
                             </span>
                           </div>
@@ -1971,6 +1997,11 @@ export default function StudentDashboard() {
                           <h3 className="text-sm sm:text-base font-semibold text-[#111111] dark:text-[#FAFAFA] leading-snug">
                             {grade.exam_title}
                           </h3>
+                          {grade.section_name && (
+                            <p className="font-mono text-[11px] text-neutral-500 mt-1">
+                              {grade.section_name}{grade.subject ? ` · ${grade.subject}` : ""}
+                            </p>
+                          )}
                         </div>
 
                         <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-2 flex-wrap">
@@ -2123,7 +2154,12 @@ export default function StudentDashboard() {
                     className="glass-card glass-card-hover rounded-lg p-4 sm:p-5 border border-border-default flex flex-col justify-between space-y-4 hover:border-steel/40 transition-all shadow-sm"
                   >
                     <div>
-                      <div className="flex items-center justify-end gap-2 mb-2.5">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        {exam.section_name ? (
+                          <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500 truncate">
+                            {exam.section_name}{exam.subject ? ` · ${exam.subject}` : ""}
+                          </span>
+                        ) : <span />}
                         {exam.has_submitted ? (
                           exam.is_grades_released && exam.percentage !== null ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-sage-ghost px-2.5 py-0.5 text-[10px] font-bold text-sage border border-sage-border">
@@ -2347,9 +2383,16 @@ export default function StudentDashboard() {
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <h3 className="text-base sm:text-lg font-bold text-text-primary">
-                            {grade.exam_title}
-                          </h3>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-base sm:text-lg font-bold text-text-primary">
+                              {grade.exam_title}
+                            </h3>
+                            {grade.section_name && (
+                              <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+                                {grade.section_name}{grade.subject ? ` · ${grade.subject}` : ""}
+                              </span>
+                            )}
+                          </div>
                           <p className="text-xs text-text-muted mt-0.5">
                             Scanned on {new Date(grade.scanned_at).toLocaleDateString()}
                           </p>

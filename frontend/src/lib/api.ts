@@ -1207,6 +1207,8 @@ export const student = {
     request<Array<{
       exam_id: string;
       exam_title: string;
+      section_name?: string | null;
+      subject?: string | null;
       total_score: number;
       max_score: number;
       percentage: number;
@@ -1271,6 +1273,8 @@ export const student = {
       assigned_student_count?: number;
       created_at: string;
       teacher_name: string;
+      section_name?: string | null;
+      subject?: string | null;
       question_count: number;
       has_submitted: boolean;
       submission_id?: string | null;
