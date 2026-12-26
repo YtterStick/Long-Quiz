@@ -1957,8 +1957,11 @@ export default function StudentDashboard() {
                     const pct = grade.percentage ?? (grade.max_score > 0 ? (grade.total_score / grade.max_score) * 100 : 0);
                     const roundedPct = Math.round(pct);
                     const isPassed = pct >= 75;
-                    const isZeroOrPending = grade.total_score === 0 || roundedPct === 0;
-                    const hasMissedItems = !isZeroOrPending && grade.total_score < grade.max_score;
+                    const isPending =
+                      grade.total_score === null ||
+                      grade.total_score === undefined ||
+                      (!grade.is_grades_released && !grade.is_published);
+                    const hasMissedItems = !isPending && grade.total_score < grade.max_score;
 
                     return (
                       <div
@@ -1970,14 +1973,14 @@ export default function StudentDashboard() {
                             <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
                               <span
                                 className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                                  isPassed ? "bg-emerald-500" : isZeroOrPending ? "bg-neutral-400" : "bg-rose-500"
+                                  isPassed ? "bg-emerald-500" : isPending ? "bg-neutral-400" : "bg-rose-500"
                                 }`}
                               />
-                              {isPassed ? "Passed" : isZeroOrPending ? "No Score / Pending" : "Needs Improvement"}
+                              {isPassed ? "Passed" : isPending ? "No Score / Pending" : "Needs Improvement"}
                             </span>
 
                             <div className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA] shrink-0">
-                              {isZeroOrPending ? (
+                              {isPending ? (
                                 <span className="text-neutral-500">— / {grade.max_score}</span>
                               ) : (
                                 <>
@@ -2281,16 +2284,16 @@ export default function StudentDashboard() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">
-                  My Exam Grades & Answer Key Reviewers
+                  My Exam Grades &amp; Answer Key Reviewers
                 </h2>
                 <p className="text-xs text-text-muted">
-                  Only exams marked Public by your teacher are displayed here.
+                  Only exams released by your teacher are displayed here.
                 </p>
               </div>
 
               {/* Privacy Notice Banner */}
-              <div className="flex items-center gap-2 bg-surface-base border border-border-default px-3 py-1.5 rounded-xl text-[11px] text-text-secondary self-start sm:self-auto">
-                <Lock className="h-3.5 w-3.5 text-tan" />
+              <div className="flex items-center gap-2 bg-surface-base border border-border-default px-3 py-1.5 rounded-md text-[11px] text-text-secondary self-start sm:self-auto">
+                <Lock className="h-3.5 w-3.5 text-neutral-500" />
                 <span>Strictly Private: Only you can view your score and answers</span>
               </div>
             </div>
@@ -2299,7 +2302,7 @@ export default function StudentDashboard() {
               <SkeletonGradeCards count={3} />
             ) : grades.length === 0 ? (
               <div className="py-12 text-center text-text-faint text-sm">
-                No public exam grades available yet. When your teacher makes an exam public, your personal score, answers, and the reviewer key will appear here.
+                No released exam grades available yet. When your teacher releases an exam, your score, answers, and answer key will appear here.
               </div>
             ) : (
               <div className="space-y-4">
@@ -2371,8 +2374,9 @@ export default function StudentDashboard() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-text-muted mt-0.5">
-                            Scanned on {new Date(grade.scanned_at).toLocaleDateString()}
+                          <p className="font-mono text-xs text-neutral-500 tabular-nums mt-0.5">
+                            {grade.scanned_image_url ? "Scanned on" : "Submitted on"}{" "}
+                            {new Date(grade.scanned_at).toLocaleDateString()}
                           </p>
                         </div>
 
@@ -2415,31 +2419,38 @@ export default function StudentDashboard() {
                       {/* Detailed Feedback & Reviewer Expansion */}
                       {isExpanded && grade.release_mode !== "SCORES_ONLY" && (
                         <div className="mt-6 pt-5 border-t border-border-default space-y-5">
-                          {/* Top Controls: View Mode Segmented Bar & Sheet Link */}
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="flex items-center bg-surface-overlay border border-border-default p-1 rounded-xl w-full sm:w-auto">
-                              <button
-                                onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "reviewer" })}
-                                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                                  currentMode === "reviewer"
-                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
-                                    : "text-text-muted hover:text-text-primary"
-                                }`}
-                              >
-                                <BookOpen className="h-3.5 w-3.5" />
-                                Study Reviewer Mode
-                              </button>
-                              <button
-                                onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "grid" })}
-                                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                                  currentMode === "grid"
-                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs"
-                                    : "text-text-muted hover:text-text-primary"
-                                }`}
-                              >
-                                <FileText className="h-3.5 w-3.5" />
-                                OMR Bubble Grid
-                              </button>
+                          {/* Top Controls: View Mode Segmented Bar, Inline Summary & Sheet Link */}
+                          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <div className="flex items-center bg-surface-overlay border border-border-default p-1 rounded-md">
+                                <button
+                                  onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "reviewer" })}
+                                  className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                                    currentMode === "reviewer"
+                                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                      : "text-text-muted hover:text-text-primary"
+                                  }`}
+                                >
+                                  <BookOpen className="h-3.5 w-3.5" />
+                                  Study Reviewer Mode
+                                </button>
+                                <button
+                                  onClick={() => setFeedbackViewMode({ ...feedbackViewMode, [idx]: "grid" })}
+                                  className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                                    currentMode === "grid"
+                                      ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                      : "text-text-muted hover:text-text-primary"
+                                  }`}
+                                >
+                                  <FileText className="h-3.5 w-3.5" />
+                                  OMR Bubble Grid
+                                </button>
+                              </div>
+
+                              <span className="font-mono text-xs tabular-nums text-neutral-500">
+                                {correctCount} Correct · {wrongCount} Incorrect
+                                {unansweredCount > 0 ? ` · ${unansweredCount} Unanswered` : ""}
+                              </span>
                             </div>
 
                             {/* Google Drive Embedded Image Link */}
@@ -2448,36 +2459,12 @@ export default function StudentDashboard() {
                                 href={grade.scanned_image_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 rounded-xl bg-surface-overlay border border-border-default px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors"
+                                className="inline-flex items-center gap-1.5 rounded-md bg-surface-overlay border border-border-default px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-subtle hover:text-text-primary transition-colors self-start lg:self-auto"
                               >
-                                <ExternalLink className="h-3.5 w-3.5 text-tan" />
+                                <ExternalLink className="h-3.5 w-3.5 text-neutral-500" />
                                 View Original Scanned Paper Sheet
                               </a>
                             )}
-                          </div>
-
-                          {/* Confidentiality Reminder Banner */}
-                          <div className="rounded-xl bg-surface-overlay p-3 border border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2 text-text-secondary">
-                              <Lock className="h-4 w-4 text-sage shrink-0" />
-                              <span className="inline-flex items-center flex-wrap gap-1">
-                                <strong>Confidential Review:</strong> Showing your verified score (
-                                <AntiTamperScore
-                                  score={grade.total_score}
-                                  maxScore={grade.max_score}
-                                  variant="inline"
-                                  color="tan"
-                                  className="align-middle inline-block mx-0.5"
-                                  studentId={user?.id || info?.full_student_id}
-                                  examId={grade.exam_id}
-                                />
-                                ), your shaded choices, and the teacher&apos;s correct answer keys.
-                              </span>
-                            </div>
-                            <span className="text-[11px] font-mono text-text-muted shrink-0">
-                              {correctCount} Correct • {wrongCount} Incorrect
-                              {unansweredCount > 0 ? ` • ${unansweredCount} Unanswered` : ""}
-                            </span>
                           </div>
 
                           {/* MODE 1: STUDY REVIEWER MODE */}
@@ -2513,19 +2500,19 @@ export default function StudentDashboard() {
 
                                       <div className="flex items-center gap-2 shrink-0">
                                         {ans.is_correct ? (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-sage-ghost border border-sage-border px-2.5 py-0.5 text-[11px] font-bold text-sage">
-                                            <CheckCircle2 className="h-3.5 w-3.5" />
-                                            Correct (+1)
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                            Correct
                                           </span>
                                         ) : isUnanswered ? (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-tan-ghost border border-tan-border px-2.5 py-0.5 text-[11px] font-bold text-tan">
-                                            <Clock className="h-3.5 w-3.5" />
-                                            Unanswered (0)
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                                            Unanswered
                                           </span>
                                         ) : (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-burgundy-ghost border border-burgundy-border px-2.5 py-0.5 text-[11px] font-bold text-burgundy-light">
-                                            <XCircle className="h-3.5 w-3.5" />
-                                            Incorrect (0)
+                                          <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
+                                            Incorrect
                                           </span>
                                         )}
                                       </div>
@@ -2567,12 +2554,12 @@ export default function StudentDashboard() {
 
                                             <div className="flex items-center gap-1 text-[10px]">
                                               {isShadedByStudent && (
-                                                <span className={`px-2 py-0.5 rounded-md font-bold ${
+                                                <span className={`px-2 py-0.5 rounded font-medium ${
                                                   isCorrect
                                                     ? "bg-sage-ghost text-sage"
                                                     : "bg-burgundy-ghost text-burgundy-light"
                                                 }`}>
-                                                  Your Shaded Choice
+                                                  {grade.scanned_image_url ? "Your Shaded Choice" : "Your Answer"}
                                                 </span>
                                               )}
                                               {isCorrect && (
