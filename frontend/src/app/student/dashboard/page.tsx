@@ -1826,7 +1826,7 @@ export default function StudentDashboard() {
                       No Online Exams Currently Open
                     </p>
                     <p className="text-[11px] text-neutral-500 truncate">
-                      Questionnaires opened by your instructors for your section will appear here immediately.
+                      Exams opened by your teachers for your classes will appear here.
                     </p>
                   </div>
                 </div>
@@ -1929,7 +1929,7 @@ export default function StudentDashboard() {
                     Recent Graded Results
                   </h2>
                   <p className="text-xs text-neutral-500 mt-0.5">
-                    Bubble sheet and online exam evaluations with verified scoring.
+                    Scores and breakdowns from your paper and online exams.
                   </p>
                 </div>
                 <button
@@ -1948,7 +1948,7 @@ export default function StudentDashboard() {
                 <div className="py-8 text-center border border-dashed border-neutral-300 dark:border-neutral-700 rounded-lg p-4 space-y-1">
                   <p className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">No Graded Submissions Yet</p>
                   <p className="text-[11px] text-neutral-500">
-                    Once your exam results or paper bubble sheets are graded by your instructor, your scores will appear here.
+                    Once your teacher grades and releases an exam, your score will appear here.
                   </p>
                 </div>
               ) : (
@@ -2045,7 +2045,7 @@ export default function StudentDashboard() {
                   </div>
                   <div>
                     <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
-                      Study Engine
+                      Study Tools
                     </span>
                     <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA] mt-0.5">
                       Flashcards &amp; Practice Reviewer
@@ -2119,17 +2119,12 @@ export default function StudentDashboard() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
               <div>
                 <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-                  <PenTool className="h-5 w-5 text-steel-light" />
+                  <PenTool className="h-5 w-5 text-neutral-500" />
                   Available Online Exams
                 </h2>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Published questionnaires with multiple-choice questions released by your teachers. Take them online and receive immediate grading.
+                  Online exams currently open for your classes.
                 </p>
-              </div>
-
-              <div className="flex items-center gap-2 bg-surface-base border border-border-default px-3 py-1.5 rounded-xl text-[11px] text-text-secondary self-start sm:self-auto">
-                <Globe className="h-3.5 w-3.5 text-sage" />
-                <span>Live Student Questionnaire System</span>
               </div>
             </div>
 
@@ -2140,9 +2135,9 @@ export default function StudentDashboard() {
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-surface-subtle border border-border-default text-text-faint">
                   <BookOpen className="h-8 w-8" />
                 </div>
-                <h3 className="text-base font-bold text-text-primary">No Online Exams Released Yet</h3>
+                <h3 className="text-base font-bold text-text-primary">No Online Exams Open</h3>
                 <p className="text-xs text-text-muted max-w-md mx-auto">
-                  When your teachers publish question prompts and multiple-choice choices, they will appear here ready for you to answer.
+                  When your teacher opens an online exam for your class, it will appear here.
                 </p>
               </div>
             ) : (
@@ -2186,20 +2181,27 @@ export default function StudentDashboard() {
                       </p>
 
                       <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-text-muted">
-                        <span className="font-semibold text-text-secondary">{exam.total_questions} Questions</span>
-                        <span>•</span>
-                        <span className="text-steel font-medium font-mono">{exam.question_count} Prompts</span>
+                        <span className="font-mono font-semibold text-text-secondary tabular-nums">{exam.total_questions} Questions</span>
+                        {exam.has_time_limit && (
+                          <>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1 font-mono text-xs text-neutral-500">
+                              <Timer className="h-3 w-3" />
+                              {exam.time_limit_minutes || 60}m
+                            </span>
+                          </>
+                        )}
                         {exam.has_submitted && exam.is_grades_released && exam.percentage !== null && (
                           <>
-                            <span>•</span>
+                            <span>·</span>
                             <div className="inline-flex items-center gap-1">
-                              <span className="text-[11px] font-bold text-sage">Score:</span>
+                              <span className="text-[11px] font-semibold text-neutral-500">Score:</span>
                               <AntiTamperScore
                                 score={exam.total_score ?? 0}
                                 maxScore={exam.max_score ?? 0}
                                 percentage={exam.percentage}
                                 variant="inline"
-                                color="sage"
+                                color="default"
                                 studentId={user?.id || info?.full_student_id}
                                 examId={exam.id}
                               />
@@ -2207,30 +2209,6 @@ export default function StudentDashboard() {
                           </>
                         )}
                       </div>
-
-                      {/* Online Quiz Configuration Badges */}
-                      {(exam.has_time_limit || exam.shuffle_questions || exam.shuffle_options) && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                          {exam.has_time_limit && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-steel/15 px-2 py-0.5 text-[10px] font-bold text-steel-light border border-steel/30">
-                              <Timer className="h-3 w-3" />
-                              {exam.time_limit_minutes || 60}m Timer
-                            </span>
-                          )}
-                          {exam.shuffle_questions && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-tan-ghost px-2 py-0.5 text-[10px] font-bold text-tan border border-tan-border">
-                              <Shuffle className="h-3 w-3" />
-                              Rumbled Questions
-                            </span>
-                          )}
-                          {exam.shuffle_options && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-sage-ghost px-2 py-0.5 text-[10px] font-bold text-sage border border-sage-border">
-                              <Shuffle className="h-3 w-3" />
-                              Scrambled Keys
-                            </span>
-                          )}
-                        </div>
-                      )}
                     </div>
 
                     <div className="pt-3 border-t border-border-default/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -2239,7 +2217,7 @@ export default function StudentDashboard() {
                           ? exam.is_grades_released
                             ? "Grades & reviewer released"
                             : "Submitted. Scores released by teacher later."
-                          : "Desktop full-screen proctored questionnaire"}
+                          : "Fullscreen online exam"}
                       </span>
 
                       {exam.has_submitted ? (
@@ -2700,10 +2678,10 @@ export default function StudentDashboard() {
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-text-primary">
-                    Study Reviewers & Flashcard Engine
+                    Study Reviewers &amp; Flashcards
                   </h2>
                   <p className="text-xs text-text-muted">
-                    Generate pointers, 3D flip flashcards & card quizzes from your STI handouts or explore teacher public reviewers.
+                    Generate pointers, flashcards &amp; practice quizzes from your handouts or review released class exams.
                   </p>
                 </div>
               </div>
@@ -2754,11 +2732,11 @@ export default function StudentDashboard() {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                   <div>
                     <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-tan" />
-                      Teacher Public Questionnaires
+                      <BookOpen className="h-4 w-4 text-neutral-500" />
+                      Class Exam Reviewers
                     </h2>
                     <p className="text-xs text-text-muted">
-                      Browse public questionnaires and official answer keys published by your teachers.
+                      Review released exam questions and answer keys from your classes.
                     </p>
                   </div>
                 </div>
@@ -2791,10 +2769,10 @@ export default function StudentDashboard() {
                           <h3 className="text-base sm:text-lg font-bold text-text-primary mt-1.5">
                             {rev.title}
                           </h3>
-                          <div className="flex items-center gap-3 text-xs text-text-muted mt-1">
+                          <div className="flex items-center gap-3 text-xs text-text-muted mt-1 font-mono tabular-nums">
                             <span>{rev.total_questions} Questions</span>
-                            <span>•</span>
-                            <span>{rev.questions.filter((q) => q.question_text?.trim()).length} Prompts Configured</span>
+                            <span>·</span>
+                            <span>{rev.questions.filter((q) => q.question_text?.trim()).length} Questions Included</span>
                           </div>
                         </div>
 

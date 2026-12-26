@@ -221,10 +221,10 @@ export default function StudentReviewerPage() {
               <div>
                 <h2 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
                   <BookOpen className="h-4 w-4 text-neutral-500" />
-                  Teacher Public Questionnaires
+                  Class Exam Reviewers
                 </h2>
                 <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
-                  Browse official questionnaires and answer keys released by your teachers.
+                  Review released exam questions and answer keys from your classes.
                 </p>
               </div>
 
@@ -235,7 +235,7 @@ export default function StudentReviewerPage() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search questionnaire..."
+                    placeholder="Search exam reviewers..."
                     className="w-full rounded-xl border border-border-default bg-surface-base py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
                   />
                 </div>
@@ -248,10 +248,10 @@ export default function StudentReviewerPage() {
               <div className="py-12 text-center text-text-faint text-sm border-2 border-dashed border-border-default rounded-2xl p-6">
                 <FileText className="mx-auto h-8 w-8 text-text-faint mb-2" />
                 <p className="font-semibold text-text-secondary">
-                  {searchQuery ? "No questionnaires match your search." : "No public reviewers available right now."}
+                  {searchQuery ? "No exam reviewers match your search." : "No class reviewers available right now."}
                 </p>
                 <p className="text-xs text-text-muted mt-1">
-                  When your teachers make questionnaires public, they will automatically appear here.
+                  When your teachers release exam reviewers for your classes, they will appear here.
                 </p>
               </div>
             ) : (
@@ -272,7 +272,7 @@ export default function StudentReviewerPage() {
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                           <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-500">
-                            Public Reviewer
+                            Class Reviewer
                           </span>
                           <h3 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA] mt-1.5">
                             {rev.title}
@@ -281,7 +281,7 @@ export default function StudentReviewerPage() {
                             <span>{rev.total_questions} Questions</span>
                             <span>·</span>
                             <span>
-                              {rev.questions.filter((q) => q.question_text?.trim()).length} Prompts Configured
+                              {rev.questions.filter((q) => q.question_text?.trim()).length} Questions Included
                             </span>
                           </div>
                         </div>
@@ -386,7 +386,7 @@ export default function StudentReviewerPage() {
                   onPageChange={setPage}
                   onPageSizeChange={setPageSize}
                   pageSizeOptions={[6, 12]}
-                  itemLabel="questionnaires"
+                  itemLabel="reviewers"
                 />
               </div>
             )}
