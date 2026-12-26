@@ -1451,8 +1451,8 @@ export default function TeacherSectionsPage() {
                 onClick={() => setSectionViewTab("students")}
                 className={`-mb-px flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   sectionViewTab === "students"
-                    ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                    : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                    ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                    : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 <Users className="h-4 w-4 text-neutral-500" />
@@ -1466,8 +1466,8 @@ export default function TeacherSectionsPage() {
                 onClick={() => setSectionViewTab("exams")}
                 className={`-mb-px flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   sectionViewTab === "exams"
-                    ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                    : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                    ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                    : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 <FileCheck className="h-4 w-4 text-neutral-500" />
@@ -2048,7 +2048,7 @@ export default function TeacherSectionsPage() {
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_online_active
                                     ? "bg-[#165B33] dark:bg-[#227A48]"
-                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                                    : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_online_active}
@@ -2150,7 +2150,7 @@ export default function TeacherSectionsPage() {
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_grades_released
                                     ? "bg-[#165B33] dark:bg-[#227A48]"
-                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                                    : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_grades_released}
@@ -2281,8 +2281,8 @@ export default function TeacherSectionsPage() {
                   onClick={() => setActiveTab("sections")}
                   className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "sections"
-                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                      ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                      : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   <School className="h-4 w-4 text-neutral-500" />
@@ -2295,8 +2295,8 @@ export default function TeacherSectionsPage() {
                   onClick={() => setActiveTab("directory")}
                   className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "directory"
-                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
-                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                      ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                      : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   <Users className="h-4 w-4 text-neutral-500" />
@@ -3647,8 +3647,8 @@ export default function TeacherSectionsPage() {
                       onClick={() => handleToggleEnrollSelect(s.id)}
                       className={`flex items-center justify-between gap-3 px-5 py-2.5 transition-colors cursor-pointer ${
                         isChecked
-                          ? "bg-neutral-100/70 dark:bg-neutral-900"
-                          : "hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                          ? "bg-[#ECE9E2]/80 dark:bg-[#2E3138]"
+                          : "hover:bg-[#F4F2EE] dark:hover:bg-[#2E3138]/60"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -3658,7 +3658,7 @@ export default function TeacherSectionsPage() {
                           onChange={() => handleToggleEnrollSelect(s.id)}
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`Select ${s.user.first_name} ${s.user.last_name}`}
-                          className="h-3.5 w-3.5 rounded border-[#D6D3CD] dark:border-[#4D515C] accent-[#111111] dark:accent-[#FAFAFA] cursor-pointer shrink-0"
+                          className="h-3.5 w-3.5 rounded border-[#D6D3CD] dark:border-[#4D515C] accent-[#165B33] dark:accent-[#227A48] cursor-pointer shrink-0"
                         />
                         <UserAvatar
                           name={`${s.user.first_name} ${s.user.last_name}`}

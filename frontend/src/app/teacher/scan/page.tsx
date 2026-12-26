@@ -692,12 +692,12 @@ export default function TeacherScanPage() {
                   </label>
                   {!useWebcam ? (
                     <div className="space-y-3">
-                      <div className="rounded-md border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#F4F2EE] dark:bg-[#2E3138] p-6 text-center hover:border-[#111111] dark:hover:border-[#FAFAFA] transition-colors">
+                      <div className="rounded-md border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#F4F2EE] dark:bg-[#2E3138] p-6 text-center hover:border-[#165B33] dark:hover:border-[#34D399] transition-colors">
                         <input
                           type="file"
                           accept="image/*"
                           onChange={handleFileChange}
-                          className="w-full text-xs text-[#52525B] dark:text-[#A1A1AA] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#D6D3CD] dark:file:border-[#27272A] file:text-xs file:font-medium file:bg-white dark:file:bg-[#24262B] file:text-[#18181B] dark:file:text-[#FAFAFA] cursor-pointer"
+                          className="w-full text-xs text-[#52525B] dark:text-[#A1A1AA] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#D6D3CD] dark:file:border-[#3A3D45] file:text-xs file:font-medium file:bg-[#FFFFFF] dark:file:bg-[#24262B] file:text-[#18181B] dark:file:text-[#F4F4F5] cursor-pointer"
                         />
                       </div>
                       <button

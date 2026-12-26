@@ -1094,8 +1094,8 @@ export default function TeacherExamsPage() {
                   title="Paper OMR grid"
                   className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     builderTab === "keys"
-                      ? "border-[#111111] text-[#18181B] dark:border-[#FAFAFA] dark:text-[#F4F4F5]"
-                      : "border-transparent text-[#525252] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                      ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                      : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   <KeyRound className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
@@ -1110,8 +1110,8 @@ export default function TeacherExamsPage() {
                   title="Online quiz & student reviewer"
                   className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     builderTab === "questions"
-                      ? "border-[#111111] text-[#18181B] dark:border-[#FAFAFA] dark:text-[#F4F4F5]"
-                      : "border-transparent text-[#525252] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                      ? "border-[#165B33] text-[#165B33] dark:border-[#34D399] dark:text-[#F4F4F5]"
+                      : "border-transparent text-[#52525B] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   <BookOpen className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
@@ -1224,7 +1224,7 @@ export default function TeacherExamsPage() {
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleQuestions
                           ? "bg-[#165B33] dark:bg-[#227A48]"
-                          : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                          : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
                       }`}
                     >
                       <span
@@ -1259,7 +1259,7 @@ export default function TeacherExamsPage() {
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                         shuffleOptions
                           ? "bg-[#165B33] dark:bg-[#227A48]"
-                          : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                          : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
                       }`}
                     >
                       <span
@@ -1295,7 +1295,7 @@ export default function TeacherExamsPage() {
                         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
                           hasTimeLimit
                             ? "bg-[#165B33] dark:bg-[#227A48]"
-                            : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                            : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
                         }`}
                       >
                         <span
@@ -1513,7 +1513,7 @@ export default function TeacherExamsPage() {
                             className={`h-6 min-w-6 px-1 rounded font-mono text-[11px] tabular-nums transition-colors cursor-pointer ${
                               hasPrompt
                                 ? "border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#18181B] dark:text-[#F4F4F5] font-semibold hover:bg-[#165B33] hover:text-white dark:hover:bg-[#227A48] dark:hover:text-white"
-                                : "border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-transparent text-neutral-400 hover:border-[#111111] dark:hover:border-[#FAFAFA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
+                                : "border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-transparent text-neutral-400 hover:border-[#165B33] dark:hover:border-[#34D399] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                             }`}
                           >
                             {qNum}
@@ -1642,7 +1642,7 @@ export default function TeacherExamsPage() {
                                   [qNum]: { ...q, explanation: e.target.value },
                                 })
                               }
-                              className="w-full rounded-md border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA] focus:text-[#18181B] dark:focus:text-[#FAFAFA] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
+                              className="w-full rounded-md border border-dashed border-[#B8B3AA] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA] focus:text-[#18181B] dark:focus:text-[#F4F4F5] focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
                             />
                           </div>
                         </div>
