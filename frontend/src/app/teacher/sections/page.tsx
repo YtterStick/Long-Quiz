@@ -1956,9 +1956,9 @@ export default function TeacherSectionsPage() {
                     {paginatedSectionExams.map((se) => (
                       <div
                         key={se.id}
-                        className="rounded-lg p-5 sm:p-6 border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] shadow-[0_1px_2px_rgba(24,24,27,0.05)] space-y-5 transition-colors"
+                        className="rounded-lg p-5 sm:p-6 border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] shadow-[0_1px_3px_rgba(24,24,27,0.06)] space-y-5 transition-colors"
                       >
-                        {/* Top: Title, Monospace Metadata, and Protected Unassign */}
+                        {/* Top: Title, Monospace Metadata, and Unassign */}
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
                           <div className="space-y-1">
                             <h3 className="font-display font-bold text-base sm:text-lg text-[#18181B] dark:text-[#F4F4F5]">
@@ -1979,7 +1979,7 @@ export default function TeacherSectionsPage() {
                             <button
                               type="button"
                               onClick={() => setExamToUnassign(se)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] hover:text-rose-600 dark:hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 transition-colors cursor-pointer"
                               title="Remove exam from this section"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1988,10 +1988,10 @@ export default function TeacherSectionsPage() {
                           </div>
                         </div>
 
-                        {/* Middle: DUAL CONTROLS (balanced with items-start + contextual telemetry) */}
+                        {/* Middle: DUAL CONTROLS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                           {/* Control 1: Online Web Quiz */}
-                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col space-y-4">
+                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
                                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#52525B] dark:text-[#A1A1AA]">
@@ -2017,17 +2017,24 @@ export default function TeacherSectionsPage() {
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                               {se.is_online_active
                                 ? "Students in this class can take this quiz online in desktop full-screen mode."
                                 : "Online quiz closed for this class. Use printed paper OMR bubble sheets or activate when ready."}
                             </p>
 
-                            <div className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 font-mono text-[11px] tabular-nums text-[#52525B] dark:text-[#A1A1AA] flex flex-wrap items-center justify-between gap-2">
-                              <span>Mode: Full-screen · Tab lock: Enabled</span>
-                              <span className={se.is_started ? "text-[#165B33] dark:text-emerald-300 font-semibold" : ""}>
-                                Session: {se.is_started ? "Live now" : "Standby"}
-                              </span>
+                            <div className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-2 font-mono text-[11px] tabular-nums text-[#52525B] dark:text-[#A1A1AA] space-y-1">
+                              <div>Mode: Full-screen · Tab lock: Enabled</div>
+                              <div>
+                                Session:{" "}
+                                <span className="text-[#18181B] dark:text-[#F4F4F5]">
+                                  {se.is_started
+                                    ? "Live proctoring active"
+                                    : se.is_online_active
+                                    ? "Lobby open"
+                                    : "Paper / offline mode"}
+                                </span>
+                              </div>
                             </div>
 
                             <div className="pt-2.5 border-t border-[#D6D3CD] dark:border-[#3A3D45] flex items-center justify-between">
@@ -2041,7 +2048,7 @@ export default function TeacherSectionsPage() {
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_online_active
                                     ? "bg-[#165B33] dark:bg-[#227A48]"
-                                    : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
+                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_online_active}
@@ -2060,7 +2067,7 @@ export default function TeacherSectionsPage() {
                           </div>
 
                           {/* Control 2: Grades & Reviewer Release */}
-                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col space-y-4">
+                          <div className="rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
                                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#52525B] dark:text-[#A1A1AA]">
@@ -2086,7 +2093,7 @@ export default function TeacherSectionsPage() {
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                               {!se.is_grades_released
                                 ? "Grades and questions are strictly confidential. Students cannot see scores or reviewer."
                                 : (se.release_mode || "FULL") === "SCORES_ONLY"
@@ -2094,7 +2101,7 @@ export default function TeacherSectionsPage() {
                                 : "Students in this class can view their exam score, correct answers, and questionnaire reviewer."}
                             </p>
 
-                            {/* What to release (subtle tinted active state so it doesn't compete with primary CTA) */}
+                            {/* What to release */}
                             <div>
                               <span className="block font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
                                 What to release
@@ -2114,16 +2121,14 @@ export default function TeacherSectionsPage() {
                                       disabled={togglingSectionGradesId === se.id}
                                       className={`rounded px-2.5 py-1.5 text-left transition-colors cursor-pointer disabled:opacity-60 ${
                                         active
-                                          ? "bg-emerald-500/15 border border-emerald-500/40 text-[#165B33] dark:text-emerald-300"
+                                          ? "bg-[#165B33]/12 border border-[#165B33]/35 text-[#165B33] dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-300"
                                           : "border border-transparent text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
                                       }`}
                                     >
                                       <span className="block text-[11px] font-semibold">{opt.label}</span>
                                       <span
                                         className={`block text-[9px] ${
-                                          active
-                                            ? "text-[#165B33]/80 dark:text-emerald-300/80"
-                                            : "text-[#71717A]"
+                                          active ? "text-[#165B33]/75 dark:text-emerald-300/80" : "text-[#71717A] dark:text-[#A1A1AA]/70"
                                         }`}
                                       >
                                         {opt.hint}
@@ -2145,7 +2150,7 @@ export default function TeacherSectionsPage() {
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
                                   se.is_grades_released
                                     ? "bg-[#165B33] dark:bg-[#227A48]"
-                                    : "bg-[#D6D3CD] dark:bg-[#3A3D45]"
+                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_grades_released}
@@ -2165,16 +2170,15 @@ export default function TeacherSectionsPage() {
                         </div>
 
                         {/* Bottom: Class Stats & Actions */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#D6D3CD] dark:border-[#3A3D45]">
-                          <div className="flex items-center gap-2.5 font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#D6D3CD] dark:border-[#3A3D45] text-xs">
+                          <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
                             <span>
-                              <strong className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{se.submission_count}</strong> of{" "}
-                              <strong className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{students.length}</strong> submitted
+                              <strong className="font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">{se.submission_count}</strong> of {students.length} submitted
                             </span>
                             <span className="text-[#D6D3CD] dark:text-[#4D515C]">·</span>
                             <span>
                               Avg:{" "}
-                              <strong className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                              <strong className="font-mono tabular-nums text-[#18181B] dark:text-[#F4F4F5]">
                                 {se.average_score !== null && se.average_score !== undefined
                                   ? `${se.average_score.toFixed(1)} / ${se.max_score || se.exam?.total_questions || 0}`
                                   : "N/A"}
@@ -2186,12 +2190,12 @@ export default function TeacherSectionsPage() {
                             <button
                               type="button"
                               onClick={() => setMonitoringSectionExam(se)}
-                              className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 rounded-md bg-[#165B33] dark:bg-[#227A48] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors cursor-pointer"
                               title="Open section gradebook, student submissions, and live monitoring"
                             >
                               {se.is_started ? (
                                 <>
-                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0" />
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                                   <span>Monitor Live Exam</span>
                                 </>
                               ) : se.is_online_active ? (
@@ -2211,16 +2215,16 @@ export default function TeacherSectionsPage() {
 
                             <Link
                               href={`/teacher/scan?section_id=${selectedSection.id}&exam_id=${se.exam_id}`}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
                             >
-                              <Upload className="h-3.5 w-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
+                              <Upload className="h-3.5 w-3.5 text-[#71717A]" />
                               Scan Bubble Sheets
                             </Link>
                             <Link
                               href="/teacher/exams"
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] px-3 py-1.5 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors"
                             >
-                              <BookOpen className="h-3.5 w-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
+                              <BookOpen className="h-3.5 w-3.5 text-[#71717A]" />
                               Exam Bank
                             </Link>
                           </div>
