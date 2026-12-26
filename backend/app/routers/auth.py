@@ -223,6 +223,8 @@ async def get_me(current_user: User = Depends(get_current_user)):
         "last_name": current_user.last_name,
         "role": current_user.role.value,
         "must_change_password": current_user.must_change_password,
+        "microsoft_email": current_user.microsoft_email,
+        "avatar_url": current_user.avatar_url,
     }
 
 
@@ -718,6 +720,7 @@ async def microsoft_auth_callback(
         is_active=True,
         microsoft_oid=ms_oid,
         microsoft_email=ms_email or None,
+        avatar_url=ms_photo_uri,
     )
     db.add(user)
     await db.flush()

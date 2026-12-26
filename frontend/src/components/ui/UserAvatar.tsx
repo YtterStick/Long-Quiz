@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface UserAvatarProps {
   name: string;
@@ -34,6 +34,10 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const [imgError, setImgError] = useState(false);
   const sizeClass = SIZE_CLASSES[size];
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
 
   if (avatarUrl && !imgError) {
     return (
