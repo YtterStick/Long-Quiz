@@ -620,5 +620,50 @@ select:disabled {
   50% { transform: translate(-26px, 20px) scale(1.08); }
 }
 
+/* Teacher Portal — High-Craft Monochrome Institutional Tokens */
+.teacher-portal {
+  --color-surface-base: #FAFAFA;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-overlay: #FFFFFF;
+  --color-surface-subtle: #F4F4F5;
+  --color-surface-muted: #E5E5E5;
+
+  --color-border-default: #E5E5E5;
+  --color-border-subtle: #F0F0F0;
+  --color-border-emphasis: #D4D4D8;
+
+  --color-text-primary: #111111;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
+  --color-text-faint: #A3A3A3;
+
+  --btn-primary-bg: #111111;
+  --btn-primary-hover: #262626;
+  --btn-primary-edge: #111111;
+  --btn-primary-text: #FFFFFF;
+}
+
+.dark .teacher-portal {
+  --color-surface-base: #09090B;
+  --color-surface-raised: #111113;
+  --color-surface-overlay: #111113;
+  --color-surface-subtle: #18181B;
+  --color-surface-muted: #27272A;
+
+  --color-border-default: #27272A;
+  --color-border-subtle: #1F1F23;
+  --color-border-emphasis: #3F3F46;
+
+  --color-text-primary: #FAFAFA;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: #71717A;
+  --color-text-faint: #52525B;
+
+  --btn-primary-bg: #FAFAFA;
+  --btn-primary-hover: #E4E4E7;
+  --btn-primary-edge: #FAFAFA;
+  --btn-primary-text: #111111;
+}
+
 
 

@@ -177,20 +177,26 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border-default bg-surface-raised/95 backdrop-blur-sm">
+      <header
+        className={`sticky top-0 z-40 w-full border-b backdrop-blur-sm ${
+          user.role === "TEACHER"
+            ? "border-[#E5E5E5] bg-white/95 dark:border-[#27272A] dark:bg-[#09090B]/95"
+            : "border-border-default bg-surface-raised/95"
+        }`}
+      >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
           {/* Brand */}
           <div className="flex items-center gap-3">
             <Link href={homeHref} className="flex items-center gap-2.5">
               <ExamIcon className="h-7 w-7 shrink-0" />
-              <span className="text-lg font-bold tracking-tight text-text-primary leading-none">
+              <span className="font-display text-lg font-bold tracking-[-0.02em] text-text-primary leading-none">
                 Evalo
               </span>
             </Link>
 
             {/* Teacher Desktop Navigation Links */}
             {user.role === "TEACHER" && (
-              <nav className="hidden md:inline-flex items-center gap-0.5 ml-6">
+              <nav className="hidden md:inline-flex items-center gap-5 ml-7">
                 {teacherNav.map((item) => {
                   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
                   const isActive = normalizedPath === item.href;
@@ -199,13 +205,19 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors select-none ${
+                      className={`flex h-14 items-center gap-2 border-b-2 text-xs whitespace-nowrap transition-colors select-none ${
                         isActive
-                          ? "bg-surface-subtle text-text-primary font-semibold"
-                          : "text-text-muted hover:text-text-primary hover:bg-surface-subtle/60"
+                          ? "border-[#111111] text-[#111111] font-semibold dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                          : "border-transparent text-[#525252] hover:text-[#111111] font-medium dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                       }`}
                     >
-                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-steel" : "text-text-muted"}`} />
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? "text-[#111111] dark:text-[#FAFAFA]"
+                            : "text-neutral-500 dark:text-neutral-400"
+                        }`}
+                      />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -263,9 +275,19 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 rounded-lg border border-border-default bg-surface-base px-2.5 py-1.5 hover:bg-surface-subtle hover:border-border-emphasis transition-colors focus:outline-none cursor-pointer"
+                className={`flex items-center gap-2 border px-2.5 py-1.5 transition-colors focus:outline-none cursor-pointer ${
+                  user.role === "TEACHER"
+                    ? "rounded-md border-[#E5E5E5] bg-white hover:bg-[#F4F4F5] dark:border-[#27272A] dark:bg-[#111113] dark:hover:bg-[#18181B]"
+                    : "rounded-lg border-border-default bg-surface-base hover:bg-surface-subtle hover:border-border-emphasis"
+                }`}
               >
-                <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold border ${roleColors[user.role]}`}>
+                <div
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold border ${
+                    user.role === "TEACHER"
+                      ? "border-[#E5E5E5] bg-[#FAFAFA] text-[#111111] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#FAFAFA]"
+                      : roleColors[user.role]
+                  }`}
+                >
                   {(user.first_name?.[0] || user.username?.[0] || "U").toUpperCase()}
                   {(user.last_name?.[0] || "").toUpperCase()}
                 </div>
@@ -274,9 +296,15 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                   </p>
                 </div>
-                <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>
-                  {user.role}
-                </span>
+                {user.role === "TEACHER" ? (
+                  <span className="hidden sm:inline-flex rounded border border-[#E5E5E5] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:border-[#27272A] dark:bg-[#18181B] dark:text-[#A1A1AA]">
+                    FACULTY
+                  </span>
+                ) : (
+                  <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>
+                    {user.role}
+                  </span>
+                )}
                 <ChevronDown className={`h-3.5 w-3.5 text-text-muted transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 

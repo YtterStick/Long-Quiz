@@ -533,15 +533,14 @@ export default function TeacherScanPage() {
         </div>
 
         {/* Page Title & Overview */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-[#E5E5E5] dark:border-[#27272A] pb-5 mb-6">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl flex items-center gap-2.5">
-              <ScanLine className="h-7 w-7 text-tan" />
-              Section Sheet Scanner & Gradebook
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2.5">
+              <ScanLine className="h-5 w-5 text-neutral-500 shrink-0" />
+              Section Sheet Scanner &amp; Gradebook
             </h1>
-            <p className="text-sm text-text-muted mt-1 max-w-2xl">
-              Scan exam bubble sheets directly into your section records. View full attendance,
-              mark absentees with 0, and export complete class records directly to Excel.
+            <p className="text-xs sm:text-sm text-[#525252] dark:text-[#A1A1AA] mt-1 max-w-2xl">
+              Scan exam bubble sheets directly into your section records, track attendance, and export class gradebooks to Excel.
             </p>
           </div>
           {gradebook && (
@@ -549,17 +548,17 @@ export default function TeacherScanPage() {
               <button
                 type="button"
                 onClick={handleCopyForExcel}
-                className="flex items-center gap-2 rounded-xl border border-border-emphasis bg-surface-subtle px-4 py-2.5 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-all"
+                className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                 title="Copy table formatted for Excel/Google Sheets"
               >
                 {copiedClipboard ? (
                   <>
-                    <Check className="h-4 w-4 text-sage" />
-                    <span className="text-sage">Copied to Clipboard!</span>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>Copied!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-4 w-4 text-tan" />
+                    <Copy className="h-3.5 w-3.5 text-neutral-500" />
                     <span>Copy for Excel</span>
                   </>
                 )}
@@ -568,17 +567,17 @@ export default function TeacherScanPage() {
                 type="button"
                 onClick={handleExportToExcel}
                 disabled={exportingExcel}
-                className="flex items-center gap-2 rounded-xl bg-sage-ghost border border-sage-border px-4 py-2.5 text-xs font-semibold text-sage hover:bg-sage/20 transition-all disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {exportingExcel ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-sage" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-500" />
                     <span>Generating Excel...</span>
                   </>
                 ) : (
                   <>
-                    <FileSpreadsheet className="h-4 w-4 text-sage" />
-                    <span>Export to Excel (.xlsx)</span>
+                    <FileSpreadsheet className="h-3.5 w-3.5 text-neutral-500" />
+                    <span>Export .xlsx</span>
                   </>
                 )}
               </button>
@@ -587,18 +586,18 @@ export default function TeacherScanPage() {
         </div>
 
         {/* 1. SECTION & EXAM SELECTOR BAR */}
-        <div className="glass-card rounded-2xl p-5 border border-border-default mb-8 shadow-sm">
+        <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Section Picker */}
             <div>
-              <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-tan" />
+              <label className="font-mono text-[11px] font-medium text-[#525252] dark:text-[#A1A1AA] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Users className="h-3.5 w-3.5 text-neutral-500" />
                 Select Section
               </label>
               {sections.length === 0 ? (
-                <div className="rounded-xl border border-border-default bg-surface-base p-3 text-xs text-text-muted flex items-center justify-between">
+                <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-2.5 text-xs text-[#525252] dark:text-[#A1A1AA] flex items-center justify-between">
                   <span>No sections created yet.</span>
-                  <Link href="/teacher/sections" className="text-tan hover:underline font-semibold flex items-center gap-1">
+                  <Link href="/teacher/sections" className="text-[#111111] dark:text-[#FAFAFA] hover:underline font-semibold flex items-center gap-1">
                     Create Section <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
@@ -606,7 +605,7 @@ export default function TeacherScanPage() {
                 <select
                   value={selectedSectionId}
                   onChange={(e) => setSelectedSectionId(e.target.value)}
-                  className="w-full rounded-xl border border-border-emphasis bg-surface-base px-3.5 py-2.5 text-sm font-medium text-text-primary focus:border-steel focus:outline-none transition-colors"
+                  className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition-colors"
                 >
                   {sections.map((sec) => (
                     <option key={sec.id} value={sec.id}>
@@ -619,19 +618,19 @@ export default function TeacherScanPage() {
 
             {/* Exam Picker */}
             <div>
-              <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-tan" />
+              <label className="font-mono text-[11px] font-medium text-[#525252] dark:text-[#A1A1AA] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                 Select Exam / Quiz
               </label>
               {loadingExams ? (
-                <div className="h-10.5 rounded-xl border border-border-default bg-surface-base flex items-center px-3.5 text-xs text-text-muted gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-tan" />
+                <div className="h-9 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] flex items-center px-3 text-xs text-[#525252] dark:text-[#A1A1AA] gap-2">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-500" />
                   Loading section exams...
                 </div>
               ) : exams.length === 0 ? (
-                <div className="rounded-xl border border-border-default bg-surface-base p-3 text-xs text-text-muted flex items-center justify-between">
+                <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-2.5 text-xs text-[#525252] dark:text-[#A1A1AA] flex items-center justify-between">
                   <span>No exams available for this section.</span>
-                  <Link href="/teacher/exams" className="text-tan hover:underline font-semibold flex items-center gap-1">
+                  <Link href="/teacher/exams" className="text-[#111111] dark:text-[#FAFAFA] hover:underline font-semibold flex items-center gap-1">
                     Create Exam <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
@@ -639,7 +638,7 @@ export default function TeacherScanPage() {
                 <select
                   value={selectedExamId}
                   onChange={(e) => setSelectedExamId(e.target.value)}
-                  className="w-full rounded-xl border border-border-emphasis bg-surface-base px-3.5 py-2.5 text-sm font-medium text-text-primary focus:border-steel focus:outline-none transition-colors"
+                  className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-3 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition-colors"
                 >
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
@@ -693,29 +692,29 @@ export default function TeacherScanPage() {
                   </label>
                   {!useWebcam ? (
                     <div className="space-y-3">
-                      <div className="rounded-xl border border-dashed border-border-emphasis bg-surface-base p-6 text-center hover:border-tan transition-colors">
+                      <div className="rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-[#FAFAFA] dark:bg-[#18181B] p-6 text-center hover:border-[#111111] dark:hover:border-[#FAFAFA] transition-colors">
                         <input
                           type="file"
                           accept="image/*"
                           onChange={handleFileChange}
-                          className="w-full text-xs text-text-muted file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-tan-ghost file:text-tan hover:file:bg-tan-ghost cursor-pointer"
+                          className="w-full text-xs text-[#525252] dark:text-[#A1A1AA] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#E5E5E5] dark:file:border-[#27272A] file:text-xs file:font-medium file:bg-white dark:file:bg-[#111113] file:text-[#111111] dark:file:text-[#FAFAFA] cursor-pointer"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => setUseWebcam(true)}
-                        className="w-full flex items-center justify-center gap-2 rounded-xl bg-surface-subtle py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-muted transition-all border border-border-emphasis"
+                        className="w-full flex items-center justify-center gap-2 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                       >
-                        <Camera className="h-4 w-4 text-tan" />
+                        <Camera className="h-4 w-4 text-neutral-500" />
                         Use Device Camera
                       </button>
                     </div>
                   ) : (
-                    <div className="rounded-xl overflow-hidden border border-border-emphasis bg-surface-base p-2 relative">
+                    <div className="rounded-md overflow-hidden border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-2 relative">
                       <button
                         type="button"
                         onClick={() => setUseWebcam(false)}
-                        className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-surface-overlay/80 text-text-primary hover:bg-burgundy-light"
+                        className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 dark:bg-[#111113]/90 text-[#111111] dark:text-[#FAFAFA] hover:bg-rose-600 hover:text-white"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -724,12 +723,12 @@ export default function TeacherScanPage() {
                         ref={webcamRef}
                         screenshotFormat="image/jpeg"
                         videoConstraints={{ facingMode: "environment" }}
-                        className="w-full rounded-lg"
+                        className="w-full rounded"
                       />
                       <button
                         type="button"
                         onClick={captureWebcam}
-                        className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-steel py-3 text-sm font-semibold text-white hover:bg-steel-light transition-all"
+                        className="mt-2 w-full flex items-center justify-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] py-2.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                       >
                         <Camera className="h-4 w-4" />
                         Capture Image
@@ -739,24 +738,24 @@ export default function TeacherScanPage() {
                 </div>
 
                 {imagePreview && !useWebcam && (
-                  <div className="rounded-xl overflow-hidden border border-border-default bg-surface-base p-2.5 relative">
+                  <div className="rounded-md overflow-hidden border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] p-2.5 relative">
                     <button
                       type="button"
                       onClick={() => {
                         setImagePreview(null);
                         setFile(null);
                       }}
-                      className="absolute top-4 right-4 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-surface-overlay/85 text-text-primary hover:bg-burgundy-light transition-colors"
+                      className="absolute top-4 right-4 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 dark:bg-[#111113]/90 text-[#111111] dark:text-[#FAFAFA] hover:bg-rose-600 hover:text-white transition-colors"
                       title="Remove image"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
-                    <p className="text-[11px] font-semibold text-text-muted mb-1.5">Image Preview</p>
+                    <p className="text-[11px] font-mono text-[#525252] dark:text-[#A1A1AA] mb-1.5">Image Preview</p>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={imagePreview}
                       alt="Scanned Sheet"
-                      className="max-h-52 w-full object-contain rounded-lg"
+                      className="max-h-52 w-full object-contain rounded"
                     />
                   </div>
                 )}
@@ -764,7 +763,7 @@ export default function TeacherScanPage() {
                 <button
                   type="submit"
                   disabled={scanning || !file || !selectedExamId || !selectedSectionId}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-3 text-sm font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 rounded-md bg-[#111111] dark:bg-[#FAFAFA] py-2.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {scanning ? (
                     <>
@@ -1057,14 +1056,14 @@ export default function TeacherScanPage() {
           {/* Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-base border border-border-default self-start">
+            <div className="flex items-center gap-1 p-0.5 rounded-md bg-white dark:bg-[#111113] border border-[#E5E5E5] dark:border-[#27272A] self-start">
               <button
                 type="button"
                 onClick={() => setStatusFilter("ALL")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === "ALL"
-                    ? "bg-steel text-white shadow-sm"
-                    : "text-text-muted hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 All ({gradebook?.total_enrolled ?? 0})
@@ -1072,10 +1071,10 @@ export default function TeacherScanPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("GRADED")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === "GRADED"
-                    ? "bg-sage text-white font-bold shadow-sm"
-                    : "text-text-muted hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Graded ({gradebook?.graded_count ?? 0})
@@ -1083,10 +1082,10 @@ export default function TeacherScanPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter("ABSENT")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === "ABSENT"
-                    ? "bg-burgundy text-white font-bold shadow-sm"
-                    : "text-text-muted hover:text-text-primary"
+                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                    : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                 }`}
               >
                 Absent ({gradebook?.absent_count ?? 0})
@@ -1095,19 +1094,19 @@ export default function TeacherScanPage() {
 
             {/* Search Input */}
             <div className="relative sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
               <input
                 type="text"
                 placeholder="Search student or ID..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-border-default bg-surface-base pl-9 pr-3.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:border-steel focus:outline-none"
+                className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] pl-9 pr-3.5 py-1.5 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-500 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Table Container */}
-          <div className="glass-card rounded-2xl border border-border-default overflow-hidden">
+          <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] overflow-hidden">
             {loadingGradebook ? (
               <div className="p-12 text-center flex flex-col items-center justify-center space-y-3">
                 <Loader2 className="h-8 w-8 animate-spin text-tan" />
@@ -1160,13 +1159,13 @@ export default function TeacherScanPage() {
                           </td>
                           <td className="py-3 px-4 text-center">
                             {isAbsent ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-burgundy-ghost px-2.5 py-0.5 text-[11px] font-bold text-burgundy-light border border-burgundy-border">
-                                <UserX className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-rose-600 shrink-0" />
                                 ABSENT
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-sage-ghost px-2.5 py-0.5 text-[11px] font-bold text-sage border border-sage-border">
-                                <CheckCircle2 className="h-3 w-3" />
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111111] dark:text-[#FAFAFA]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
                                 GRADED
                               </span>
                             )}

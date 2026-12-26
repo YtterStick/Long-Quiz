@@ -1359,9 +1359,9 @@ export default function TeacherSectionsPage() {
                         setEnrollSearch("");
                         setIsEnrollExistingOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                     >
-                      <UserCheck className="h-4 w-4 text-tan" />
+                      <UserCheck className="h-4 w-4 text-neutral-500" />
                       Enroll Registered Student
                     </button>
                     <button
@@ -1369,9 +1369,9 @@ export default function TeacherSectionsPage() {
                         setCsvResult(null);
                         setIsCsvUploadOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                     >
-                      <FileSpreadsheet className="h-4 w-4 text-sage" />
+                      <FileSpreadsheet className="h-4 w-4 text-neutral-500" />
                       Import Excel / CSV
                     </button>
                     <button
@@ -1380,7 +1380,7 @@ export default function TeacherSectionsPage() {
                         setStudentTargetSection(selectedSection.id);
                         setIsAddStudentOpen(true);
                       }}
-                      className="flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                     >
                       <UserPlus className="h-4 w-4" />
                       Register & Add
@@ -2223,46 +2223,58 @@ export default function TeacherSectionsPage() {
           </div>
         ) : (
           /* Main View: Class Sections & Student Directory Tabs */
-          <div>
-            {/* Top Navigation Tabs */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-                  Sections & Student Directory
-                </h1>
-                <p className="text-sm text-text-muted mt-1">
-                  Manage academic classes, class rosters, and all registered student accounts.
-                </p>
+          <div className="space-y-6">
+            {/* Header + Underline Tabs */}
+            <div className="space-y-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                    Sections &amp; Student Directory
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#525252] dark:text-[#A1A1AA] mt-1">
+                    Manage academic classes, class rosters, and registered student accounts.
+                  </p>
+                </div>
+
+                {activeTab === "sections" && (
+                  <button
+                    onClick={() => setIsCreateSectionOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer self-start sm:self-auto"
+                  >
+                    <Plus className="h-3.5 w-3.5 shrink-0" />
+                    <span>Create Section</span>
+                  </button>
+                )}
               </div>
 
-              {/* View Selector Tabs */}
-              <div className="inline-flex rounded-xl bg-surface-subtle p-1 border border-border-emphasis">
+              {/* Clean Underline Tab Bar */}
+              <div className="flex items-center gap-6 -mb-px">
                 <button
                   onClick={() => setActiveTab("sections")}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "sections"
-                      ? "bg-steel text-white shadow-sm"
-                      : "text-text-muted hover:text-text-primary"
+                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                   }`}
                 >
-                  <School className="h-4 w-4" />
+                  <School className="h-4 w-4 text-neutral-500" />
                   <span>Class Sections</span>
-                  <span className="rounded-full bg-surface-base text-text-primary px-2 py-0.5 text-[10px] font-bold">
-                    {sections.length}
+                  <span className="font-mono text-[11px] tabular-nums text-neutral-500">
+                    ({sections.length})
                   </span>
                 </button>
                 <button
                   onClick={() => setActiveTab("directory")}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "directory"
-                      ? "bg-steel text-white shadow-sm"
-                      : "text-text-muted hover:text-text-primary"
+                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                   }`}
                 >
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4 text-neutral-500" />
                   <span>Student Directory</span>
-                  <span className="rounded-full bg-surface-base text-text-primary px-2 py-0.5 text-[10px] font-bold">
-                    {allStudents.length}
+                  <span className="font-mono text-[11px] tabular-nums text-neutral-500">
+                    ({allStudents.length})
                   </span>
                 </button>
               </div>
@@ -2271,78 +2283,67 @@ export default function TeacherSectionsPage() {
             {/* Tab 1: Class Sections */}
             {activeTab === "sections" && (
               <div>
-                <div className="flex items-center justify-between mb-6">
-                  <p className="text-xs text-text-muted">
-                    Click <strong>View Roster</strong> on any section to manage enrolled students or add new students.
-                  </p>
-                  <button
-                    onClick={() => setIsCreateSectionOpen(true)}
-                    className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Create Section
-                  </button>
-                </div>
-
                 {loading ? (
                   <SkeletonSectionGrid count={3} />
                 ) : sections.length === 0 ? (
-                  <div className="glass-card rounded-2xl p-12 text-center border border-border-default">
-                    <School className="mx-auto h-12 w-12 text-text-faint mb-3" />
-                    <h3 className="text-lg font-bold text-text-primary">No Sections Created</h3>
-                    <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 mb-6">
-                      Create your first section (e.g. BSIT 3-A) to begin enrolling students.
+                  <div className="rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] p-8 text-center">
+                    <School className="mx-auto h-8 w-8 text-neutral-400 mb-2" />
+                    <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">No Sections Created</h3>
+                    <p className="text-xs text-[#525252] dark:text-[#A1A1AA] max-w-sm mx-auto mt-1 mb-4">
+                      Create your first section (e.g. BT401) to begin enrolling students.
                     </p>
                     <button
                       onClick={() => setIsCreateSectionOpen(true)}
-                      className="rounded-xl gradient-bg-primary px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
+                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3.5 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
                     >
-                      Create First Section
+                      + Create First Section
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {paginatedSections.map((sec) => (
                       <div
                         key={sec.id}
-                        className="glass-card glass-card-hover rounded-2xl p-6 border border-border-default flex flex-col justify-between"
+                        className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5 flex flex-col justify-between hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors"
                       >
                         <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${getSectionBadgeClass(sec.id)}`}>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] truncate">
                               {formatCourseLabel(sec.subject)}
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openEditSectionModal(sec);
                                 }}
-                                className="text-text-faint hover:text-steel transition-colors p-1 cursor-pointer rounded-lg hover:bg-surface-subtle"
+                                className="text-neutral-400 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors p-1 cursor-pointer rounded hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
                                 title="Edit Section & Subject Name"
                               >
-                                <Pencil className="h-4 w-4" />
+                                <Pencil className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSectionToDelete(sec)}
-                                className="text-text-faint hover:text-burgundy-light transition-colors p-1 cursor-pointer rounded-lg hover:bg-surface-subtle"
+                                className="text-neutral-400 hover:text-rose-600 transition-colors p-1 cursor-pointer rounded hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
                                 title="Delete Section"
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
-                          <h3 className="text-xl font-bold text-text-primary">{sec.name}</h3>
-                          <div className="mt-4 flex items-center gap-2 text-xs text-text-muted">
-                            <Users className="h-4 w-4 text-text-faint" />
+                          <h3 className="font-mono text-lg font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                            {sec.name}
+                          </h3>
+                          <div className="mt-2 flex items-center gap-2 font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                            <Users className="h-3.5 w-3.5 text-neutral-500" />
                             <span>{sec.student_count} Enrolled Students</span>
                           </div>
                         </div>
 
-                        <div className="mt-6 grid grid-cols-2 gap-2 pt-4 border-t border-border-default">
+                        <div className="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-[#E5E5E5] dark:border-[#27272A]">
                           <button
                             onClick={() => {
                               setSelectedSection(sec);
@@ -2350,10 +2351,10 @@ export default function TeacherSectionsPage() {
                               loadStudents(sec.id);
                               loadSectionExams(sec.id);
                             }}
-                            className="flex items-center justify-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle/90 py-2.5 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                           >
-                            <Users className="h-3.5 w-3.5 text-tan" />
-                            Roster
+                            <Users className="h-3.5 w-3.5 text-neutral-500" />
+                            <span>Roster</span>
                           </button>
                           <button
                             onClick={() => {
@@ -2362,10 +2363,10 @@ export default function TeacherSectionsPage() {
                               loadStudents(sec.id);
                               loadSectionExams(sec.id);
                             }}
-                            className="flex items-center justify-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle/90 py-2.5 text-xs font-semibold text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
                           >
-                            <FileCheck className="h-3.5 w-3.5 text-steel-light" />
-                            Exams & Quizzes
+                            <FileCheck className="h-3.5 w-3.5 text-neutral-500" />
+                            <span>Exams &amp; Quizzes</span>
                           </button>
                         </div>
                       </div>
@@ -2405,14 +2406,14 @@ export default function TeacherSectionsPage() {
                     </div>
 
                     {/* Filter Pills */}
-                    <div className="inline-flex rounded-xl bg-surface-subtle p-0.5 border border-border-emphasis">
+                    <div className="inline-flex rounded-md bg-[#F4F4F5] dark:bg-[#18181B] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
                       <button
                         type="button"
                         onClick={() => setDirectoryFilter("all")}
-                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                        className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           directoryFilter === "all"
-                            ? "bg-steel text-white shadow-xs"
-                            : "text-text-muted hover:text-text-primary"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                         }`}
                       >
                         All {directoryLoading ? "..." : `(${allStudents.length})`}
@@ -2420,10 +2421,10 @@ export default function TeacherSectionsPage() {
                       <button
                         type="button"
                         onClick={() => setDirectoryFilter("unassigned")}
-                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                        className={`rounded px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           directoryFilter === "unassigned"
-                            ? "bg-steel text-white shadow-xs"
-                            : "text-text-muted hover:text-text-primary"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                         }`}
                       >
                         Not in Roster{" "}
@@ -2438,7 +2439,7 @@ export default function TeacherSectionsPage() {
                       aria-label="Filter by Section"
                       value={directorySectionFilter}
                       onChange={(e) => setDirectorySectionFilter(e.target.value)}
-                      className="rounded-xl border border-border-emphasis bg-surface-base px-3 py-1.5 text-xs font-semibold text-text-primary focus:border-steel focus:outline-none cursor-pointer"
+                      className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none cursor-pointer"
                     >
                       <option value="all">All Sections</option>
                       {sortedSections.map((sec) => (
@@ -2452,14 +2453,14 @@ export default function TeacherSectionsPage() {
                   {/* Right Group: View Switcher + Export CSV + Register Student */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {/* View Switcher: Cards | Table | List */}
-                    <div className="inline-flex rounded-xl bg-surface-base p-0.5 border border-border-default shadow-xs">
+                    <div className="inline-flex rounded-md bg-white dark:bg-[#111113] p-0.5 border border-[#E5E5E5] dark:border-[#27272A]">
                       <button
                         type="button"
                         onClick={() => handleDirectoryViewModeChange("grid")}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "grid"
-                            ? "bg-steel text-white shadow-xs"
-                            : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                         }`}
                         title="Card Grid View"
                       >
@@ -2469,10 +2470,10 @@ export default function TeacherSectionsPage() {
                       <button
                         type="button"
                         onClick={() => handleDirectoryViewModeChange("table")}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "table"
-                            ? "bg-steel text-white shadow-xs"
-                            : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                         }`}
                         title="Table View"
                       >
@@ -2482,10 +2483,10 @@ export default function TeacherSectionsPage() {
                       <button
                         type="button"
                         onClick={() => handleDirectoryViewModeChange("list")}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-semibold transition-all cursor-pointer ${
                           directoryViewMode === "list"
-                            ? "bg-steel text-white shadow-xs"
-                            : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                            ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                         }`}
                         title="List View"
                       >
@@ -2498,10 +2499,10 @@ export default function TeacherSectionsPage() {
                       type="button"
                       onClick={() => handleExportDirectoryCsv(false)}
                       disabled={sortedDirectoryStudents.length === 0}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle/60 hover:bg-surface-subtle px-3 py-1.5 text-xs font-bold text-text-secondary hover:text-text-primary transition-colors cursor-pointer disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-40"
                       title="Export visible student directory to CSV"
                     >
-                      <Download className="h-3.5 w-3.5 text-tan shrink-0" />
+                      <Download className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
                       <span>Export CSV</span>
                     </button>
 
@@ -2512,7 +2513,7 @@ export default function TeacherSectionsPage() {
                         setStudentTargetSection("");
                         setIsAddStudentOpen(true);
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-steel hover:bg-steel-light px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-all active:scale-95 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer"
                     >
                       <UserPlus className="h-3.5 w-3.5 shrink-0" />
                       <span>Register Student</span>

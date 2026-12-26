@@ -5,34 +5,20 @@ import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
-import { StatCard } from "@/components/StatCard";
 import { teacher as teacherApi } from "@/lib/api";
 import {
-  School,
-  GraduationCap,
-  FileSpreadsheet,
   ScanLine,
   ArrowRight,
-  FileCheck,
   Plus,
   Monitor,
   Users,
-  Shirt,
   BookOpen,
-  CheckCircle2,
-  ExternalLink,
   ChevronRight,
   Download,
   Loader2,
 } from "lucide-react";
 import { PasswordChangeModal } from "@/components/PasswordChangeModal";
-import {
-  Skeleton,
-  SkeletonStatCards,
-  SkeletonDashboardPage,
-} from "@/components/ui/Skeleton";
-import { WelcomeHero } from "@/components/WelcomeHero";
-import { StudentAvatar } from "@/components/avatar/StudentAvatar";
+import { SkeletonDashboardPage } from "@/components/ui/Skeleton";
 import { CharacterCreatorModal } from "@/components/avatar/CharacterCreatorModal";
 import { toTitleCaseName, formatCourseLabel } from "@/lib/format";
 import {
@@ -61,29 +47,6 @@ interface ExamSummary {
   created_at: string;
 }
 
-const SECTION_ACCENTS = [
-  {
-    borderLeft: "border-l-4 border-l-steel",
-    pill: "bg-steel-ghost text-steel border-steel-border",
-    hover: "hover:border-steel/50",
-  },
-  {
-    borderLeft: "border-l-4 border-l-sage",
-    pill: "bg-sage-ghost text-sage border-sage-border",
-    hover: "hover:border-sage/50",
-  },
-  {
-    borderLeft: "border-l-4 border-l-tan",
-    pill: "bg-tan-ghost text-tan border-tan-border",
-    hover: "hover:border-tan/50",
-  },
-  {
-    borderLeft: "border-l-4 border-l-cream",
-    pill: "bg-cream-ghost text-cream border-cream-border",
-    hover: "hover:border-cream/50",
-  },
-] as const;
-
 export default function TeacherDashboard() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -100,7 +63,6 @@ export default function TeacherDashboard() {
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [closetModalOpen, setClosetModalOpen] = useState(false);
   const [teacherAvatar, setTeacherAvatar] = useState<StudentAvatarConfig>(DEFAULT_TEACHER_AVATAR_CONFIG);
-  const [teacherBio, setTeacherBio] = useState<string>("");
   const [exportingExamId, setExportingExamId] = useState<string | null>(null);
 
   const handleExportExamCsv = async (exam: ExamSummary) => {
@@ -152,14 +114,12 @@ export default function TeacherDashboard() {
       if (stored) {
         const cfg = parseAvatarConfig(stored);
         setTeacherAvatar(cfg);
-        setTeacherBio(cfg.bio || "");
       } else {
         teacherApi
           .getProfile()
           .then((p) => {
             const cfg = parseAvatarConfig(p.avatar_config || JSON.stringify(DEFAULT_TEACHER_AVATAR_CONFIG));
             setTeacherAvatar(cfg);
-            setTeacherBio(p.bio || cfg.bio || "");
           })
           .catch(() => {
             setTeacherAvatar(DEFAULT_TEACHER_AVATAR_CONFIG);
@@ -176,7 +136,6 @@ export default function TeacherDashboard() {
         bio: config.bio,
       });
       setTeacherAvatar(config);
-      setTeacherBio(config.bio || "");
       if (typeof window !== "undefined") {
         localStorage.setItem(`evalo_teacher_avatar_${user.id}`, JSON.stringify(config));
         window.dispatchEvent(new Event("evalo_avatar_updated"));
@@ -190,446 +149,360 @@ export default function TeacherDashboard() {
     return <SkeletonDashboardPage role="teacher" />;
   }
 
+  const firstName = user?.first_name ? toTitleCaseName(user.first_name) : "Faculty";
+  const sortedSections = [...sections].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true })
+  );
+
   return (
-    <div className="min-h-screen text-text-primary bg-background">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] dark:bg-[#09090B] dark:text-[#FAFAFA]">
       <Navbar
         onOpenPasswordModal={() => setPasswordModalOpen(true)}
         onOpenCloset={() => setClosetModalOpen(true)}
       />
 
-      <main className="mx-auto max-w-7xl px-3 sm:px-6 py-3.5 sm:py-4.5 pb-24 sm:pb-10 space-y-4 sm:space-y-5">
-        {/* Modern Faculty Hero */}
-        <WelcomeHero
-          role="teacher"
-          showRoleBadge={false}
-          showQuote={false}
-          compact={true}
-          name={user?.first_name}
-          loading={authLoading}
-          description={
-            teacherBio ||
-            "Manage class rosters, build questionnaires, launch live proctored lobbies, and grade bubble sheets."
-          }
-          actions={
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href="/teacher/exams"
-                className="inline-flex items-center gap-1.5 rounded-lg gradient-bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Create Exam</span>
-              </Link>
-            </div>
-          }
-        />
-
-        {/* ── Key Metrics Overview ──────────────────────────────────── */}
-        <section aria-labelledby="metrics-title">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <h2 id="metrics-title" className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
-              Faculty Overview
-            </h2>
-            <span className="text-[11px] text-text-faint font-mono">Academic Year 2026</span>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 pb-24 sm:pb-12 space-y-6">
+        {/* Compact Header */}
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#E5E5E5] dark:border-[#27272A] pb-5">
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+              Welcome back, {firstName}
+            </h1>
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+              Academic Year 2026 · Faculty Workspace
+            </p>
           </div>
-
-          {loading ? (
-            <SkeletonStatCards count={4} />
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <StatCard
-                title="My Sections"
-                value={stats.total_sections}
-                subtitle="Active class sections"
-                icon={School}
-                color="tan"
-                compact={true}
-              />
-              <StatCard
-                title="Enrolled Students"
-                value={stats.total_students}
-                subtitle="Total student roster"
-                icon={GraduationCap}
-                color="steel"
-                compact={true}
-              />
-              <StatCard
-                title="Created Exams"
-                value={stats.total_exams}
-                subtitle="Questionnaires & keys"
-                icon={FileSpreadsheet}
-                color="sage"
-                compact={true}
-              />
-              <StatCard
-                title="Graded Submissions"
-                value={stats.total_submissions}
-                subtitle="Bubble sheets scored"
-                icon={ScanLine}
-                color="cream"
-                compact={true}
-              />
-            </div>
-          )}
-        </section>
-
-        {/* ── Quick Workflows Hub ─────────────────────────────────── */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {/* Card 1: Scanner Launcher */}
-          <div className="glass-card rounded-2xl p-4 border border-border-default flex flex-col justify-between gap-3 hover:border-steel/40 transition-all shadow-xs">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-steel-ghost text-steel border border-steel-border shadow-inner">
-                  <ScanLine className="h-4.5 w-4.5" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
-                  OMR Bubble Sheet Scanner
-                </h3>
-              </div>
-              <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                Capture paper answer sheets via webcam, phone camera, or file upload with automated bubble detection.
-              </p>
-            </div>
-
-            <div className="pt-2.5 flex items-center justify-between gap-2 border-t border-border-subtle">
-              <span className="text-[11px] text-text-faint font-medium truncate">Auto score calculation</span>
-              <Link
-                href="/teacher/scan"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg gradient-bg-primary text-white text-xs font-semibold transition-colors shrink-0"
-              >
-                <span>Launch Scanner</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Card 2: Live Room & Online Proctoring */}
-          <div className="glass-card rounded-2xl p-4 border border-border-default flex flex-col justify-between gap-3 hover:border-sage/40 transition-all shadow-xs">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-ghost text-sage border border-sage-border shadow-inner">
-                  <Monitor className="h-4.5 w-4.5" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
-                  Live Online Exam Lobbies
-                </h3>
-              </div>
-              <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                Run synchronized exam sessions with anti-cheat detection, fullscreen lockdown, and strike logs.
-              </p>
-            </div>
-
-            <div className="pt-2.5 flex items-center justify-between gap-2 border-t border-border-subtle">
-              <span className="text-[11px] text-text-faint font-medium truncate">Auto-submit on violation</span>
-              <Link
-                href="/teacher/exams"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors shrink-0"
-              >
-                <span>Manage Exams</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Card 3: AI Handout Exam Generator */}
-          <div className="glass-card rounded-2xl p-4 border border-border-default flex flex-col justify-between gap-3 hover:border-tan/40 transition-all shadow-xs">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tan-ghost text-tan border border-tan-border">
-                  <BookOpen className="h-4.5 w-4.5" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
-                  Handout Exam Generator
-                </h3>
-              </div>
-              <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                Upload PDF handouts or lecture notes to draft questions, A–D choices, and answer keys.
-              </p>
-            </div>
-
-            <div className="pt-2.5 flex items-center justify-between gap-2 border-t border-border-subtle">
-              <span className="text-[11px] text-text-faint font-medium truncate">5 generations / 3 weeks</span>
-              <Link
-                href="/teacher/exams?ai=true"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-emphasis bg-surface-base hover:bg-surface-subtle text-text-primary text-xs font-semibold transition-colors shrink-0"
-              >
-                <span>Generate Exam</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Active Class Sections ───────────────────────────────── */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-                <School className="h-4 w-4 text-tan shrink-0" />
-                My Class Sections
-              </h2>
-              <p className="text-[11px] text-text-muted">Assigned student rosters and class management</p>
-            </div>
-            <Link
-              href="/teacher/sections"
-              className="inline-flex items-center gap-1 rounded-xl border border-border-default bg-surface-subtle/50 hover:bg-surface-subtle px-3 py-1.5 text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
-            >
-              <span>Manage Sections</span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-            </Link>
-          </div>
-
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="glass-card rounded-2xl p-4 border border-border-default space-y-2.5">
-                  <Skeleton className="h-5 w-32" />
-                  <Skeleton className="h-3 w-24" />
-                  <div className="pt-2 flex justify-between">
-                    <Skeleton className="h-4 w-16" />
-                    <Skeleton className="h-7 w-20 rounded-lg" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : sections.length === 0 ? (
-            <div className="glass-card rounded-2xl p-8 border border-border-default text-center space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-tan-ghost text-tan border border-tan-border">
-                <School className="h-6 w-6" />
-              </div>
-              <h3 className="text-sm font-bold text-text-primary">No Class Sections Created Yet</h3>
-              <p className="text-xs text-text-muted max-w-sm mx-auto">
-                Create your first class section to import students, generate 6-digit student IDs, and assign exams.
-              </p>
-              <Link
-                href="/teacher/sections"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tan hover:bg-tan-light text-white text-xs font-bold shadow-sm transition-all"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Create Section</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {[...sections]
-                .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-                .map((section, idx) => {
-                  const accent = SECTION_ACCENTS[idx % SECTION_ACCENTS.length];
-                  return (
-                    <Link
-                      key={section.id}
-                      href={`/teacher/sections?section=${encodeURIComponent(section.name)}`}
-                      className={`glass-card glass-card-hover rounded-2xl p-3.5 border border-border-default ${accent.borderLeft} ${accent.hover} flex flex-col justify-between space-y-2.5 transition-all shadow-xs group`}
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider truncate max-w-[74%] ${accent.pill}`}
-                            title={formatCourseLabel(section.subject)}
-                          >
-                            {formatCourseLabel(section.subject)}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-text-muted shrink-0">
-                            <Users className="h-3 w-3 shrink-0" />
-                            {section.student_count}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-bold text-text-primary truncate group-hover:text-steel transition-colors">
-                          {section.name}
-                        </h3>
-                      </div>
-
-                      <div className="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium text-text-muted truncate">
-                          {section.average_score_pct !== null && section.average_score_pct !== undefined ? (
-                            <>
-                              Avg: <strong className="text-text-primary">{Math.round(section.average_score_pct)}%</strong>
-                            </>
-                          ) : section.last_exam_title ? (
-                            section.last_exam_title
-                          ) : (
-                            "No graded exams"
-                          )}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-steel group-hover:translate-x-0.5 transition-transform shrink-0">
-                          <span>Roster</span>
-                          <ChevronRight className="h-3 w-3 shrink-0" />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-            </div>
-          )}
-        </section>
-
-        {/* ── Recent Questionnaires & Exams ─────────────────────────── */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4 text-steel shrink-0" />
-                Recent Questionnaires &amp; Exams
-              </h2>
-              <p className="text-[11px] text-text-muted">Answer keys, bubble sheets, and grade releases</p>
-            </div>
+          <div className="flex items-center gap-2">
             <Link
               href="/teacher/exams"
-              className="inline-flex items-center gap-1 rounded-xl border border-border-default bg-surface-subtle/50 hover:bg-surface-subtle px-3 py-1.5 text-xs font-bold text-text-secondary hover:text-text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#262626] dark:bg-[#FAFAFA] dark:text-[#111111] dark:hover:bg-[#E4E4E7] transition-colors"
             >
-              <span>View All Exams</span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span>Create Exam</span>
             </Link>
           </div>
+        </header>
 
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="glass-card rounded-2xl p-4 border border-border-default space-y-2.5">
-                  <Skeleton className="h-5 w-40" />
-                  <Skeleton className="h-3 w-28" />
-                  <div className="pt-2 flex justify-between">
-                    <Skeleton className="h-4 w-16" />
-                    <Skeleton className="h-7 w-24 rounded-lg" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : exams.length === 0 ? (
-            <div className="glass-card rounded-2xl p-8 border border-border-default text-center space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-steel-ghost text-steel border border-steel-border">
-                <FileSpreadsheet className="h-6 w-6" />
-              </div>
-              <h3 className="text-sm font-bold text-text-primary">No Exams Created Yet</h3>
-              <p className="text-xs text-text-muted max-w-sm mx-auto">
-                Create an exam manually, or use AI to generate questions and answer keys directly from course lecture notes.
+        {/* KPI Strip (Architectural Grid) */}
+        <section aria-label="Faculty Overview">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E5] dark:divide-[#27272A] border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] rounded-md">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+                My Sections
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                {stats.total_sections}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">Active class sections</p>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+                Enrolled Students
+              </p>
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                {stats.total_students}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">Total student roster</p>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+                Created Exams
+              </p>
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                {stats.total_exams}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">Questionnaires &amp; keys</p>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#525252] dark:text-[#A1A1AA]">
+                Graded Submissions
+              </p>
+              <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-[#111111] dark:text-[#FAFAFA]">
+                {stats.total_submissions}
+              </p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">Bubble sheets scored</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Compact Quick-Launch Bar */}
+        <section aria-label="Quick Workflows">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E5] dark:divide-[#27272A] border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] rounded-md">
+            <Link
+              href="/teacher/scan"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <ScanLine className="h-4 w-4 text-neutral-500 shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
+                    OMR Bubble Sheet Scanner
+                  </h2>
+                </div>
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                  Grade printed sheets via camera or image upload.
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+
+            <Link
+              href="/teacher/exams"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <Monitor className="h-4 w-4 text-neutral-500 shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
+                    Live Online Exam Lobbies
+                  </h2>
+                </div>
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                  Synchronized lobbies with focus-exit strike logs.
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+
+            <Link
+              href="/teacher/exams?ai=true"
+              className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-neutral-500 shrink-0" />
+                  <h2 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
+                    Handout Exam Generator
+                  </h2>
+                </div>
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                  Draft questions and A–D keys from lecture PDFs.
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] group-hover:translate-x-0.5 transition-all shrink-0" />
+            </Link>
+          </div>
+        </section>
+
+        {/* 2-Column Workspace Below */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Left Column: My Class Sections */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                  My Class Sections
+                </h2>
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                  Assigned student rosters and section performance
+                </p>
+              </div>
+              <Link
+                href="/teacher/sections"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+              >
+                <span>Manage Sections</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+              </Link>
+            </div>
+
+            {sortedSections.length === 0 ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] p-4">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium text-[#111111] dark:text-[#FAFAFA]">
+                    No class sections created yet
+                  </p>
+                  <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                    Create a section to import students and assign exams.
+                  </p>
+                </div>
+                <Link
+                  href="/teacher/sections"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>Create Section</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] rounded-md divide-y divide-[#E5E5E5] dark:divide-[#27272A]">
+                {sortedSections.map((section) => (
+                  <Link
+                    key={section.id}
+                    href={`/teacher/sections?section=${encodeURIComponent(section.name)}`}
+                    className="group flex items-center justify-between gap-4 p-4 hover:bg-[#FAFAFA] dark:hover:bg-[#18181B] transition-colors"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                          {section.name}
+                        </span>
+                        <span className="rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] truncate max-w-[180px]">
+                          {formatCourseLabel(section.subject)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#525252] dark:text-[#A1A1AA] truncate">
+                        {section.average_score_pct !== null && section.average_score_pct !== undefined
+                          ? `Section average: ${Math.round(section.average_score_pct)}%`
+                          : section.last_exam_title
+                          ? `Last exam: ${section.last_exam_title}`
+                          : "No graded exams yet"}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                        <Users className="h-3.5 w-3.5 text-neutral-500" />
+                        {section.student_count}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] transition-colors" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Right Column: Recent Questionnaires & Exams */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-base font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                  Recent Questionnaires &amp; Exams
+                </h2>
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                  Answer keys, bubble sheets, and grade releases
+                </p>
+              </div>
+              <Link
+                href="/teacher/exams"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+              >
+                <span>View All Exams</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-neutral-500" />
+              </Link>
+            </div>
+
+            {exams.length === 0 ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border border-dashed border-[#D4D4D8] dark:border-[#3F3F46] bg-white dark:bg-[#111113] p-4">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium text-[#111111] dark:text-[#FAFAFA]">
+                    No exams created yet
+                  </p>
+                  <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                    Build an exam manually or generate one from lecture handouts.
+                  </p>
+                </div>
                 <Link
                   href="/teacher/exams"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-steel hover:bg-steel-light text-white text-xs font-bold shadow-sm transition-all"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>Create Exam</span>
                 </Link>
-                <Link
-                  href="/teacher/exams?ai=true"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border-default bg-surface-subtle/60 hover:bg-surface-subtle text-text-secondary hover:text-text-primary text-xs font-bold transition-all"
-                >
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-tan" />
-                  <span>Generate with AI</span>
-                </Link>
               </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {exams.slice(0, 3).map((exam) => {
-                const gradedCount = exam.submission_count ?? 0;
-                const targetCount =
-                  exam.assigned_student_count && exam.assigned_student_count > 0
-                    ? exam.assigned_student_count
-                    : stats.total_students;
-                const remainingCount = targetCount > 0 ? Math.max(0, targetCount - gradedCount) : 0;
-                const hasRemaining = targetCount > 0 && remainingCount > 0;
-                const progressPct =
-                  targetCount > 0 ? Math.min(100, Math.round((gradedCount / targetCount) * 100)) : 0;
+            ) : (
+              <div className="border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] rounded-md divide-y divide-[#E5E5E5] dark:divide-[#27272A]">
+                {exams.slice(0, 4).map((exam) => {
+                  const gradedCount = exam.submission_count ?? 0;
+                  const targetCount =
+                    exam.assigned_student_count && exam.assigned_student_count > 0
+                      ? exam.assigned_student_count
+                      : stats.total_students;
+                  const remainingCount = targetCount > 0 ? Math.max(0, targetCount - gradedCount) : 0;
+                  const hasRemaining = targetCount > 0 && remainingCount > 0;
+                  const progressPct =
+                    targetCount > 0 ? Math.min(100, Math.round((gradedCount / targetCount) * 100)) : 0;
 
-                return (
-                  <div
-                    key={exam.id}
-                    className="glass-card rounded-2xl p-4 border border-border-default flex flex-col justify-between space-y-3 hover:border-steel/40 transition-all shadow-xs"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold text-steel bg-steel-ghost px-2 py-0.5 rounded-md border border-steel-border">
-                          {exam.total_questions} Questions
-                        </span>
-                        {exam.is_online_active ? (
-                          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-sage bg-sage-ghost px-2.5 py-0.5 rounded-full border border-sage-border">
-                            <span className="h-1.5 w-1.5 rounded-full bg-sage shrink-0" />
-                            Online Active
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-text-muted bg-surface-subtle/80 px-2.5 py-0.5 rounded-full border border-border-default">
-                            <span className="h-1.5 w-1.5 rounded-full bg-tan shrink-0" />
-                            Paper / Offline
-                          </span>
-                        )}
+                  return (
+                    <div key={exam.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA]">
+                              {exam.total_questions} Questions
+                            </span>
+                            <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                            {exam.is_online_active ? (
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#111111] dark:text-[#FAFAFA]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
+                                Online Active
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 shrink-0" />
+                                Paper / Offline
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] truncate">
+                            {exam.title}
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleExportExamCsv(exam)}
+                            disabled={exportingExamId === exam.id}
+                            className="inline-flex items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] p-1.5 text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer disabled:opacity-50"
+                            title="Export CSV"
+                            aria-label="Export CSV"
+                          >
+                            {exportingExamId === exam.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Download className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <Link
+                            href="/teacher/exams"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] px-2.5 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors"
+                          >
+                            <span>Manage</span>
+                          </Link>
+                          <Link
+                            href="/teacher/scan"
+                            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                              hasRemaining
+                                ? "bg-[#111111] text-white hover:bg-[#262626] dark:bg-[#FAFAFA] dark:text-[#111111] dark:hover:bg-[#E4E4E7]"
+                                : "border border-[#E5E5E5] dark:border-[#27272A] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B]"
+                            }`}
+                          >
+                            <ScanLine className="h-3.5 w-3.5 shrink-0" />
+                            <span>Grade</span>
+                          </Link>
+                        </div>
                       </div>
-                      <h3 className="text-sm font-bold text-text-primary line-clamp-1">{exam.title}</h3>
 
-                      {/* Compact Grading Progress Bar + Remaining Status Pill */}
-                      <div className="space-y-1.5 pt-0.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono font-semibold text-text-secondary">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                          <span>
                             {targetCount > 0
                               ? `${gradedCount} / ${targetCount} submissions graded`
                               : `${gradedCount} submissions graded`}
                           </span>
-                          {targetCount > 0 &&
-                            (hasRemaining ? (
-                              <span className="inline-flex items-center rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300 shrink-0">
-                                {remainingCount} left
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center rounded-full bg-sage-ghost border border-sage-border px-2 py-0.5 text-[10px] font-bold text-sage shrink-0">
-                                All graded
-                              </span>
-                            ))}
+                          {targetCount > 0 && (
+                            <span>{hasRemaining ? `${remainingCount} left` : "All graded"}</span>
+                          )}
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-surface-muted overflow-hidden">
+                        <div className="h-1 w-full rounded-full bg-[#E5E5E5] dark:bg-[#27272A] overflow-hidden">
                           <div
                             style={{ width: `${progressPct}%` }}
-                            className={`h-full rounded-full transition-all duration-500 ${
-                              progressPct >= 100 ? "bg-sage" : "bg-steel"
-                            }`}
+                            className="h-full bg-[#111111] dark:bg-[#FAFAFA] transition-all duration-300"
                           />
                         </div>
                       </div>
                     </div>
-
-                    <div className="pt-2.5 border-t border-border-subtle flex items-center justify-between gap-2">
-                      <Link
-                        href="/teacher/scan"
-                        className={
-                          hasRemaining
-                            ? "inline-flex items-center gap-1.5 rounded-lg bg-steel hover:bg-steel-light px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition-all active:scale-95"
-                            : "inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface-subtle/50 hover:bg-surface-subtle px-2.5 py-1.5 text-[11px] font-bold text-text-secondary hover:text-text-primary transition-colors"
-                        }
-                      >
-                        <ScanLine className={`h-3 w-3 shrink-0 ${hasRemaining ? "text-white" : "text-sage"}`} />
-                        <span>Grade Sheets</span>
-                      </Link>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleExportExamCsv(exam)}
-                          disabled={exportingExamId === exam.id}
-                          className="inline-flex items-center justify-center rounded-lg border border-border-default bg-surface-subtle/50 hover:bg-surface-subtle p-1.5 text-text-muted hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50"
-                          title="Export CSV"
-                          aria-label="Export CSV"
-                        >
-                          {exportingExamId === exam.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-tan" />
-                          ) : (
-                            <Download className="h-3.5 w-3.5 text-tan" />
-                          )}
-                        </button>
-                        <Link
-                          href="/teacher/exams"
-                          className="inline-flex items-center gap-1 rounded-lg border border-border-default bg-surface-subtle/50 hover:bg-surface-subtle px-2.5 py-1.5 text-[11px] font-bold text-text-secondary hover:text-text-primary transition-colors"
-                        >
-                          <span>Manage</span>
-                          <ChevronRight className="h-3 w-3 shrink-0" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
       </main>
 
       <PasswordChangeModal
@@ -638,7 +511,6 @@ export default function TeacherDashboard() {
         onOpenCloset={() => setClosetModalOpen(true)}
       />
 
-      {/* Teacher Character Creator & Faculty Wardrobe Studio Modal */}
       <CharacterCreatorModal
         isOpen={closetModalOpen}
         onClose={() => setClosetModalOpen(false)}

@@ -1023,96 +1023,94 @@ export default function TeacherExamsPage() {
 
         {isBuilderOpen ? (
           /* Questionnaire & Answer Key Builder */
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleRequestCloseBuilder}
-                  className="rounded-xl bg-surface-subtle p-2 text-text-muted hover:bg-surface-muted hover:text-text-primary transition-colors cursor-pointer"
-                  title="Back to Exams"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <div>
-                  <h1 className="text-2xl font-bold text-text-primary">
-                    {editingExam ? "Edit Exam & Reviewer" : "Exam, Key & Reviewer Builder"}
-                  </h1>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Configure OMR answer keys for grading, and optionally add questions & choices for student reviewer tracking.
-                  </p>
+          <div className="space-y-6">
+            <div className="space-y-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handleRequestCloseBuilder}
+                    className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-2 text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    title="Back to Exams"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <div>
+                    <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                      {editingExam ? "Edit Exam & Reviewer" : "Exam, Key & Reviewer Builder"}
+                    </h1>
+                    <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                      Configure OMR answer keys for grading, and optionally add questions &amp; choices for student reviewer tracking.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Builder Tabs */}
-              <div className="flex items-center bg-surface-overlay border border-border-default p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => setBuilderTab("keys")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    builderTab === "keys"
-                      ? "gradient-bg-primary text-white shadow-sm"
-                      : "text-text-muted hover:text-text-primary"
-                  }`}
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  1. OMR Answer Keys
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBuilderTab("questions")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    builderTab === "questions"
-                      ? "gradient-bg-primary text-white shadow-sm"
-                      : "text-text-muted hover:text-text-primary"
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  2. Questionnaire & Reviewer
-                </button>
-              </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuickImportContext("builder");
+                      setIsQuickImportOpen(true);
+                    }}
+                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    title="Paste formatted questionnaire text with answer keys to automatically populate the builder"
+                  >
+                    <ClipboardList className="h-3.5 w-3.5 text-neutral-500" />
+                    Paste / Quick Import
+                  </button>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuickImportContext("builder");
-                    setIsQuickImportOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 rounded-xl border border-steel-border bg-steel-ghost px-3.5 py-1.5 text-xs font-bold text-steel hover:bg-steel/20 transition-all cursor-pointer shadow-sm"
-                  title="Paste formatted questionnaire text with answer keys to automatically populate the builder"
-                >
-                  <ClipboardList className="h-3.5 w-3.5" />
-                  Paste / Quick Import
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAiError(null);
-                    setIsAiModalOpen(true);
-                  }}
-                  className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-sm ${
-                    aiQuota && aiQuota.remaining <= 0
-                      ? "border-tan-border bg-tan-ghost text-tan hover:bg-tan/20"
-                      : "border-sage-border bg-sage-ghost text-sage hover:bg-sage/20"
-                  }`}
-                  title={
-                    aiQuota && aiQuota.remaining <= 0
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAiError(null);
+                      setIsAiModalOpen(true);
+                    }}
+                    className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
+                    title={
+                      aiQuota && aiQuota.remaining <= 0
                       ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
                       : "Auto-generate or replenish questions and answer keys from handout PDF or notes using AI"
                   }
                 >
                   {aiQuota && aiQuota.remaining <= 0 ? (
                     <>
-                      <Timer className="h-3.5 w-3.5 text-tan" />
+                      <Timer className="h-3.5 w-3.5 text-neutral-500" />
                       Fill from Handout (Limit Reached)
                     </>
                   ) : (
                     <>
-                      <BookOpen className="h-3.5 w-3.5 text-sage" />
+                      <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                       Fill from Handout (AI)
                     </>
                   )}
+                </button>
+              </div>
+              </div>
+
+              {/* 2-Step Underline Tab Bar */}
+              <div className="flex items-center gap-6 -mb-px">
+                <button
+                  type="button"
+                  onClick={() => setBuilderTab("keys")}
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    builderTab === "keys"
+                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                  }`}
+                >
+                  <KeyRound className="h-3.5 w-3.5 text-neutral-500" />
+                  1. OMR Answer Keys
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBuilderTab("questions")}
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    builderTab === "questions"
+                      ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
+                      : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
+                  }`}
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
+                  2. Questionnaire &amp; Reviewer
                 </button>
               </div>
             </div>
@@ -1174,116 +1172,137 @@ export default function TeacherExamsPage() {
               </div>
 
               {/* Online Quiz Configuration Card */}
-              <div className="glass-card rounded-2xl p-6 border border-border-default space-y-5">
-                <div className="flex items-center justify-between border-b border-border-default pb-3">
+              <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-[#E5E5E5] dark:border-[#27272A] px-5 py-3.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-steel/15 text-steel-light border border-steel-border">
-                      <Sliders className="h-4 w-4" />
-                    </div>
+                    <Sliders className="h-4 w-4 text-neutral-500 shrink-0" />
                     <div>
-                      <h3 className="text-sm font-bold text-text-primary">Online Quiz Configuration</h3>
-                      <p className="text-[11px] text-text-muted">Configure student question rumbling, scrambled answer keys, and exam time limits</p>
+                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                        Online Quiz Configuration
+                      </h3>
+                      <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
+                        Configure student question rumbling, scrambled answer keys, and exam time limits
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Shuffle Questions Toggle Card */}
-                  <div className={`p-4 rounded-xl border transition-all ${shuffleQuestions ? "bg-tan-ghost/20 border-tan/40 shadow-sm" : "bg-surface-base border-border-default"}`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${shuffleQuestions ? "bg-tan text-surface-base" : "bg-surface-overlay text-text-muted"}`}>
-                          <Shuffle className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <label htmlFor="shuffleQuestionsToggle" className="text-xs font-bold text-text-primary cursor-pointer block">
-                            Rumble Question &amp; Choice Order
-                          </label>
-                          <p className="text-[11px] text-text-muted mt-0.5 leading-snug">
-                            Randomizes question numbering (1..N) and choices (A–D) uniquely for each student to prevent screen peeking.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        id="shuffleQuestionsToggle"
-                        role="switch"
-                        aria-checked={shuffleQuestions}
-                        onClick={() => {
-                          const next = !shuffleQuestions;
-                          setShuffleQuestions(next);
-                          if (next) {
-                            setShuffleOptions(true);
-                          }
-                        }}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${shuffleQuestions ? "bg-tan" : "bg-surface-muted"}`}
-                      >
-                        <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${shuffleQuestions ? "translate-x-4" : "translate-x-0"}`} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Shuffle Options / Scrambled Answer Key Toggle Card */}
-                  <div className={`p-4 rounded-xl border transition-all ${shuffleOptions ? "bg-sage-ghost/20 border-sage/40 shadow-sm" : "bg-surface-base border-border-default"}`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${shuffleOptions ? "bg-sage text-white" : "bg-surface-overlay text-text-muted"}`}>
-                          <BookOpen className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <label htmlFor="shuffleOptionsToggle" className="text-xs font-bold text-text-primary cursor-pointer block">
-                            Scramble Choices (Dynamic Answer Key)
-                          </label>
-                          <p className="text-[11px] text-text-muted mt-0.5 leading-snug">
-                            Randomizes A, B, C, D choices per question so each student has different answer keys while grading remains 100% accurate.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        id="shuffleOptionsToggle"
-                        role="switch"
-                        aria-checked={shuffleOptions}
-                        onClick={() => setShuffleOptions(!shuffleOptions)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${shuffleOptions ? "bg-sage" : "bg-surface-muted"}`}
-                      >
-                        <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${shuffleOptions ? "translate-x-4" : "translate-x-0"}`} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Exam Countdown Timer Card */}
-                <div className={`p-4 rounded-xl border transition-all ${hasTimeLimit ? "bg-steel/10 border-steel-border shadow-sm" : "bg-surface-base border-border-default"}`}>
-                  <div className="flex items-start justify-between gap-3">
+                <div className="divide-y divide-[#E5E5E5] dark:divide-[#27272A]">
+                  {/* Shuffle Questions Row */}
+                  <div className="flex items-center justify-between gap-4 px-5 py-3.5">
                     <div className="flex items-start gap-3">
-                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${hasTimeLimit ? "bg-steel text-white" : "bg-surface-overlay text-text-muted"}`}>
-                        <Timer className="h-4 w-4" />
-                      </div>
+                      <Shuffle className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
                       <div>
-                        <label htmlFor="hasTimeLimitToggle" className="text-xs font-bold text-text-primary cursor-pointer block">
-                          Exam Countdown Timer
+                        <label htmlFor="shuffleQuestionsToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                          Rumble Question &amp; Choice Order
                         </label>
-                        <p className="text-[11px] text-text-muted mt-0.5 leading-snug">
-                          Enables a countdown timer with visual warnings. Automatically submits the quiz when time expires.
+                        <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                          Randomizes question numbering (1..N) and choices (A–D) uniquely for each student.
                         </p>
                       </div>
                     </div>
                     <button
                       type="button"
-                      id="hasTimeLimitToggle"
+                      id="shuffleQuestionsToggle"
                       role="switch"
-                      aria-checked={hasTimeLimit}
-                      onClick={() => setHasTimeLimit(!hasTimeLimit)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${hasTimeLimit ? "bg-steel" : "bg-surface-muted"}`}
+                      aria-checked={shuffleQuestions}
+                      onClick={() => {
+                        const next = !shuffleQuestions;
+                        setShuffleQuestions(next);
+                        if (next) {
+                          setShuffleOptions(true);
+                        }
+                      }}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                        shuffleQuestions
+                          ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                          : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                      }`}
                     >
-                      <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${hasTimeLimit ? "translate-x-4" : "translate-x-0"}`} />
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
+                          shuffleQuestions
+                            ? "translate-x-4 bg-white dark:bg-[#111111]"
+                            : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
+                        }`}
+                      />
                     </button>
                   </div>
 
+                  {/* Shuffle Options Row */}
+                  <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+                    <div className="flex items-start gap-3">
+                      <BookOpen className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
+                      <div>
+                        <label htmlFor="shuffleOptionsToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                          Scramble Choices (Dynamic Answer Key)
+                        </label>
+                        <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                          Randomizes A, B, C, D choices per question while keeping server grading accurate.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      id="shuffleOptionsToggle"
+                      role="switch"
+                      aria-checked={shuffleOptions}
+                      onClick={() => setShuffleOptions(!shuffleOptions)}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                        shuffleOptions
+                          ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                          : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
+                          shuffleOptions
+                            ? "translate-x-4 bg-white dark:bg-[#111111]"
+                            : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Exam Countdown Timer Row */}
+                  <div className="px-5 py-3.5">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <Timer className="h-4 w-4 text-neutral-500 mt-0.5 shrink-0" />
+                        <div>
+                          <label htmlFor="hasTimeLimitToggle" className="text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] cursor-pointer block">
+                            Exam Countdown Timer
+                          </label>
+                          <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                            Enables a countdown timer and automatically submits the quiz when time expires.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        id="hasTimeLimitToggle"
+                        role="switch"
+                        aria-checked={hasTimeLimit}
+                        onClick={() => setHasTimeLimit(!hasTimeLimit)}
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                          hasTimeLimit
+                            ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                            : "bg-[#E5E5E5] dark:bg-[#27272A]"
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
+                            hasTimeLimit
+                              ? "translate-x-4 bg-white dark:bg-[#111111]"
+                              : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
+                          }`}
+                        />
+                      </button>
+                    </div>
+
                   {/* Timer Duration Config */}
                   {hasTimeLimit && (
-                    <div className="mt-4 pt-3 border-t border-border-default/60 flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-4 pt-3 border-t border-[#E5E5E5] dark:border-[#27272A] flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[11px] font-semibold text-text-muted mr-1">Presets:</span>
                         {[15, 30, 45, 60, 90, 120].map((mins) => (
@@ -1314,32 +1333,33 @@ export default function TeacherExamsPage() {
                       </div>
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
 
               {/* TAB 1: Answer Key Grid */}
               {builderTab === "keys" && (
-                <div className="glass-card rounded-2xl p-6 border border-border-default">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-[#E5E5E5] dark:border-[#27272A]">
                     <div>
-                      <h3 className="text-base font-bold text-text-primary flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-tan" />
+                      <h3 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA] flex items-center gap-2">
+                        <KeyRound className="h-4 w-4 text-neutral-500" />
                         Official Answer Key
                       </h3>
-                      <p className="text-xs text-text-muted">
+                      <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
                         Select the correct option (A, B, C, D) for each question to automatically grade scanned bubble sheets.
                       </p>
                     </div>
 
                     {/* Quick Fill Options */}
-                    <div className="flex items-center gap-1.5 bg-surface-base p-1.5 rounded-xl border border-border-default text-xs">
-                      <span className="text-[11px] font-medium text-text-muted px-2">Quick Fill All:</span>
+                    <div className="flex items-center gap-1 bg-[#FAFAFA] dark:bg-[#18181B] p-1 rounded-md border border-[#E5E5E5] dark:border-[#27272A] text-xs">
+                      <span className="font-mono text-[11px] text-[#525252] dark:text-[#A1A1AA] px-2">Quick Fill:</span>
                       {["A", "B", "C", "D"].map((opt) => (
                         <button
                           type="button"
                           key={opt}
                           onClick={() => handleQuickFillAll(opt)}
-                          className="h-6 px-2 rounded-lg bg-surface-overlay text-text-secondary font-bold hover:bg-steel hover:text-white transition-colors"
+                          className="h-6 px-2 rounded border border-transparent hover:border-[#E5E5E5] dark:hover:border-[#27272A] bg-white dark:bg-[#111113] font-mono text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:bg-[#111111] hover:text-white dark:hover:bg-[#FAFAFA] dark:hover:text-[#111111] transition-colors cursor-pointer"
                         >
                           {opt}
                         </button>
@@ -1347,13 +1367,15 @@ export default function TeacherExamsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
                     {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => (
                       <div
                         key={qNum}
-                        className="flex items-center justify-between rounded-xl bg-surface-base p-2.5 border border-border-default"
+                        className="flex items-center justify-between rounded-md bg-[#FAFAFA] dark:bg-[#18181B] px-2.5 py-2 border border-[#E5E5E5] dark:border-[#27272A]"
                       >
-                        <span className="font-mono text-xs font-bold text-text-muted">Q{qNum}.</span>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[#525252] dark:text-[#A1A1AA]">
+                          Q{qNum}
+                        </span>
                         <div className="flex gap-1">
                           {["A", "B", "C", "D"].map((opt) => {
                             const isSelected = keys[qNum] === opt;
@@ -1362,10 +1384,10 @@ export default function TeacherExamsPage() {
                                 type="button"
                                 key={opt}
                                 onClick={() => setKeys({ ...keys, [qNum]: opt })}
-                                className={`h-6 w-6 rounded-lg text-xs font-bold transition-all ${
+                                className={`h-6 w-6 rounded font-mono text-xs font-semibold transition-colors cursor-pointer ${
                                   isSelected
-                                    ? "gradient-bg-primary text-white shadow-md shadow-steel/25 scale-105"
-                                    : "bg-surface-overlay text-text-muted hover:bg-surface-subtle hover:text-text-primary"
+                                    ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                    : "border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                                 }`}
                               >
                                 {opt}
@@ -1377,16 +1399,16 @@ export default function TeacherExamsPage() {
                     ))}
                   </div>
 
-                  <div className="mt-4 pt-4 border-t border-border-default flex items-center justify-between">
-                    <p className="text-xs text-text-muted">
+                  <div className="mt-4 pt-3 border-t border-[#E5E5E5] dark:border-[#27272A] flex items-center justify-between">
+                    <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
                       Want to attach full question texts and multiple-choice options for student reviewer?
                     </p>
                     <button
                       type="button"
                       onClick={() => setBuilderTab("questions")}
-                      className="flex items-center gap-1.5 text-xs font-bold text-tan hover:underline"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:underline cursor-pointer"
                     >
-                      <BookOpen className="h-3.5 w-3.5" />
+                      <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                       Switch to Questionnaire Tab →
                     </button>
                   </div>
@@ -1597,14 +1619,14 @@ export default function TeacherExamsPage() {
                 <button
                   type="button"
                   onClick={handleRequestCloseBuilder}
-                  className="rounded-xl border border-border-emphasis bg-surface-subtle px-5 py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted cursor-pointer"
+                  className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-6 py-2.5 text-xs font-semibold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all"
+                  className="flex items-center justify-center gap-2 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-6 py-2 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1628,18 +1650,14 @@ export default function TeacherExamsPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setAiError(null);
                     setIsAiModalOpen(true);
                   }}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer whitespace-nowrap ${
-                    aiQuota && aiQuota.remaining <= 0
-                      ? "border-tan-border bg-tan-ghost text-tan hover:bg-tan/20"
-                      : "border-sage-border bg-sage-ghost text-sage hover:bg-sage/20"
-                  }`}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
                   title={
                     aiQuota && aiQuota.remaining <= 0
                       ? `Generation quota reached (unlocks in ${aiQuota.resets_in_days}d)`
@@ -1648,12 +1666,12 @@ export default function TeacherExamsPage() {
                 >
                   {aiQuota && aiQuota.remaining <= 0 ? (
                     <>
-                      <Timer className="h-4 w-4 text-tan" />
+                      <Timer className="h-4 w-4 text-neutral-500" />
                       Generate from Handout (Limit Reached)
                     </>
                   ) : (
                     <>
-                      <BookOpen className="h-4 w-4 text-sage" />
+                      <BookOpen className="h-4 w-4 text-neutral-500" />
                       Generate from Handout (AI)
                     </>
                   )}
@@ -1666,16 +1684,16 @@ export default function TeacherExamsPage() {
                     setQuickImportContext("builder");
                     setIsQuickImportOpen(true);
                   }}
-                  className="flex items-center gap-2 rounded-xl border border-steel-border bg-steel-ghost px-4 py-2.5 text-xs sm:text-sm font-bold text-steel hover:bg-steel/20 transition-all cursor-pointer shadow-sm"
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer whitespace-nowrap"
                   title="Paste formatted questionnaire text with answer keys to quickly create an exam"
                 >
-                  <ClipboardList className="h-4 w-4" />
+                  <ClipboardList className="h-4 w-4 text-neutral-500" />
                   Quick Import / Paste
                 </button>
 
                 <button
                   onClick={openNewBuilder}
-                  className="flex items-center justify-center gap-2 rounded-xl gradient-bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 transition-all cursor-pointer whitespace-nowrap"
+                  className="flex items-center justify-center gap-1.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="h-4 w-4" />
                   Create Exam
