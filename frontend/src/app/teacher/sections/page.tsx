@@ -1913,33 +1913,20 @@ export default function TeacherSectionsPage() {
                         key={se.id}
                         className="glass-card rounded-2xl p-5 sm:p-6 border border-border-default space-y-5 transition-all"
                       >
-                        {/* Top: Title, Badges, and Unassign */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-border-default/60">
-                          <div>
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                              <h3 className="font-bold text-base sm:text-lg text-text-primary">
-                                {se.exam?.title || "Class Exam"}
-                              </h3>
-                              <span className="rounded-full bg-steel/15 px-2.5 py-0.5 text-xs font-semibold text-steel-light border border-steel/30">
-                                {se.exam?.total_questions || 0} Questions
-                              </span>
-                              <span className="rounded-full bg-tan/15 px-2.5 py-0.5 text-xs font-semibold text-tan border border-tan/30">
-                                {se.exam?.answer_keys?.length || 0} Keys Configured
-                              </span>
-                              {se.exam?.questions && se.exam.questions.length > 0 && (
-                                <span className="rounded-full bg-sage-ghost px-2.5 py-0.5 text-xs font-semibold text-sage border border-sage-border">
-                                  {se.exam.questions.length} Reviewer Prompts
-                                </span>
-                              )}
-                              {se.exam?.has_time_limit && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-steel/15 px-2.5 py-0.5 text-xs font-semibold text-steel-light border border-steel/30">
-                                  <Clock className="h-3 w-3" />
-                                  {se.exam.time_limit_minutes || 60}m Timer
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-xs text-text-muted mt-1">
-                              Assigned to {selectedSection.name} • Control online quiz access and grade visibility for this class below
+                        {/* Top: Title, Monospace Metadata, and Unassign */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+                          <div className="space-y-1">
+                            <h3 className="font-display font-bold text-base sm:text-lg text-[#111111] dark:text-[#FAFAFA]">
+                              {se.exam?.title || "Class Exam"}
+                            </h3>
+                            <p className="font-mono text-xs text-neutral-500 tabular-nums">
+                              {se.exam?.total_questions || 0} Questions · {se.exam?.answer_keys?.length || 0} Keys Configured
+                              {se.exam?.questions && se.exam.questions.length > 0
+                                ? ` · ${se.exam.questions.length} Reviewer Prompts`
+                                : ""}
+                              {se.exam?.has_time_limit
+                                ? ` · ${se.exam.time_limit_minutes || 60}m Timer`
+                                : ""}
                             </p>
                           </div>
 
@@ -1947,7 +1934,7 @@ export default function TeacherSectionsPage() {
                             <button
                               type="button"
                               onClick={() => setExamToUnassign(se)}
-                              className="flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-muted hover:bg-burgundy-ghost hover:text-burgundy-light transition-colors cursor-pointer"
+                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 transition-colors cursor-pointer"
                               title="Remove exam from this section"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1959,67 +1946,60 @@ export default function TeacherSectionsPage() {
                         {/* Middle: DUAL CONTROLS */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {/* Control 1: Online Web Quiz */}
-                          <div
-                            className={`rounded-2xl border p-4.5 transition-all flex flex-col justify-between space-y-4 ${
-                              se.is_online_active
-                                ? "border-steel/40 bg-steel/10"
-                                : "border-border-default bg-surface-subtle/50"
-                            }`}
-                          >
+                          <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <div
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                                    se.is_online_active
-                                      ? "bg-steel text-white shadow-sm"
-                                      : "bg-surface-subtle text-text-muted border border-border-emphasis"
-                                  }`}
-                                >
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-500">
                                   <Globe className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <h4 className="text-sm font-bold text-text-primary">Online Desktop Quiz</h4>
-                                  <p className="text-[11px] text-text-muted">
+                                  <h4 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                                    Online Desktop Quiz
+                                  </h4>
+                                  <p className="text-[11px] text-neutral-500">
                                     Student Web Portal Access
                                   </p>
                                 </div>
                               </div>
 
-                              <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide border ${
-                                  se.is_online_active
-                                    ? "bg-steel/20 text-steel-light border-steel/40"
-                                    : "bg-surface-base text-text-muted border-border-emphasis"
-                                }`}
-                              >
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] shrink-0">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                    se.is_online_active ? "bg-emerald-500" : "bg-neutral-400"
+                                  }`}
+                                />
                                 {se.is_online_active ? "ACTIVE (ONLINE)" : "INACTIVE (PAPER)"}
                               </span>
                             </div>
 
-                            <p className="text-xs text-text-secondary">
+                            <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
                               {se.is_online_active
                                 ? "Students in this class can take this quiz online in desktop full-screen mode."
                                 : "Online quiz closed for this class. Use printed paper OMR bubble sheets or activate when ready."}
                             </p>
 
-                            <div className="pt-2 border-t border-border-default/40 flex items-center justify-between">
-                              <span className="text-xs font-medium text-text-muted">
+                            <div className="pt-2.5 border-t border-[#E5E5E5] dark:border-[#27272A] flex items-center justify-between">
+                              <span className="text-xs font-medium text-neutral-500">
                                 {se.is_online_active ? "Online quiz enabled" : "Online quiz disabled"}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleToggleSectionOnline(se)}
                                 disabled={togglingSectionOnlineId === se.id}
-                                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 ${
-                                  se.is_online_active ? "bg-steel" : "bg-surface-muted"
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+                                  se.is_online_active
+                                    ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_online_active}
                               >
                                 <span
                                   aria-hidden="true"
-                                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                    se.is_online_active ? "translate-x-5" : "translate-x-0"
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
+                                    se.is_online_active
+                                      ? "translate-x-4 bg-white dark:bg-[#111111]"
+                                      : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
                                   }`}
                                 />
                               </button>
@@ -2027,44 +2007,33 @@ export default function TeacherSectionsPage() {
                           </div>
 
                           {/* Control 2: Grades & Reviewer Release */}
-                          <div
-                            className={`rounded-2xl border p-4.5 transition-all flex flex-col justify-between space-y-4 ${
-                              se.is_grades_released
-                                ? "border-sage-border bg-sage-ghost"
-                                : "border-border-default bg-surface-subtle/50"
-                            }`}
-                          >
+                          <div className="rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] p-4 transition-colors flex flex-col justify-between space-y-4">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <div
-                                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                                    se.is_grades_released
-                                      ? "bg-sage text-white shadow-sm"
-                                      : "bg-surface-subtle text-text-muted border border-border-emphasis"
-                                  }`}
-                                >
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-500">
                                   <FileSpreadsheet className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <h4 className="text-sm font-bold text-text-primary">Grades & Reviewer</h4>
-                                  <p className="text-[11px] text-text-muted">
-                                    Class Score & Solution Visibility
+                                  <h4 className="text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                                    Grades &amp; Reviewer
+                                  </h4>
+                                  <p className="text-[11px] text-neutral-500">
+                                    Class Score &amp; Solution Visibility
                                   </p>
                                 </div>
                               </div>
 
-                              <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide border ${
-                                  se.is_grades_released
-                                    ? "bg-sage-ghost text-sage border-sage-border"
-                                    : "bg-surface-base text-text-muted border-border-emphasis"
-                                }`}
-                              >
+                              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] shrink-0">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                    se.is_grades_released ? "bg-emerald-500" : "bg-neutral-400"
+                                  }`}
+                                />
                                 {se.is_grades_released ? "RELEASED TO CLASS" : "HIDDEN FROM CLASS"}
                               </span>
                             </div>
 
-                            <p className="text-xs text-text-secondary">
+                            <p className="text-xs text-[#525252] dark:text-[#A1A1AA]">
                               {!se.is_grades_released
                                 ? "Grades and questions are strictly confidential. Students cannot see scores or reviewer."
                                 : (se.release_mode || "FULL") === "SCORES_ONLY"
@@ -2074,10 +2043,10 @@ export default function TeacherSectionsPage() {
 
                             {/* What to release */}
                             <div>
-                              <span className="block text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
+                              <span className="block font-mono text-[10px] uppercase tracking-wider text-neutral-500 mb-1.5">
                                 What to release
                               </span>
-                              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-base border border-border-default">
+                              <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-[#FAFAFA] dark:bg-[#18181B] border border-[#E5E5E5] dark:border-[#27272A]">
                                 {([
                                   { key: "SCORES_ONLY", label: "Scores only", hint: "Score & %" },
                                   { key: "FULL", label: "Full review", hint: "Score + questions + key" },
@@ -2090,14 +2059,18 @@ export default function TeacherSectionsPage() {
                                       type="button"
                                       onClick={() => handleChangeReleaseMode(se, opt.key)}
                                       disabled={togglingSectionGradesId === se.id}
-                                      className={`rounded-lg px-2 py-1.5 text-left transition-all cursor-pointer disabled:opacity-60 ${
+                                      className={`rounded px-2.5 py-1.5 text-left transition-colors cursor-pointer disabled:opacity-60 ${
                                         active
-                                          ? "bg-sage text-white shadow-sm"
-                                          : "text-text-muted hover:text-text-primary hover:bg-surface-subtle"
+                                          ? "bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111]"
+                                          : "text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA]"
                                       }`}
                                     >
-                                      <span className="block text-[11px] font-bold">{opt.label}</span>
-                                      <span className={`block text-[9px] ${active ? "text-white/80" : "text-text-faint"}`}>
+                                      <span className="block text-[11px] font-semibold">{opt.label}</span>
+                                      <span
+                                        className={`block text-[9px] ${
+                                          active ? "text-white/75 dark:text-[#111111]/70" : "text-neutral-400"
+                                        }`}
+                                      >
                                         {opt.hint}
                                       </span>
                                     </button>
@@ -2106,11 +2079,11 @@ export default function TeacherSectionsPage() {
                               </div>
                             </div>
 
-                            <div className="pt-2 border-t border-border-default/40 flex items-center justify-between">
-                              <span className="text-xs font-medium text-text-muted">
+                            <div className="pt-2.5 border-t border-[#E5E5E5] dark:border-[#27272A] flex items-center justify-between">
+                              <span className="text-xs font-medium text-neutral-500">
                                 {se.is_grades_released
                                   ? (se.release_mode || "FULL") === "SCORES_ONLY"
-                                    ? "Scores visible • key hidden"
+                                    ? "Scores visible · key hidden"
                                     : "Scores & reviewer visible"
                                   : "Scores hidden from students"}
                               </span>
@@ -2118,16 +2091,20 @@ export default function TeacherSectionsPage() {
                                 type="button"
                                 onClick={() => handleToggleSectionGrades(se)}
                                 disabled={togglingSectionGradesId === se.id}
-                                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-50 ${
-                                  se.is_grades_released ? "bg-sage" : "bg-surface-muted"
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+                                  se.is_grades_released
+                                    ? "bg-[#111111] dark:bg-[#FAFAFA]"
+                                    : "bg-[#E5E5E5] dark:bg-[#27272A]"
                                 }`}
                                 role="switch"
                                 aria-checked={se.is_grades_released}
                               >
                                 <span
                                   aria-hidden="true"
-                                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                    se.is_grades_released ? "translate-x-5" : "translate-x-0"
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full shadow transition duration-200 ${
+                                    se.is_grades_released
+                                      ? "translate-x-4 bg-white dark:bg-[#111111]"
+                                      : "translate-x-0 bg-white dark:bg-[#A1A1AA]"
                                   }`}
                                 />
                               </button>
@@ -2136,49 +2113,42 @@ export default function TeacherSectionsPage() {
                         </div>
 
                         {/* Bottom: Class Stats & Actions */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-border-default/60 text-xs">
-                          <div className="flex items-center gap-4 text-text-muted">
-                            <div className="flex items-center gap-1.5">
-                              <Users className="h-3.5 w-3.5 text-text-faint" />
-                              <span>
-                                <strong className="text-text-primary">{se.submission_count}</strong> of {students.length} students submitted
-                              </span>
-                            </div>
-                            <span>•</span>
-                            <div className="flex items-center gap-1.5">
-                              <FileCheck className="h-3.5 w-3.5 text-text-faint" />
-                              <span>
-                                Average: <strong className="text-text-primary">{se.average_score !== null && se.average_score !== undefined ? `${se.average_score.toFixed(1)} / ${se.max_score || se.exam?.total_questions || 0}` : "N/A"}</strong>
-                              </span>
-                            </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#E5E5E5] dark:border-[#27272A] text-xs">
+                          <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-neutral-500">
+                            <span>
+                              <strong className="text-[#111111] dark:text-[#FAFAFA]">{se.submission_count}</strong> of {students.length} submitted
+                            </span>
+                            <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                            <span>
+                              Avg:{" "}
+                              <strong className="text-[#111111] dark:text-[#FAFAFA]">
+                                {se.average_score !== null && se.average_score !== undefined
+                                  ? `${se.average_score.toFixed(1)} / ${se.max_score || se.exam?.total_questions || 0}`
+                                  : "N/A"}
+                              </strong>
+                            </span>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
                               onClick={() => setMonitoringSectionExam(se)}
-                              className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-sm ${
-                                se.is_started
-                                  ? "bg-sage-ghost text-sage border-sage-border animate-pulse hover:bg-sage/20"
-                                  : se.is_online_active
-                                  ? "bg-steel/15 text-steel-light border-steel/40 hover:bg-steel/25"
-                                  : "border-tan-border/60 bg-tan-ghost text-tan hover:bg-tan/20"
-                              }`}
+                              className="flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
                               title="Open section gradebook, student submissions, and live monitoring"
                             >
                               {se.is_started ? (
                                 <>
-                                  <Activity className="h-3.5 w-3.5 text-sage" />
+                                  <Activity className="h-3.5 w-3.5" />
                                   <span>Live Exam Active</span>
                                 </>
                               ) : se.is_online_active ? (
                                 <>
-                                  <Monitor className="h-3.5 w-3.5 text-steel-light" />
+                                  <Monitor className="h-3.5 w-3.5" />
                                   <span>Live Lobby &amp; Gradebook</span>
                                 </>
                               ) : (
                                 <>
-                                  <FileSpreadsheet className="h-3.5 w-3.5 text-tan" />
+                                  <FileSpreadsheet className="h-3.5 w-3.5" />
                                   <span>
                                     Gradebook &amp; Submissions{se.submission_count > 0 ? ` (${se.submission_count} Records)` : ""}
                                   </span>
@@ -2188,16 +2158,16 @@ export default function TeacherSectionsPage() {
 
                             <Link
                               href={`/teacher/scan?section_id=${selectedSection.id}&exam_id=${se.exam_id}`}
-                              className="flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-tan hover:bg-surface-muted transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors"
                             >
-                              <Upload className="h-3.5 w-3.5" />
+                              <Upload className="h-3.5 w-3.5 text-neutral-500" />
                               Scan Bubble Sheets
                             </Link>
                             <Link
                               href="/teacher/exams"
-                              className="flex items-center gap-1.5 rounded-xl border border-border-emphasis bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-text-muted hover:text-text-primary hover:bg-surface-muted transition-colors"
+                              className="flex items-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#525252] dark:text-[#A1A1AA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors"
                             >
-                              <BookOpen className="h-3.5 w-3.5" />
+                              <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
                               Exam Bank
                             </Link>
                           </div>
