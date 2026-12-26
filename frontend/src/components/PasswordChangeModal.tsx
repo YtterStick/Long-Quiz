@@ -12,12 +12,11 @@ import {
   LogOut,
   User,
   X,
-  Shirt,
   ShieldCheck,
-  Quote,
   Check,
+  ExternalLink,
 } from "lucide-react";
-import { StudentAvatar } from "@/components/avatar/StudentAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import {
   StudentAvatarConfig,
   parseAvatarConfig,
@@ -270,104 +269,58 @@ export function PasswordChangeModal({
         {activeTab === "profile" && !forced ? (
           <div className="space-y-4">
             {/* Official School Record Card (Non-editable) */}
-            <div className="p-4 rounded-2xl bg-surface-base border border-border-default space-y-3">
+            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.12] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-sage" />
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                   Official Institutional Record
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-steel-ghost text-steel border border-steel-border">
+                <span className="rounded border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                   {user?.role}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-[11px] font-medium text-text-muted">Assigned Full Name</label>
-                  <p className="text-sm font-bold text-text-primary">
+              <div className="flex items-center gap-3.5 pt-1">
+                <UserAvatar
+                  name={`${user?.first_name || ""} ${user?.last_name || ""}`.trim() || user?.username || "User"}
+                  avatarUrl={user?.avatar_url}
+                  size="lg"
+                />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                     {user?.first_name} {user?.last_name}
                   </p>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-text-muted">Username</label>
-                  <p className="text-sm font-mono font-bold text-steel">{user?.username}</p>
+                  <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                    {user?.microsoft_email || `@${user?.username}`}
+                  </p>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-border-default/60 flex items-center justify-between gap-2 text-[11px] text-text-muted">
+              <div className="pt-2.5 border-t border-zinc-200 dark:border-white/[0.10] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
                 <span className="flex items-center gap-1.5">
-                  <Lock className="h-3 w-3 shrink-0 text-text-muted" />
-                  <span>Names and usernames are managed by your institution.</span>
+                  <Lock className="h-3 w-3 shrink-0" />
+                  <span>Synced from Microsoft 365 (read-only).</span>
                 </span>
                 {user?.role !== "ADMIN" && (
-                  <span className="inline-flex items-center rounded-md border border-sage-border bg-sage-ghost px-2 py-0.5 text-[10px] font-semibold text-sage shrink-0">
-                    Microsoft SSO
-                  </span>
+                  <a
+                    href="https://myaccount.microsoft.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-[#7C3AED] dark:text-[#A78BFA] hover:underline shrink-0"
+                  >
+                    <span>Manage in Microsoft 365</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 )}
               </div>
             </div>
 
-            {/* If Student or Teacher: Character Creation & Closet Wardrobe Setup Card */}
+            {/* Study Bio / Status (for Students & Teachers) */}
             {(user?.role === "STUDENT" || user?.role === "TEACHER") && (
-              <div className="p-4 rounded-2xl border border-sage-border/50 bg-sage-ghost/10 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sage-ghost text-sage border border-sage-border">
-                      <Shirt className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-text-primary">
-                        {user.role === "TEACHER" ? "Faculty Character & Wardrobe" : "Student Character & Wardrobe"}
-                      </h4>
-                      <p className="text-[11px] text-text-muted">Personalize outfits, hair, accessories & style</p>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-bold text-sage bg-sage-ghost px-2 py-0.5 rounded-full border border-sage-border">
-                    Customizable
-                  </span>
-                </div>
-
-                {/* Avatar spotlight inside account settings */}
-                <div className="flex items-center gap-4 p-3 rounded-xl bg-surface-raised border border-border-default">
-                  <div className="relative p-1 rounded-full bg-surface-base border border-border-default shadow-xs shrink-0">
-                    <StudentAvatar
-                      config={userAvatar || (user.role === "TEACHER" ? DEFAULT_TEACHER_AVATAR_CONFIG : DEFAULT_AVATAR_CONFIG)}
-                      size={68}
-                      showBackdrop={true}
-                      animate={false}
-                    />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-text-primary truncate">
-                      {user.first_name}&apos;s Character
-                    </p>
-                    <p className="text-[11px] text-text-muted italic truncate">
-                      &ldquo;{studyMotto || (user.role === "TEACHER" ? "Inspiring excellence in every lesson" : "Ready to ace every quiz")}&rdquo;
-                    </p>
-
-                    {onOpenCloset && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (onClose) onClose();
-                          onOpenCloset();
-                        }}
-                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage hover:bg-sage-light text-white text-[11px] font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
-                      >
-                        <Shirt className="h-3 w-3" />
-                        {user.role === "TEACHER" ? "Open Faculty Wardrobe Studio" : "Open Character Studio & Closet"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Direct Study Motto Setup in Account Settings */}
-                <form onSubmit={handleSaveMotto} className="space-y-2 pt-1">
-                  <label className="flex items-center gap-1 text-[11px] font-bold text-text-secondary uppercase tracking-wider">
-                    <Quote className="h-3 w-3 text-sage" />
-                    {user.role === "TEACHER" ? "Teaching Philosophy / Status" : "Study Motto / Status"}
+              <div className="p-4 rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] space-y-3">
+                <form onSubmit={handleSaveMotto} className="space-y-2">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {user.role === "TEACHER" ? "Teaching Bio / Status" : "Study Bio / Status"}
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -379,26 +332,26 @@ export function PasswordChangeModal({
                         setMottoError(null);
                       }}
                       placeholder="e.g. Aiming for 100% on every quiz"
-                      className={`flex-1 rounded-xl border bg-surface-base px-3 py-2 text-xs font-medium text-text-primary placeholder-text-faint focus:outline-none transition-all ${
+                      className={`flex-1 rounded-md border bg-zinc-100 dark:bg-white/[0.05] px-3 py-2 text-xs text-zinc-950 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none transition-colors ${
                         mottoError
-                          ? "border-burgundy-border focus:border-burgundy-light ring-2 ring-burgundy-light/10"
-                          : "border-border-default focus:border-steel focus:ring-2 focus:ring-steel/10"
+                          ? "border-rose-500 focus:border-rose-500"
+                          : "border-zinc-200 dark:border-white/[0.14] focus:border-[#7C3AED] dark:focus:border-[#A78BFA]"
                       }`}
                     />
                     <button
                       type="submit"
                       disabled={mottoLoading || mottoSaved}
-                      className="px-3.5 py-2 rounded-xl bg-steel hover:bg-steel-light text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-1 cursor-pointer"
+                      className="rounded-md bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] dark:bg-[#E4E4E7] dark:hover:bg-white dark:text-[#09090B] px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 flex items-center gap-1 cursor-pointer"
                     >
                       {mottoLoading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : mottoSaved ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-white" />
+                          <Check className="h-3.5 w-3.5" />
                           Saved
                         </>
                       ) : (
-                        "Save Motto"
+                        "Save"
                       )}
                     </button>
                   </div>
