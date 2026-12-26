@@ -526,7 +526,7 @@ export function PasswordChangeModal({
               <button
                 type="submit"
                 disabled={loading || success}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-700 dark:bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 dark:hover:bg-blue-500 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#165B33] dark:bg-[#227A48] px-4 py-2 text-xs font-semibold text-white hover:bg-[#114627] dark:hover:bg-[#1D6B3F] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {loading ? (
                   <>
