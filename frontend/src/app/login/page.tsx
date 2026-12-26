@@ -87,26 +87,26 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] dark:bg-[#141923] dark:text-[#FAFAFA] flex items-center justify-center px-6 py-20 antialiased">
-      <main className="w-full max-w-md rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-8 sm:p-10 space-y-6">
+    <div className="min-h-screen bg-[#F4F2EE] text-[#18181B] dark:bg-[#1A1B1E] dark:text-[#F4F4F5] flex items-center justify-center px-6 py-20 antialiased">
+      <main className="w-full max-w-md rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-8 sm:p-10 space-y-6">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <ExamIcon className="h-7 w-7 shrink-0" />
             <span className="font-display text-lg font-bold tracking-[-0.02em]">Evalo</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#525252] dark:text-[#A1A1AA]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#52525B] dark:text-[#A1A1AA]">
             <ShieldCheck className="h-3.5 w-3.5 text-neutral-500" />
             Microsoft 365 SSO
           </span>
         </div>
 
-        <div className="space-y-2 border-t border-[#E5E5E5] dark:border-[#27272A] pt-6">
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-slate-900 dark:text-slate-50">
+        <div className="space-y-2 border-t border-[#D6D3CD] dark:border-[#3A3D45] pt-6">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#18181B] dark:text-[#F4F4F5]">
             Sign In to Evalo
           </h1>
-          <p className="font-sans text-sm leading-relaxed text-[#525252] dark:text-[#A1A1AA]">
+          <p className="font-sans text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
             Use your institutional{" "}
-            <span className="font-mono text-xs text-slate-900 dark:text-slate-50">
+            <span className="font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]">
               @fairview.sti.edu.ph
             </span>{" "}
             Microsoft account. Faculty and students are routed automatically.
@@ -124,7 +124,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleMicrosoftSignIn}
           disabled={submitting}
-          className="group flex w-full items-center justify-center gap-2.5 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-3 px-5 text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
+          className="group flex w-full items-center justify-center gap-2.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] py-3 px-5 text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
         >
           {submitting ? (
             <>
@@ -140,8 +140,8 @@ export default function LoginPage() {
           )}
         </button>
 
-        <div className="border-t border-[#E5E5E5] dark:border-[#27272A] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] dark:text-[#A1A1AA]">
-          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white transition-colors">
+        <div className="border-t border-[#D6D3CD] dark:border-[#3A3D45] pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A] dark:text-[#A1A1AA]">
+          <Link href="/" className="inline-flex items-center gap-1.5 hover:text-[#18181B] dark:hover:text-[#F4F4F5] transition-colors">
             <ArrowLeft className="h-3 w-3" />
             Home
           </Link>

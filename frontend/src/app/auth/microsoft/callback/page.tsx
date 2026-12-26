@@ -101,9 +101,9 @@ export default function MicrosoftCallbackPage() {
   };
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA] text-[#111111] dark:bg-[#141923] dark:text-[#FAFAFA] px-4 py-8 antialiased">
-      <div className="w-full max-w-md rounded-lg border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#1D2432] p-7 sm:p-9">
-        <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-[#E5E5E5] dark:border-[#27272A]">
+    <main className="flex min-h-screen w-full items-center justify-center bg-[#F4F2EE] text-[#18181B] dark:bg-[#1A1B1E] dark:text-[#F4F4F5] px-4 py-8 antialiased">
+      <div className="w-full max-w-md rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-7 sm:p-9">
+        <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-[#D6D3CD] dark:border-[#3A3D45]">
           <ExamIcon className="h-6 w-6 shrink-0" />
           <span className="font-display text-base font-bold tracking-[-0.02em]">
             Evalo
@@ -112,11 +112,11 @@ export default function MicrosoftCallbackPage() {
 
         {status === "loading" && (
           <div className="py-8 text-center space-y-3">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-900 dark:text-slate-50 mx-auto" />
-            <h1 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
+            <Loader2 className="h-6 w-6 animate-spin text-[#18181B] dark:text-[#F4F4F5] mx-auto" />
+            <h1 className="font-display text-lg font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               Completing Microsoft Sign-In
             </h1>
-            <p className="font-mono text-xs text-[#525252] dark:text-[#A1A1AA]">
+            <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA]">
               Verifying your Microsoft account and role...
             </p>
           </div>
@@ -131,7 +131,7 @@ export default function MicrosoftCallbackPage() {
             <button
               type="button"
               onClick={() => router.replace("/login")}
-              className="w-full rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+              className="w-full rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
               Back to Sign In
             </button>
@@ -140,10 +140,10 @@ export default function MicrosoftCallbackPage() {
 
         {status === "needs_id" && (
           <form onSubmit={handleCompleteWithId} className="space-y-4">
-            <div className="rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] p-3.5 flex items-center gap-3">
+            <div className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] p-3.5 flex items-center gap-3">
               <UserCheck className="h-4 w-4 text-neutral-500 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 dark:text-slate-50 truncate">
+                <p className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
                   {msProfile?.name || `${msProfile?.first_name || ""} ${msProfile?.last_name || ""}`.trim()}
                 </p>
                 <p className="text-[11px] text-neutral-500 font-mono truncate">{msProfile?.email}</p>
@@ -151,11 +151,11 @@ export default function MicrosoftCallbackPage() {
             </div>
 
             <div>
-              <h1 className="font-display text-base font-semibold text-slate-900 dark:text-slate-50">
+              <h1 className="font-display text-base font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                 Confirm Your Student ID
               </h1>
-              <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-1 leading-relaxed">
-                We couldn&apos;t auto-detect your Student ID from your Microsoft email. Enter your 6-digit or 11-digit (<code className="font-mono text-slate-900 dark:text-slate-50">02000...</code>) Student ID once to link your account.
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-1 leading-relaxed">
+                We couldn&apos;t auto-detect your Student ID from your Microsoft email. Enter your 6-digit or 11-digit (<code className="font-mono text-[#18181B] dark:text-[#F4F4F5]">02000...</code>) Student ID once to link your account.
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export default function MicrosoftCallbackPage() {
             )}
 
             <div>
-              <label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#525252] dark:text-[#A1A1AA] mb-1.5">
+              <label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
                 Student ID
               </label>
               <div className="relative">
@@ -178,7 +178,7 @@ export default function MicrosoftCallbackPage() {
                   value={studentIdInput}
                   onChange={(e) => setStudentIdInput(e.target.value)}
                   placeholder="e.g. 02000100001 or 100001"
-                  className="w-full rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#263042] py-2 pl-9 pr-3 font-mono text-xs text-slate-900 dark:text-slate-50 placeholder:text-neutral-400 focus:border-blue-600 dark:focus:border-blue-400 focus:outline-none"
+                  className="w-full rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] py-2 pl-9 pr-3 font-mono text-xs text-[#18181B] dark:text-[#F4F4F5] placeholder:text-neutral-400 focus:border-[#165B33] dark:focus:border-[#34D399] focus:outline-none"
                 />
               </div>
             </div>
@@ -186,7 +186,7 @@ export default function MicrosoftCallbackPage() {
             <button
               type="submit"
               disabled={submittingId || !studentIdInput.trim()}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#111111] hover:bg-[#262626] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
             >
               {submittingId ? (
                 <>
