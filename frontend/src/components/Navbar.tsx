@@ -183,221 +183,99 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
       : "/student/dashboard"
     : "/";
 
-  const firstName = toTitleCaseName(user.first_name || "") || user.username;
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
-
-  const activeBreadcrumbLabel = (() => {
-    if (user.role === "TEACHER") {
-      const match = teacherNav.find((n) => n.href === normalizedPath);
-      return match ? match.label : "Workspace";
-    }
-    if (user.role === "STUDENT") {
-      if (pathname.startsWith("/student/reviewer")) return "Study Reviewers";
-      const match = studentNav.find((n) => n.tab === studentCurrentTab);
-      return match ? match.label : "Dashboard";
-    }
-    return "Admin";
-  })();
-
-  const isWorkspaceShell = user.role === "TEACHER" || user.role === "STUDENT";
 
   return (
     <>
-      {/* Tactiq Dual-Layer Left Workspace Sidebar (Desktop) */}
-      {isWorkspaceShell && (
-        <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[256px] border-r border-zinc-200 dark:border-white/[0.12] bg-[#F4F4F5] dark:bg-[#0F0F13]">
-          {/* Far-Left Suite App Rail (52px) */}
-          <div className="flex w-[52px] shrink-0 flex-col items-center justify-between border-r border-zinc-200 dark:border-white/[0.10] py-3 bg-[#EFEFF1] dark:bg-[#0B0B0E]">
-            <div className="flex flex-col items-center gap-3">
-              <Link
-                href={homeHref}
-                className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-zinc-200/70 dark:hover:bg-white/[0.06] transition-colors"
-                title="Evalo Home"
-              >
-                <ExamIcon className="h-6 w-6" />
-              </Link>
-              <div className="h-px w-5 bg-zinc-300 dark:bg-white/[0.10]" />
-              <Link
-                href={homeHref}
-                title={user.role === "TEACHER" ? "Faculty Portal" : "Student Portal"}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C3AED] text-white shadow-xs"
-              >
-                {user.role === "TEACHER" ? (
-                  <School className="h-4.5 w-4.5" />
-                ) : (
-                  <GraduationCap className="h-4.5 w-4.5" />
-                )}
-              </Link>
-            </div>
-
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                title={`Switch to ${theme === "dark" ? "Light" : "Dark"} mode`}
-                aria-label="Toggle theme"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 transition-colors cursor-pointer"
-              >
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-              {onOpenPasswordModal && (
-                <button
-                  type="button"
-                  onClick={onOpenPasswordModal}
-                  title="Account Settings"
-                  aria-label="Account Settings"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100 transition-colors cursor-pointer"
-                >
-                  <Settings className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Workspace Module Column (204px) */}
-          <div className="flex flex-1 min-w-0 flex-col justify-between p-3">
-            <div className="space-y-4">
-              {/* Workspace Switcher / Brand Header */}
-              <div className="flex items-center justify-between gap-2 px-2 py-1">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-100">
-                    Evalo
-                  </p>
-                  <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {firstName}&apos;s Workspace
-                  </p>
-                </div>
-                <span className="rounded border border-zinc-300/80 dark:border-white/[0.12] bg-white dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 shrink-0">
-                  {user.role === "TEACHER" ? "FACULTY" : "STUDENT"}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <p className="px-2 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-500">
-                  {user.role === "TEACHER" ? "Faculty Workspace" : "Student Workspace"}
-                </p>
-
-                {user.role === "TEACHER" &&
-                  teacherNav.map((item) => {
-                    const isActive = normalizedPath === item.href;
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
-                          isActive
-                            ? "bg-zinc-200/80 text-zinc-950 font-medium dark:bg-white/[0.09] dark:text-zinc-100"
-                            : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
-                        }`}
-                      >
-                        <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive ? "text-[#7C3AED] dark:text-[#A78BFA]" : "text-zinc-400 dark:text-zinc-500"
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-
-                {user.role === "STUDENT" &&
-                  studentNav.map((item) => {
-                    const isReviewerRoute = pathname.startsWith("/student/reviewer");
-                    const isActive = isReviewerRoute
-                      ? item.tab === "reviewers"
-                      : pathname.startsWith("/student/dashboard")
-                      ? studentCurrentTab === item.tab
-                      : false;
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.tab}
-                        href={item.href}
-                        onClick={(e) => {
-                          if (pathname.startsWith("/student/dashboard")) {
-                            if (item.tab === "reviewers") return;
-                            e.preventDefault();
-                            setStudentCurrentTab(item.tab);
-                            window.dispatchEvent(new CustomEvent("studentTabChange", { detail: item.tab }));
-                            const url =
-                              item.tab === "dashboard"
-                                ? "/student/dashboard"
-                                : `/student/dashboard?tab=${item.tab}`;
-                            window.history.pushState({}, "", url);
-                          }
-                        }}
-                        className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${
-                          isActive
-                            ? "bg-zinc-200/80 text-zinc-950 font-medium dark:bg-white/[0.09] dark:text-zinc-100"
-                            : "text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-100"
-                        }`}
-                      >
-                        <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive ? "text-[#7C3AED] dark:text-[#A78BFA]" : "text-zinc-400 dark:text-zinc-500"
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-              </div>
-            </div>
-
-            {/* Bottom-Pinned Primary CTA */}
-            <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.10] space-y-2">
-              {user.role === "TEACHER" ? (
-                <Link
-                  href="/teacher/exams"
-                  className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#18181B] px-3 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#27272A] dark:bg-[#E4E4E7] dark:text-[#09090B] dark:hover:bg-white transition-colors"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  <span>Create Exam</span>
-                </Link>
-              ) : (
-                <Link
-                  href="/student/reviewer"
-                  className="flex w-full items-center justify-center gap-1.5 rounded-md bg-[#18181B] px-3 py-2 text-xs font-semibold text-[#FAFAFA] hover:bg-[#27272A] dark:bg-[#E4E4E7] dark:text-[#09090B] dark:hover:bg-white transition-colors"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Study Reviewers</span>
-                </Link>
-              )}
-            </div>
-          </div>
-        </aside>
-      )}
-
-      {/* Top Breadcrumb Bar */}
-      <header className="sticky top-0 z-30 w-full border-b border-zinc-200 dark:border-white/[0.12] bg-[#FAFAFA]/90 dark:bg-[#09090B]/90 backdrop-blur-md">
+      {/* Top Header Bar (Tactiq Zinc / Violet / Emerald Palette) */}
+      <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-white/[0.12] bg-[#FAFAFA]/90 dark:bg-[#09090B]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Left: Mobile Brand + Desktop Breadcrumb */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link
-              href={homeHref}
-              className={`flex items-center gap-2 ${isWorkspaceShell ? "md:hidden" : ""}`}
-            >
-              <ExamIcon className="h-6 w-6 shrink-0" />
-              <span className="font-display text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
+          {/* Brand + Inline Navigation */}
+          <div className="flex items-center gap-3">
+            <Link href={homeHref} className="flex items-center gap-2.5">
+              <ExamIcon className="h-7 w-7 shrink-0" />
+              <span className="font-display text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-100 leading-none">
                 Evalo
               </span>
             </Link>
 
-            {isWorkspaceShell && (
-              <div className="hidden md:flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                <span className="font-medium text-zinc-600 dark:text-zinc-400">
-                  {firstName}&apos;s Workspace
-                </span>
-                <span className="text-zinc-400 dark:text-zinc-600">/</span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  {user.role === "TEACHER" ? "Faculty" : "Student"}
-                </span>
-                <span className="text-zinc-400 dark:text-zinc-600">/</span>
-                <span className="font-medium text-zinc-950 dark:text-zinc-100">
-                  {activeBreadcrumbLabel}
-                </span>
-              </div>
+            {/* Teacher Desktop Navigation Links */}
+            {user.role === "TEACHER" && (
+              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
+                {teacherNav.map((item) => {
+                  const isActive = normalizedPath === item.href;
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex h-14 items-center gap-2 border-b-2 text-[13px] whitespace-nowrap transition-colors select-none ${
+                        isActive
+                          ? "border-[#7C3AED] text-zinc-950 font-semibold dark:border-[#A78BFA] dark:text-zinc-100"
+                          : "border-transparent text-zinc-600 hover:text-zinc-950 font-medium dark:text-zinc-400 dark:hover:text-zinc-100"
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? "text-[#7C3AED] dark:text-[#A78BFA]"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* Student Desktop Navigation Links */}
+            {user.role === "STUDENT" && (
+              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
+                {studentNav.map((item) => {
+                  const isReviewerRoute = pathname.startsWith("/student/reviewer");
+                  const isActive = isReviewerRoute
+                    ? item.tab === "reviewers"
+                    : pathname.startsWith("/student/dashboard")
+                    ? studentCurrentTab === item.tab
+                    : false;
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={item.tab}
+                      href={item.href}
+                      onClick={(e) => {
+                        if (pathname.startsWith("/student/dashboard")) {
+                          if (item.tab === "reviewers") return;
+                          e.preventDefault();
+                          setStudentCurrentTab(item.tab);
+                          window.dispatchEvent(new CustomEvent("studentTabChange", { detail: item.tab }));
+                          const url =
+                            item.tab === "dashboard"
+                              ? "/student/dashboard"
+                              : `/student/dashboard?tab=${item.tab}`;
+                          window.history.pushState({}, "", url);
+                        }
+                      }}
+                      className={`flex h-14 items-center gap-2 border-b-2 text-[13px] whitespace-nowrap transition-colors select-none cursor-pointer ${
+                        isActive
+                          ? "border-[#7C3AED] text-zinc-950 font-semibold dark:border-[#A78BFA] dark:text-zinc-100"
+                          : "border-transparent text-zinc-600 hover:text-zinc-950 font-medium dark:text-zinc-400 dark:hover:text-zinc-100"
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? "text-[#7C3AED] dark:text-[#A78BFA]"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
             )}
           </div>
 
@@ -425,6 +303,19 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
                     {toTitleCaseName(`${user.first_name || ""} ${user.last_name || ""}`)}
                   </p>
                 </div>
+                {user.role === "TEACHER" ? (
+                  <span className="hidden sm:inline-flex rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                    FACULTY
+                  </span>
+                ) : user.role === "STUDENT" ? (
+                  <span className="hidden sm:inline-flex rounded border border-zinc-200 dark:border-white/[0.12] bg-zinc-100 dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+                    STUDENT
+                  </span>
+                ) : (
+                  <span className={`hidden sm:inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase border ${roleColors[user.role]}`}>
+                    {user.role}
+                  </span>
+                )}
                 <ChevronDown className={`h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
 
