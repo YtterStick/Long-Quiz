@@ -316,6 +316,9 @@ export default function TeacherSectionsPage() {
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [isEnrollExistingOpen, setIsEnrollExistingOpen] = useState(false);
   const [enrollSearch, setEnrollSearch] = useState("");
+  const [enrollSectionFilter, setEnrollSectionFilter] = useState<string>("all");
+  const [selectedEnrollIds, setSelectedEnrollIds] = useState<string[]>([]);
+  const [bulkEnrolling, setBulkEnrolling] = useState(false);
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
   const [isCsvUploadOpen, setIsCsvUploadOpen] = useState(false);
 
@@ -790,6 +793,7 @@ export default function TeacherSectionsPage() {
     setEnrollingId(studentId);
     try {
       await teacherApi.enrollStudent(selectedSection.id, studentId);
+      setSelectedEnrollIds((prev) => prev.filter((id) => id !== studentId));
       await loadStudents(selectedSection.id);
       await loadSections();
       await loadAllStudents();
@@ -797,6 +801,37 @@ export default function TeacherSectionsPage() {
       toast.error(err instanceof Error ? err.message : "Failed to enroll student");
     } finally {
       setEnrollingId(null);
+    }
+  };
+
+  const handleToggleEnrollSelect = (studentId: string) => {
+    setSelectedEnrollIds((prev) =>
+      prev.includes(studentId) ? prev.filter((id) => id !== studentId) : [...prev, studentId]
+    );
+  };
+
+  const handleBulkEnrollSelected = async () => {
+    if (!selectedSection || selectedEnrollIds.length === 0) return;
+    setBulkEnrolling(true);
+    try {
+      const results = await Promise.allSettled(
+        selectedEnrollIds.map((sid) => teacherApi.enrollStudent(selectedSection.id, sid))
+      );
+      const succeeded = results.filter((r) => r.status === "fulfilled").length;
+      const failed = results.length - succeeded;
+      setSelectedEnrollIds([]);
+      await loadStudents(selectedSection.id);
+      await loadSections();
+      await loadAllStudents();
+      if (failed === 0) {
+        toast.success(`Enrolled ${succeeded} student${succeeded === 1 ? "" : "s"} into ${selectedSection.name}.`);
+      } else {
+        toast.error(`Enrolled ${succeeded}, failed ${failed}.`);
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to enroll selected students");
+    } finally {
+      setBulkEnrolling(false);
     }
   };
 
@@ -1258,6 +1293,14 @@ export default function TeacherSectionsPage() {
     // Don't show if already in current section's roster
     if (students.some((st) => st.id === s.id)) return false;
     if (s.enrolled_sections?.some((sec) => sec.id === selectedSection.id)) return false;
+    if (enrollSectionFilter === "unassigned") {
+      if ((s.enrolled_sections?.length ?? (s.section ? 1 : 0)) > 0) return false;
+    } else if (enrollSectionFilter !== "all") {
+      const inFilteredSec =
+        s.enrolled_sections?.some((sec) => sec.id === enrollSectionFilter) ||
+        s.section_id === enrollSectionFilter;
+      if (!inFilteredSec) return false;
+    }
     if (!enrollSearch.trim()) return true;
     const term = enrollSearch.toLowerCase().trim();
     const fullName = `${s.user.first_name} ${s.user.last_name}`.toLowerCase();
@@ -1359,6 +1402,8 @@ export default function TeacherSectionsPage() {
                     <button
                       onClick={() => {
                         setEnrollSearch("");
+                        setEnrollSectionFilter("all");
+                        setSelectedEnrollIds([]);
                         setIsEnrollExistingOpen(true);
                       }}
                       className="flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-[#F4F4F5] dark:hover:bg-[#18181B] transition-colors cursor-pointer"
@@ -3509,100 +3554,178 @@ export default function TeacherSectionsPage() {
 
       {/* Modal: Enroll Registered Student into Current Section */}
       {isEnrollExistingOpen && selectedSection && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-border-default bg-surface-overlay p-6 shadow-lg space-y-4">
-            <div className="flex items-center justify-between">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => setIsEnrollExistingOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] shadow-lg overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-neutral-200 dark:border-neutral-800">
               <div>
-                <h2 className="text-lg font-bold text-text-primary">
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
                   Enroll into {selectedSection.name}
                 </h2>
-                <p className="text-xs text-text-muted mt-0.5">
-                  Student accounts are global across all subjects and sections. Select any registered student to enroll them into this class.
+                <p className="text-xs text-[#525252] dark:text-[#A1A1AA] mt-0.5">
+                  Select one or more registered students from the global directory to enroll into this class.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsEnrollExistingOpen(false)}
-                className="rounded-lg p-1 text-text-muted hover:bg-surface-subtle hover:text-text-primary cursor-pointer"
+                className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                aria-label="Close modal"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-text-muted" />
-              <input
-                type="text"
-                value={enrollSearch}
-                onChange={(e) => setEnrollSearch(e.target.value)}
-                placeholder="Search by student ID, name, or username..."
-                className="w-full rounded-xl border border-border-emphasis bg-surface-base pl-9 pr-3.5 py-2 text-xs text-text-primary focus:border-steel focus:outline-none"
-              />
+            {/* Sticky Filter Toolbar */}
+            <div className="px-5 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#09090B] flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
+                <input
+                  type="text"
+                  value={enrollSearch}
+                  onChange={(e) => setEnrollSearch(e.target.value)}
+                  placeholder="Search by student ID, name, or username..."
+                  className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] pl-9 pr-3 py-1.5 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none"
+                />
+              </div>
+              <select
+                aria-label="Filter by Section"
+                value={enrollSectionFilter}
+                onChange={(e) => setEnrollSectionFilter(e.target.value)}
+                className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none cursor-pointer sm:w-44"
+              >
+                <option value="all">All Sections</option>
+                <option value="unassigned">Unassigned</option>
+                {sortedSections
+                  .filter((sec) => sec.id !== selectedSection.id)
+                  .map((sec) => (
+                    <option key={sec.id} value={sec.id}>
+                      {sec.name}
+                    </option>
+                  ))}
+              </select>
             </div>
 
-            {/* Available students list */}
-            <div className="max-h-72 overflow-y-auto space-y-2 border border-border-default rounded-xl p-2 bg-surface-base">
+            {/* Flat Divided Student List */}
+            <div className="max-h-[380px] overflow-y-auto divide-y divide-neutral-200 dark:divide-neutral-800 bg-white dark:bg-[#111113]">
               {availableToEnroll.length === 0 ? (
-                <div className="py-8 text-center text-xs text-text-muted">
-                  No other students found to enroll.
+                <div className="py-10 text-center text-xs text-neutral-500">
+                  No matching students found to enroll.
                 </div>
               ) : (
-                availableToEnroll.map((s) => (
-                  <div
-                    key={s.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-surface-subtle hover:bg-surface-muted transition-colors border border-border-emphasis/50 gap-3"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <UserAvatar
-                        name={`${s.user.first_name} ${s.user.last_name}`}
-                        avatarUrl={s.user.avatar_url}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono font-bold text-xs text-text-primary">
-                            {s.full_student_id || `02000${String(s.student_number).padStart(6, "0")}`}
-                          </span>
-                          <span className="font-semibold text-xs text-text-primary truncate">
+                availableToEnroll.map((s) => {
+                  const isChecked = selectedEnrollIds.includes(s.id);
+                  const fullId = s.full_student_id || `02000${String(s.student_number).padStart(6, "0")}`;
+                  const currentSections =
+                    s.enrolled_sections && s.enrolled_sections.length > 0
+                      ? s.enrolled_sections.map((sec) => sec.name).join(", ")
+                      : s.section?.name || "Unassigned";
+
+                  return (
+                    <div
+                      key={s.id}
+                      onClick={() => handleToggleEnrollSelect(s.id)}
+                      className={`flex items-center justify-between gap-3 px-5 py-2.5 transition-colors cursor-pointer ${
+                        isChecked
+                          ? "bg-neutral-100/70 dark:bg-neutral-900"
+                          : "hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleEnrollSelect(s.id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Select ${s.user.first_name} ${s.user.last_name}`}
+                          className="h-3.5 w-3.5 rounded border-neutral-300 dark:border-neutral-700 accent-[#111111] dark:accent-[#FAFAFA] cursor-pointer shrink-0"
+                        />
+                        <UserAvatar
+                          name={`${s.user.first_name} ${s.user.last_name}`}
+                          avatarUrl={s.user.avatar_url}
+                          size="sm"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-medium text-sm text-neutral-900 dark:text-neutral-100 truncate">
                             {s.user.first_name} {s.user.last_name}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-text-muted">
-                          <span className="font-mono text-tan">{s.user.username}</span>
-                          <span>•</span>
-                          <span className="truncate">
-                            {s.enrolled_sections && s.enrolled_sections.length > 0
-                              ? `In your courses: ${s.enrolled_sections.map((sec) => sec.name).join(", ")}`
-                              : "Global Student Account"}
-                          </span>
+                          </div>
+                          <div className="font-mono text-xs text-neutral-500 tabular-nums truncate">
+                            {fullId} · @{s.user.username}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <button
-                      onClick={() => handleEnrollExisting(s.id)}
-                      disabled={enrollingId === s.id}
-                      className="flex items-center gap-1.5 rounded-lg gradient-bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      {enrollingId === s.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <UserCheck className="h-3.5 w-3.5" />
-                      )}
-                      Enroll
-                    </button>
-                  </div>
-                ))
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="hidden sm:inline-flex rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                          {currentSections}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEnrollExisting(s.id);
+                          }}
+                          disabled={enrollingId === s.id || bulkEnrolling}
+                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-2.5 py-1 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {enrollingId === s.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin text-neutral-500" />
+                          ) : null}
+                          <span>Enroll</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
               )}
             </div>
 
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => setIsEnrollExistingOpen(false)}
-                className="rounded-xl border border-border-emphasis bg-surface-subtle px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-muted cursor-pointer"
-              >
-                Close
-              </button>
+            {/* Sticky Footer */}
+            <div className="px-5 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#09090B] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <div className="font-mono text-xs text-neutral-500 tabular-nums">
+                {selectedEnrollIds.length > 0 ? (
+                  <span className="inline-flex items-center gap-2">
+                    <strong className="text-[#111111] dark:text-[#FAFAFA]">
+                      {selectedEnrollIds.length} selected
+                    </strong>
+                    <span className="text-neutral-300 dark:text-neutral-700">·</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEnrollIds([])}
+                      className="text-neutral-500 hover:text-[#111111] dark:hover:text-[#FAFAFA] underline cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </span>
+                ) : (
+                  <span>{availableToEnroll.length} students available</span>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEnrollExistingOpen(false)}
+                  className="rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-4 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBulkEnrollSelected}
+                  disabled={selectedEnrollIds.length === 0 || bulkEnrolling}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-1.5 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {bulkEnrolling && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>Enroll Selected ({selectedEnrollIds.length})</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
