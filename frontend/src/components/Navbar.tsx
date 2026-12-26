@@ -186,7 +186,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[#D6D3CD] bg-[#FFFFFF]/95 dark:border-[#3A3D45] dark:bg-[#24262B]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-5">
           {/* Brand */}
           <div className="flex items-center gap-3">
             <Link href={homeHref} className="flex items-center gap-2.5">
@@ -198,7 +198,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
             {/* Teacher Desktop Navigation Links */}
             {user.role === "TEACHER" && (
-              <nav className="hidden md:inline-flex items-center gap-5 ml-7">
+              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
                 {teacherNav.map((item) => {
                   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
                   const isActive = normalizedPath === item.href;
@@ -229,7 +229,7 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
             {/* Student Desktop Navigation Links */}
             {user.role === "STUDENT" && (
-              <nav className="hidden md:inline-flex items-center gap-5 ml-7">
+              <nav className="hidden md:inline-flex items-center gap-3.5 lg:gap-5 ml-4 lg:ml-6">
                 {studentNav.map((item) => {
                   const isReviewerRoute = pathname.startsWith("/student/reviewer");
                   const isActive = isReviewerRoute
