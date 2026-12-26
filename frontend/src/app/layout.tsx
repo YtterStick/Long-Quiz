@@ -3,7 +3,6 @@ import {
   Instrument_Serif,
   Inter,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
   Roboto_Condensed,
 } from "next/font/google";
 import "./globals.css";
@@ -12,11 +11,11 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { GlobalLoadingBar } from "@/components/ui/GlobalLoadingBar";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const displayInter = Inter({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
-  weight: ["500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -66,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`scroll-smooth ${plusJakartaSans.variable} ${instrumentSerif.variable} ${robotoCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`scroll-smooth ${displayInter.variable} ${instrumentSerif.variable} ${robotoCondensed.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body

@@ -103,9 +103,9 @@ export default function MicrosoftCallbackPage() {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#F4F4F5] px-4 py-8 antialiased">
       <div className="w-full max-w-md rounded-lg border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-[#111114] p-7 sm:p-9">
-        <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-zinc-200 dark:border-white/[0.12]">
+        <div className="flex items-center gap-2 mb-6 pb-4 border-b border-zinc-200 dark:border-white/[0.12]">
           <ExamIcon className="h-6 w-6 shrink-0" />
-          <span className="font-display text-base font-bold tracking-[-0.02em]">
+          <span className="font-display text-[16px] font-semibold tracking-[-0.03em] leading-none">
             Evalo
           </span>
         </div>
