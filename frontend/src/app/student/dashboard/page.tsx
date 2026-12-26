@@ -2998,7 +2998,7 @@ export default function StudentDashboard() {
             <button
               type="button"
               onClick={() => setMobileBlockedOpen(false)}
-              className="w-full rounded-xl gradient-bg-primary text-white font-bold py-2.5 text-xs shadow-md cursor-pointer hover:opacity-95"
+              className="w-full rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] text-white font-medium py-2.5 text-sm transition-colors cursor-pointer"
             >
               Understood
             </button>
@@ -3008,140 +3008,131 @@ export default function StudentDashboard() {
 
       {/* 2. Modal: Exam Lobby (Desktop Fullscreen & Anti-Cheat Preparation) */}
       {examLobbyOpen && lobbyExamInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-base dark:bg-black p-4 select-none overflow-hidden">
-          <div className="w-full max-w-xl rounded-lg border border-border-default bg-surface-overlay p-6 sm:p-8 shadow-lg space-y-5 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F4F2EE] dark:bg-[#1A1B1E] p-4 select-none overflow-hidden">
+          <div className="w-full max-w-xl rounded-lg border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#FFFFFF] dark:bg-[#24262B] p-6 sm:p-8 shadow-lg space-y-5">
             {!isWaitingInLobby ? (
               /* Step 1: Pre-Lobby Honor Code & Fullscreen Entry */
               <>
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="rounded-full bg-steel/15 px-2.5 py-0.5 text-[10px] font-bold text-steel-light border border-steel/30">
+                    <span className="inline-block rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#3F3F46] dark:text-[#D4D4D8]">
                       Examination Lobby
                     </span>
-                    <h2 className="text-xl font-bold text-text-primary mt-1">
+                    <h2 className="text-xl font-bold text-[#18181B] dark:text-[#F4F4F5] mt-2">
                       {lobbyExamInfo.title}
                     </h2>
-                    <p className="text-xs text-text-muted mt-0.5">
-                      Instructor: {lobbyExamInfo.teacher_name} • {lobbyExamInfo.total_questions} Questions
+                    <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] mt-0.5 tabular-nums">
+                      Instructor: {lobbyExamInfo.teacher_name} · {lobbyExamInfo.total_questions} Questions
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleLeaveLobby}
-                    className="rounded-xl bg-surface-subtle p-2 text-text-secondary hover:text-text-primary cursor-pointer"
+                    aria-label="Close lobby"
+                    className="rounded-md p-1.5 text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
 
                 {/* Honor Code & Security Protocols */}
-                <div className="rounded-lg bg-surface-base border border-border-default p-4 space-y-3 text-xs">
-                  <h4 className="font-bold text-text-primary flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-tan" />
-                    Examination Protocols & Integrity Guidelines
+                <div className="rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] border border-[#D6D3CD] dark:border-[#3A3D45] p-4 space-y-3 text-xs">
+                  <h4 className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+                    <ShieldAlert className="h-4 w-4 text-[#B45309] dark:text-[#FBBF24]" />
+                    Examination Protocols &amp; Integrity Guidelines
                   </h4>
-                  <ul className="space-y-2.5 text-text-secondary text-[11px] leading-relaxed">
+                  <ul className="space-y-2.5 text-[#3F3F46] dark:text-[#D4D4D8] text-xs leading-relaxed">
                     <li className="flex items-start gap-2">
-                      <span className="text-steel font-bold shrink-0">1.</span>
+                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">1.</span>
                       <span><strong>Class Simultaneous Start:</strong> Clicking below enters the live lobby in full screen. You will wait until your instructor releases the exam for the entire class.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="text-steel font-bold shrink-0">2.</span>
+                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">2.</span>
                       <span><strong>Full Screen Mode Required:</strong> You must remain in full screen. Leaving full-screen mode is recorded as a violation.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <span className="text-steel font-bold shrink-0">3.</span>
-                      <span><strong>Alt-Tab & Window Switch Forbidden:</strong> Leaving the exam window or switching tabs is strictly forbidden (3 strikes auto-submits).</span>
+                      <span className="font-mono text-[#165B33] dark:text-[#34D399] font-semibold shrink-0">3.</span>
+                      <span><strong>Alt-Tab &amp; Window Switch Forbidden:</strong> Leaving the exam window or switching tabs is strictly forbidden (3 strikes auto-submits).</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={handleLeaveLobby}
-                    className="flex-1 rounded-xl border border-border-emphasis bg-surface-subtle py-2.5 text-xs font-semibold text-text-secondary hover:bg-surface-muted cursor-pointer"
+                    className="flex-1 rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent py-2.5 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                   >
-                    Cancel & Return
+                    Cancel &amp; Return
                   </button>
                   <button
                     type="button"
                     onClick={handleJoinLobbyFullscreen}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-white shadow-lg shadow-steel/20 hover:opacity-95 cursor-pointer"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] py-2.5 text-sm font-medium text-white transition-colors cursor-pointer"
                   >
                     <Maximize className="h-4 w-4" />
-                    Enter Fullscreen & Join Lobby
+                    Enter Fullscreen &amp; Join Lobby
                   </button>
                 </div>
               </>
             ) : (
               /* Step 2: Active Fullscreen Waiting Lobby */
               <div className="text-center py-4 space-y-6">
-                {/* Pulsing Radar Ring Animation */}
-                <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage/20 opacity-75" />
-                  <div className="relative flex h-16 w-16 items-center justify-center rounded-lg bg-sage-ghost text-sage border border-sage-border shadow-lg">
-                    <Clock className="h-8 w-8 animate-pulse" />
-                  </div>
-                </div>
-
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-ghost px-3 py-1 text-xs font-bold text-sage border border-sage-border">
-                    <span className="inline-block h-2 w-2 rounded-full bg-sage animate-ping" />
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-2 rounded border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] px-3 py-1 font-mono text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Checked Into Class Lobby
                   </span>
-                  <h2 className="text-2xl font-bold text-text-primary mt-2">
+                  <h2 className="text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] pt-1">
                     {lobbyExamInfo.title}
                   </h2>
-                  <p className="text-xs text-text-muted mt-1">
-                    Instructor: {lobbyExamInfo.teacher_name} • {lobbyExamInfo.total_questions} Questions
+                  <p className="font-mono text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
+                    Instructor: {lobbyExamInfo.teacher_name} · {lobbyExamInfo.total_questions} Questions
                   </p>
                 </div>
 
-                {/* Live Integrity Badges */}
-                <div className="grid grid-cols-2 gap-3 max-w-md mx-auto text-xs">
-                  <div className="rounded-xl border border-sage-border bg-sage-ghost/30 p-3 text-left">
-                    <span className="text-[10px] text-text-muted block">Screen Mode</span>
-                    <strong className="text-sage flex items-center gap-1 mt-0.5 text-xs">
+                {/* Clean 2-Column Hairline Status Strip */}
+                <div className="grid grid-cols-2 max-w-md mx-auto border border-[#D6D3CD] dark:border-[#3A3D45] divide-x divide-[#D6D3CD] dark:divide-[#3A3D45] rounded-md bg-[#F4F2EE] dark:bg-[#2E3138] text-left">
+                  <div className="px-4 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] block">
+                      Screen Mode
+                    </span>
+                    <strong className="text-[#165B33] dark:text-[#34D399] flex items-center gap-1.5 mt-1 text-xs font-semibold">
                       <Maximize className="h-3.5 w-3.5" /> Fullscreen Locked
                     </strong>
                   </div>
-                  <div className="rounded-xl border border-sage-border bg-sage-ghost/30 p-3 text-left">
-                    <span className="text-[10px] text-text-muted block">Anti-Cheat</span>
-                    <strong className="text-sage flex items-center gap-1 mt-0.5 text-xs">
+                  <div className="px-4 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#52525B] dark:text-[#A1A1AA] block">
+                      Anti-Cheat
+                    </span>
+                    <strong className="text-[#165B33] dark:text-[#34D399] flex items-center gap-1.5 mt-1 text-xs font-semibold">
                       <ShieldCheck className="h-3.5 w-3.5" /> Proctored Active
                     </strong>
                   </div>
                 </div>
 
                 {/* Waiting Banner */}
-                <div className="rounded-lg border border-steel-border bg-steel-ghost p-4 max-w-md mx-auto text-xs text-left space-y-1.5">
-                  <div className="font-bold text-text-primary flex items-center gap-2.5">
-                    <span className="relative flex h-2.5 w-2.5 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-steel opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-steel"></span>
-                    </span>
-                    Waiting for Instructor to start the exam...
+                <div className="rounded-md border border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] p-4 max-w-md mx-auto text-xs text-left space-y-2">
+                  <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[#165B33] dark:text-[#34D399] shrink-0" />
+                    <span>Waiting for instructor to start the exam...</span>
                   </div>
-                  <div className="w-full bg-surface-muted/60 h-1.5 rounded-full overflow-hidden my-1">
-                    <div className="bg-steel/80 h-full w-1/3 animate-pulse rounded-full" />
-                  </div>
-                  <p className="text-[11px] text-text-muted leading-relaxed">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
                     Your instructor is reviewing the live lobby roster. As soon as the teacher clicks <strong>Start Exam</strong>, this window will automatically load your test questions.
                   </p>
-                  <p className="text-[10px] text-burgundy-light font-semibold pt-1 flex items-center gap-1.5">
+                  <p className="text-[11px] text-rose-700 dark:text-rose-400 font-medium pt-1 flex items-center gap-1.5">
                     <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                     <span>Do not exit fullscreen or switch tabs. Any focus loss is recorded as a violation strike.</span>
                   </p>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={handleLeaveLobby}
-                    className="rounded-xl border border-border-emphasis bg-surface-subtle px-5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-muted transition-colors cursor-pointer"
+                    className="rounded-md border border-[#D6D3CD] dark:border-[#4D515C] bg-transparent px-5 py-2 text-sm font-medium text-[#3F3F46] dark:text-[#D4D4D8] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:bg-[#ECE9E2] dark:hover:bg-[#2E3138] transition-colors cursor-pointer"
                   >
-                    Leave Lobby & Exit Fullscreen
+                    Leave Lobby &amp; Exit Fullscreen
                   </button>
                 </div>
               </div>
@@ -3397,15 +3388,15 @@ export default function StudentDashboard() {
                               onClick={() => handleSelectOption(q.question_number, key)}
                               className={`flex w-full items-center gap-3.5 rounded-md border p-3.5 text-left transition-colors cursor-pointer select-none ${
                                 isSelected
-                                  ? "border-[#165B33] dark:border-[#34D399] bg-[#ECE9E2] dark:bg-[#2E3138] text-[#18181B] dark:text-[#F4F4F5]"
-                                  : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#3F3F46] dark:text-[#D4D4D8] hover:border-neutral-400 dark:hover:border-neutral-600"
+                                  ? "border-[#165B33] dark:border-[#34D399] bg-[#165B33]/8 dark:bg-emerald-500/12 text-[#18181B] dark:text-[#F4F4F5]"
+                                  : "border-[#D6D3CD] dark:border-[#3A3D45] bg-[#F4F2EE] dark:bg-[#2E3138] text-[#3F3F46] dark:text-[#D4D4D8] hover:border-[#B8B3AA] dark:hover:border-[#4D515C]"
                               }`}
                             >
                               <span
                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-bold transition-colors ${
                                   isSelected
                                     ? "bg-[#165B33] text-white dark:bg-[#227A48] dark:text-white"
-                                    : "border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] text-neutral-500"
+                                    : "border border-[#D6D3CD] dark:border-[#4D515C] bg-[#FFFFFF] dark:bg-[#24262B] text-[#52525B] dark:text-[#A1A1AA]"
                                 }`}
                               >
                                 {key}
@@ -3414,7 +3405,7 @@ export default function StudentDashboard() {
                                 {text || `Option ${key}`}
                               </span>
                               {isSelected && (
-                                <Check className="h-4 w-4 shrink-0 text-[#18181B] dark:text-[#F4F4F5]" />
+                                <Check className="h-4 w-4 shrink-0 text-[#165B33] dark:text-[#34D399]" />
                               )}
                             </button>
                           );
@@ -3669,7 +3660,7 @@ export default function StudentDashboard() {
                     setActiveTab("available");
                   }
                 }}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl gradient-bg-primary py-2.5 text-xs font-bold text-white shadow-md shadow-steel/20 cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] py-2.5 text-sm font-medium text-white transition-colors cursor-pointer"
               >
                 Return to Dashboard
               </button>
