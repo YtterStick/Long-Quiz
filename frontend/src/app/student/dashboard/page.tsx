@@ -1745,7 +1745,7 @@ export default function StudentDashboard() {
 
       <main
         aria-hidden={isGuardedActive}
-        className={`mx-auto max-w-7xl px-3 sm:px-6 py-5 sm:py-8 pb-24 sm:pb-12 space-y-6 ${
+        className={`mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-5 sm:py-8 pb-24 sm:pb-12 space-y-6 ${
           isGuardedActive ? "pointer-events-none select-none opacity-0 hidden" : ""
         }`}
       >

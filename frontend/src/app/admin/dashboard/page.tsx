@@ -608,7 +608,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen text-text-primary">
       <Navbar onOpenPasswordModal={() => setPasswordModalOpen(true)} />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:pb-12 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-8 pb-24 sm:pb-12">
         {/* Welcome Header */}
         <div className="mb-8">
           <WelcomeHero

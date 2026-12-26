@@ -29,7 +29,7 @@ export default function StudentReviewerPage() {
     <div className="min-h-screen bg-surface-base text-text-primary flex flex-col">
       <Navbar />
 
-      <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4">
+      <main className="flex-1 mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4">
         <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
           <Link href="/student/dashboard" className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors">
             Dashboard

@@ -169,7 +169,7 @@ export default function TeacherDashboard() {
         onOpenCloset={() => setClosetModalOpen(true)}
       />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 pb-24 sm:pb-12 space-y-6">
+      <main className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-6 pb-24 sm:pb-12 space-y-6">
         {/* Compact Header */}
         <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-zinc-200 dark:border-white/[0.12] pb-5">
           <div className="space-y-1">
@@ -179,15 +179,6 @@ export default function TeacherDashboard() {
             <p className="font-mono text-xs uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
               Academic Year 2026 · Faculty Workspace
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/teacher/exams"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#165B33] hover:bg-[#114627] dark:bg-[#227A48] dark:hover:bg-[#1D6B3F] px-4 py-2 text-sm font-medium text-white transition-colors"
-            >
-              <Plus className="h-4 w-4 shrink-0" />
-              <span>Create Exam</span>
-            </Link>
           </div>
         </header>
 

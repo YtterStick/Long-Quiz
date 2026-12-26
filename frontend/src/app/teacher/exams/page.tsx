@@ -1011,7 +1011,7 @@ export default function TeacherExamsPage() {
     <div className="min-h-screen text-text-primary">
       <Navbar onOpenPasswordModal={() => setPasswordModalOpen(true)} />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:pb-12 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-8 pb-24 sm:pb-12">
         {/* Navigation Breadcrumb */}
         <div className="mb-6 flex items-center gap-2 text-xs text-text-muted">
           <Link href="/teacher/dashboard" className="hover:text-tan transition-colors">

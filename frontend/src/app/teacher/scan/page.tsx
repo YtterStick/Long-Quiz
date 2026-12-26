@@ -522,7 +522,7 @@ export default function TeacherScanPage() {
     <div className="min-h-screen text-text-primary">
       <Navbar onOpenPasswordModal={() => setPasswordModalOpen(true)} />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:pb-12 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-8 pb-24 sm:pb-12">
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center gap-2 text-xs text-text-muted">
           <Link href="/teacher/dashboard" className="hover:text-tan transition-colors">
@@ -1256,7 +1256,7 @@ export default function TeacherScanPage() {
 function ScanPageSkeleton() {
   return (
     <div className="min-h-screen text-text-primary">
-      <div className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6">
+      <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-5 py-8 pb-24">
         {/* Breadcrumb */}
         <div className="mb-6 flex items-center gap-2">
           <Skeleton className="h-4 w-20" />

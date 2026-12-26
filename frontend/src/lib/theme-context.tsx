@@ -2,57 +2,84 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "system";
 
 interface ThemeContextType {
   theme: Theme;
+  resolvedTheme: "light" | "dark";
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: "light",
+  resolvedTheme: "light",
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
+function getSystemPrefersDark(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function applyThemeClass(mode: Theme): "light" | "dark" {
+  const isDark = mode === "dark" || (mode === "system" && getSystemPrefersDark());
+  if (typeof document !== "undefined") {
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }
+  return isDark ? "dark" : "light";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Light mode is the default
   const [theme, setThemeState] = useState<Theme>("light");
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("longquiz_theme") as Theme | null;
-      if (savedTheme === "dark") {
-        setTimeout(() => setThemeState("dark"), 0);
-        document.documentElement.classList.add("dark");
-      } else {
-        setTimeout(() => setThemeState("light"), 0);
-        document.documentElement.classList.remove("dark");
-      }
+      const initial: Theme =
+        savedTheme === "dark" || savedTheme === "system" || savedTheme === "light"
+          ? savedTheme
+          : "light";
+      setThemeState(initial);
+      setResolvedTheme(applyThemeClass(initial));
     } catch {
-      document.documentElement.classList.remove("dark");
+      setResolvedTheme(applyThemeClass("light"));
     }
   }, []);
+
+  useEffect(() => {
+    if (theme !== "system" || typeof window === "undefined" || !window.matchMedia) {
+      return;
+    }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = () => {
+      setResolvedTheme(applyThemeClass("system"));
+    };
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, [theme]);
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
     try {
       localStorage.setItem("longquiz_theme", newTheme);
     } catch {}
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    setResolvedTheme(applyThemeClass(newTheme));
   };
 
   const toggleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
