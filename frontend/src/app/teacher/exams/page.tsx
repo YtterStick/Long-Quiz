@@ -1086,31 +1086,39 @@ export default function TeacherExamsPage() {
               </div>
               </div>
 
-              {/* 2-Step Underline Tab Bar */}
-              <div className="flex items-center gap-6 -mb-px">
+              {/* Synchronized Exam Mode Switcher */}
+              <div className="flex items-center gap-6 -mb-px overflow-x-auto">
                 <button
                   type="button"
                   onClick={() => setBuilderTab("keys")}
-                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  title="Paper OMR grid"
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     builderTab === "keys"
                       ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
                       : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                   }`}
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-neutral-500" />
-                  1. OMR Answer Keys
+                  <KeyRound className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
+                  <span>Quick Answer Key</span>
+                  <span className="hidden sm:inline font-mono text-[10px] font-normal text-neutral-400">
+                    · Paper OMR grid
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setBuilderTab("questions")}
-                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  title="Online quiz & student reviewer"
+                  className={`flex items-center gap-2 border-b-2 py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     builderTab === "questions"
                       ? "border-[#111111] text-[#111111] dark:border-[#FAFAFA] dark:text-[#FAFAFA]"
                       : "border-transparent text-[#525252] hover:text-[#111111] dark:text-[#A1A1AA] dark:hover:text-[#FAFAFA]"
                   }`}
                 >
-                  <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
-                  2. Questionnaire &amp; Reviewer
+                  <BookOpen className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
+                  <span>Full Questionnaire</span>
+                  <span className="hidden sm:inline font-mono text-[10px] font-normal text-neutral-400">
+                    · Online quiz &amp; student reviewer
+                  </span>
                 </button>
               </div>
             </div>
@@ -1409,7 +1417,7 @@ export default function TeacherExamsPage() {
                       className="flex items-center gap-1.5 text-xs font-semibold text-[#111111] dark:text-[#FAFAFA] hover:underline cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5 text-neutral-500" />
-                      Switch to Questionnaire Tab →
+                      Switch to Full Questionnaire →
                     </button>
                   </div>
                 </div>
