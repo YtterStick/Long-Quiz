@@ -27,6 +27,7 @@ import {
 import { auth as authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { MicrosoftLogo } from "@/components/ui/MicrosoftLogo";
+import { ExamIcon } from "@/components/ui/ExamIcon";
 
 const REVEAL_TRANSITION = {
   duration: 0.3,
@@ -277,9 +278,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#165B33] text-white font-mono text-xs font-bold">
-                E
-              </span>
+              <ExamIcon className="h-7 w-7 shrink-0" />
               <span className="font-display text-base font-bold tracking-[-0.02em] text-[#18181B]">
                 Evalo
               </span>

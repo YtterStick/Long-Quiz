@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useId } from "react";
 
 /**
- * Modern, multidimensional bespoke brand emblem for Evalo.
- * A freestanding geometric assessment prism combining overlapping isometric facets,
- * depth gradients, and an ascending precision checkmark spark.
+ * Evalo bespoke animated optical brand emblem.
+ * Architectural dark-zinc tile framing three precision answer bars ("E")
+ * with a Violet optical scan beam and Emerald verified checkmark.
+ * Scopes SVG <defs> IDs with useId() so multiple instances never collide.
  */
 export function ExamIcon({
   className = "h-8 w-8",
@@ -12,159 +13,202 @@ export function ExamIcon({
   className?: string;
   animated?: boolean;
 }) {
+  const uid = useId().replace(/:/g, "");
+  const clipId = `evalo-clip-${uid}`;
+  const beamGradId = `evalo-beam-${uid}`;
+  const trailGradId = `evalo-trail-${uid}`;
+  const borderGradId = `evalo-border-${uid}`;
+  const baseGradId = `evalo-base-${uid}`;
+  const scopeClass = `evalo-mark-${uid}`;
+
+  const cycle = animated ? "1.6s" : "4.8s";
+
   return (
     <svg
       viewBox="0 0 36 36"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`${className} ${scopeClass}`}
       aria-hidden="true"
-      style={{ overflow: "visible" }}
     >
       <defs>
-        {/* Steel Slate Top Facet Gradient */}
-        <linearGradient id="evalo-facet-top" x1="6" y1="4" x2="28" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#52839e" />
-          <stop offset="100%" stopColor="#9bb4c0" />
+        <clipPath id={clipId}>
+          <rect x="2" y="2" width="32" height="32" rx="9" />
+        </clipPath>
+
+        {/* Deep zinc architectural tile base */}
+        <linearGradient id={baseGradId} x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#18181B" />
+          <stop offset="100%" stopColor="#0E0E11" />
         </linearGradient>
 
-        {/* Deep Slate Left Wing Gradient */}
-        <linearGradient id="evalo-facet-left" x1="4" y1="12" x2="18" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3d6b84" />
-          <stop offset="100%" stopColor="#2b4f63" />
+        {/* Crisp hairline border with subtle top specular */}
+        <linearGradient id={borderGradId} x1="18" y1="2" x2="18" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
+          <stop offset="45%" stopColor="rgba(255,255,255,0.12)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
         </linearGradient>
 
-        {/* Luminous Warm Sand / Gold Check Ribbon */}
-        <linearGradient id="evalo-facet-gold" x1="10" y1="28" x2="32" y2="6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#a18d6d" />
-          <stop offset="50%" stopColor="#e1d0b3" />
-          <stop offset="100%" stopColor="#ffffff" />
+        {/* Violet optical scan beam */}
+        <linearGradient id={beamGradId} x1="2" y1="0" x2="34" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7C3AED" stopOpacity="0" />
+          <stop offset="20%" stopColor="#7C3AED" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#C4B5FD" stopOpacity="1" />
+          <stop offset="80%" stopColor="#A78BFA" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
         </linearGradient>
 
-        {/* Sage Green Foundation Accent */}
-        <linearGradient id="evalo-facet-sage" x1="14" y1="18" x2="30" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#75a383" />
-          <stop offset="100%" stopColor="#52839e" />
+        {/* Translucent scan trail behind beam */}
+        <linearGradient id={trailGradId} x1="18" y1="0" x2="18" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7C3AED" stopOpacity="0" />
+          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.32" />
         </linearGradient>
 
-        {/* Subtle drop shadow filter for 3D depth */}
-        <filter id="evalo-shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#0d141b" floodOpacity="0.35" />
-        </filter>
-
-        {animated && (
-          <style>{`
-            @keyframes evaloWingLeft {
-              0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
-              30% { transform: translate(-2.2px, 1.2px) rotate(-6deg) scale(0.96); }
-              65% { transform: translate(0.8px, -0.8px) rotate(2deg) scale(1.03); }
+        <style>{`
+          @keyframes ${scopeClass}-scan {
+            0% { transform: translateY(2px); opacity: 0; }
+            12% { opacity: 1; }
+            62% { transform: translateY(26px); opacity: 1; }
+            74% { transform: translateY(28px); opacity: 0; }
+            100% { transform: translateY(2px); opacity: 0; }
+          }
+          @keyframes ${scopeClass}-bar1 {
+            0%, 100% { opacity: 0.92; }
+            18% { opacity: 1; }
+            40% { opacity: 0.88; }
+          }
+          @keyframes ${scopeClass}-bar2 {
+            0%, 18%, 100% { opacity: 0.78; }
+            34% { opacity: 1; }
+            55% { opacity: 0.76; }
+          }
+          @keyframes ${scopeClass}-bar3 {
+            0%, 36%, 100% { opacity: 0.62; }
+            50% { opacity: 1; }
+            72% { opacity: 0.62; }
+          }
+          @keyframes ${scopeClass}-check {
+            0%, 100% { opacity: ${animated ? "0.45" : "0.88"}; transform: scale(1); }
+            52% { opacity: 1; transform: scale(${animated ? "1.14" : "1.06"}); }
+            68% { opacity: 1; transform: scale(1); }
+          }
+          @keyframes ${scopeClass}-ring {
+            0%, 42% { transform: scale(0.5); opacity: 0; }
+            56% { transform: scale(1.1); opacity: 0.7; }
+            84%, 100% { transform: scale(1.9); opacity: 0; }
+          }
+          .${scopeClass} .ev-scan {
+            animation: ${scopeClass}-scan ${cycle} cubic-bezier(0.45, 0, 0.25, 1) infinite;
+          }
+          .${scopeClass} .ev-bar1 {
+            animation: ${scopeClass}-bar1 ${cycle} ease-in-out infinite;
+          }
+          .${scopeClass} .ev-bar2 {
+            animation: ${scopeClass}-bar2 ${cycle} ease-in-out infinite;
+          }
+          .${scopeClass} .ev-bar3 {
+            animation: ${scopeClass}-bar3 ${cycle} ease-in-out infinite;
+          }
+          .${scopeClass} .ev-check {
+            transform-origin: 24px 24px;
+            animation: ${scopeClass}-check ${cycle} ease-in-out infinite;
+          }
+          .${scopeClass} .ev-ring {
+            transform-origin: 24px 24px;
+            animation: ${scopeClass}-ring ${cycle} cubic-bezier(0.16, 1, 0.3, 1) infinite;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .${scopeClass} .ev-scan,
+            .${scopeClass} .ev-bar1,
+            .${scopeClass} .ev-bar2,
+            .${scopeClass} .ev-bar3,
+            .${scopeClass} .ev-check,
+            .${scopeClass} .ev-ring {
+              animation: none;
             }
-            @keyframes evaloWingRight {
-              0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 0.9; }
-              35% { transform: translate(2.4px, 1.6px) rotate(6deg) scale(0.95); opacity: 0.75; }
-              70% { transform: translate(-0.8px, -0.6px) rotate(-2deg) scale(1.04); opacity: 1; }
+            .${scopeClass} .ev-scan {
+              opacity: 0;
             }
-            @keyframes evaloArchTop {
-              0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
-              32% { transform: translate(0px, -2.6px) rotate(-3deg) scale(1.05); }
-              68% { transform: translate(0.6px, 0.8px) rotate(2deg) scale(0.98); }
-            }
-            @keyframes evaloCheckDraw {
-              0% { stroke-dasharray: 34; stroke-dashoffset: 34; opacity: 0.3; }
-              45% { stroke-dasharray: 34; stroke-dashoffset: 0; opacity: 1; }
-              78% { stroke-dasharray: 34; stroke-dashoffset: 0; opacity: 1; }
-              100% { stroke-dasharray: 34; stroke-dashoffset: -34; opacity: 0.3; }
-            }
-            @keyframes evaloSparkPop {
-              0%, 30% { transform: scale(0); opacity: 0; }
-              50% { transform: scale(1.45); opacity: 1; }
-              72% { transform: scale(1); opacity: 1; }
-              92%, 100% { transform: scale(0); opacity: 0; }
-            }
-            @keyframes evaloSparkRing {
-              0%, 38% { transform: scale(0.4); opacity: 0; }
-              55% { transform: scale(1.8); opacity: 0.75; }
-              85%, 100% { transform: scale(2.6); opacity: 0; }
-            }
-            .evalo-anim-left {
-              transform-origin: 13px 17px;
-              animation: evaloWingLeft 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-            .evalo-anim-right {
-              transform-origin: 21px 19px;
-              animation: evaloWingRight 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-            .evalo-anim-top {
-              transform-origin: 19px 9px;
-              animation: evaloArchTop 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-            .evalo-anim-check {
-              stroke-dasharray: 34;
-              animation: evaloCheckDraw 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-            .evalo-anim-spark {
-              transform-origin: 32px 8px;
-              animation: evaloSparkPop 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-            }
-            .evalo-anim-ring {
-              transform-origin: 32px 8px;
-              animation: evaloSparkRing 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-            }
-          `}</style>
-        )}
+          }
+        `}</style>
       </defs>
 
-      {/* ── Layer 1: Left Assessment Wing / Base ───────────────────── */}
-      <path
-        className={animated ? "evalo-anim-left" : undefined}
-        d="M 6 10 C 6 6.5, 9.5 4, 13 5.5 L 20 8.5 L 12 28 C 8 28, 6 24, 6 18 Z"
-        fill="url(#evalo-facet-left)"
-      />
+      {/* Rounded Architectural Tile Base */}
+      <rect x="2" y="2" width="32" height="32" rx="9" fill={`url(#${baseGradId})`} />
 
-      {/* ── Layer 2: Right Foundation Wing ────────────────────────── */}
-      <path
-        className={animated ? "evalo-anim-right" : undefined}
-        d="M 20 8.5 L 29 13 C 32 14.5, 32 18.5, 29.5 20.5 L 18 29.5 C 15 32, 11 29, 12 25 Z"
-        fill="url(#evalo-facet-sage)"
-        opacity="0.9"
-      />
+      {/* Clipped Interior Layer */}
+      <g clipPath={`url(#${clipId})`}>
+        {/* Subtle top specular reflection */}
+        <path d="M2 2H34V7C26 5.2 10 5.2 2 7V2Z" fill="rgba(255,255,255,0.04)" />
 
-      {/* ── Layer 3: Top Curved Prism Arch ────────────────────────── */}
-      <path
-        className={animated ? "evalo-anim-top" : undefined}
-        d="M 8 11 C 9 6, 14 3, 20 4 C 26 5, 30 9, 31 15 L 24 15 C 23 11, 20 8, 15 8 C 12 8, 9.5 9.5, 8 11 Z"
-        fill="url(#evalo-facet-top)"
-      />
-
-      {/* ── Layer 4: Dynamic Rising Assessment Checkmark (Foreground) */}
-      <path
-        className={animated ? "evalo-anim-check" : undefined}
-        d="M 10 18 L 15.5 23.5 C 16.3 24.3, 17.7 24.3, 18.5 23.5 L 32 8"
-        stroke="url(#evalo-facet-gold)"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        filter="url(#evalo-shadow)"
-      />
-
-      {/* ── Layer 5: Luminous Apex Assessment Spark ────────────────── */}
-      {animated && (
-        <circle
-          className="evalo-anim-ring"
-          cx="32"
-          cy="8"
-          r="3.2"
-          stroke="#e1d0b3"
-          strokeWidth="1.2"
-          fill="none"
+        {/* Three Precision Horizontal Bars (Geometric "E" / Optical Answer Rows) */}
+        <rect
+          className="ev-bar1"
+          x="9"
+          y="10.5"
+          width="18"
+          height="3.2"
+          rx="1.6"
+          fill="#F4F4F5"
         />
-      )}
-      <circle
-        className={animated ? "evalo-anim-spark" : undefined}
-        cx="32"
-        cy="8"
-        r="2.5"
-        fill="#ffffff"
+        <rect
+          className="ev-bar2"
+          x="9"
+          y="16.6"
+          width="13"
+          height="3.2"
+          rx="1.6"
+          fill="#D4D4D8"
+        />
+        <rect
+          className="ev-bar3"
+          x="9"
+          y="22.7"
+          width="8.5"
+          height="3.2"
+          rx="1.6"
+          fill="#A1A1AA"
+        />
+
+        {/* Emerald Expanding Verification Ring (active loading mode) */}
+        {animated && (
+          <circle
+            className="ev-ring"
+            cx="24"
+            cy="24"
+            r="4.2"
+            stroke="#34D399"
+            strokeWidth="1.2"
+            fill="none"
+          />
+        )}
+
+        {/* Emerald Verified Checkmark */}
+        <path
+          className="ev-check"
+          d="M20.2 24.1L22.7 26.5L27.8 21.2"
+          stroke="#34D399"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Violet Optical Scan Beam + Trail */}
+        <g className="ev-scan">
+          <rect x="2" y="-8" width="32" height="9" fill={`url(#${trailGradId})`} />
+          <rect x="2" y="0" width="32" height="1.5" fill={`url(#${beamGradId})`} />
+        </g>
+      </g>
+
+      {/* Crisp Hairline Inner Border */}
+      <rect
+        x="2.5"
+        y="2.5"
+        width="31"
+        height="31"
+        rx="8.5"
+        stroke={`url(#${borderGradId})`}
+        strokeWidth="1"
       />
     </svg>
   );
