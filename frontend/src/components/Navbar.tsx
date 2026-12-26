@@ -536,36 +536,36 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-zinc-200 dark:border-white/[0.14] bg-white dark:bg-[#18181B] shadow-2xl overflow-hidden z-50">
+                <div className="absolute right-0 mt-1.5 w-64 rounded-xl border border-zinc-200 dark:border-white/[0.14] bg-white dark:bg-[#18181B] shadow-2xl overflow-hidden z-50">
                   {/* Profile Header (Synced Microsoft 365 Photo & Info) */}
-                  <div className="p-4 flex items-start gap-3 border-b border-zinc-200 dark:border-white/[0.10]">
+                  <div className="p-3 flex items-start gap-2.5 border-b border-zinc-200 dark:border-white/[0.10]">
                     <div className="relative shrink-0">
                       <UserAvatar
                         name={fullName}
                         avatarUrl={user.avatar_url}
-                        size="lg"
+                        size="md"
                       />
                       <span
-                        className={`absolute bottom-0 right-0 h-3 w-3 rounded-full ${activeStatus.dotClass} ring-2 ring-white dark:ring-[#18181B]`}
+                        className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ${activeStatus.dotClass} ring-2 ring-white dark:ring-[#18181B]`}
                       />
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-sm font-bold text-zinc-950 dark:text-zinc-100 truncate">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-100 truncate leading-tight">
                         {fullName}
                       </p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
                         {user.microsoft_email || `@${user.username}`}
                       </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E4E4E7] dark:bg-[#E4E4E7] px-2 py-0.5 text-[10px] font-semibold text-[#09090B]">
-                          <ShieldCheck className="h-3 w-3" />
+                      <div className="flex flex-wrap items-center gap-1 pt-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E4E4E7] dark:bg-[#E4E4E7] px-1.5 py-[1px] text-[10px] font-semibold text-[#09090B]">
+                          <ShieldCheck className="h-2.5 w-2.5" />
                           {user.role === "TEACHER"
                             ? "Faculty"
                             : user.role === "STUDENT"
                             ? "Student"
                             : "Administrator"}
                         </span>
-                        <span className="inline-flex items-center rounded-full border border-zinc-200 dark:border-white/[0.14] bg-zinc-100 dark:bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:text-zinc-300">
+                        <span className="inline-flex items-center rounded-full border border-zinc-200 dark:border-white/[0.14] bg-zinc-100 dark:bg-white/[0.06] px-1.5 py-[1px] text-[10px] font-medium text-zinc-600 dark:text-zinc-300">
                           Microsoft 365
                         </span>
                       </div>
@@ -573,11 +573,11 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                   </div>
 
                   {/* 2x2 Status Selector */}
-                  <div className="p-3 border-b border-zinc-200 dark:border-white/[0.10] space-y-2">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <div className="px-3 py-2.5 border-b border-zinc-200 dark:border-white/[0.10] space-y-1.5">
+                    <p className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       Status · {activeStatus.label}
                     </p>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1">
                       {STATUS_OPTIONS.map((opt) => {
                         const isSelected = presence === opt.id;
                         return (
@@ -585,13 +585,13 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                             key={opt.id}
                             type="button"
                             onClick={() => updatePresence(opt.id)}
-                            className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                               isSelected
                                 ? "border-zinc-400 dark:border-white/30 bg-zinc-100 dark:bg-white/[0.09] text-zinc-950 dark:text-zinc-100"
                                 : "border-transparent bg-zinc-50 dark:bg-white/[0.03] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
                             }`}
                           >
-                            <span className={`h-2 w-2 rounded-full ${opt.dotClass} shrink-0`} />
+                            <span className={`h-1.5 w-1.5 rounded-full ${opt.dotClass} shrink-0`} />
                             <span className="truncate">{opt.label}</span>
                           </button>
                         );
@@ -600,16 +600,16 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                   </div>
 
                   {/* Tactiq-Style Shortcuts List */}
-                  <div className="p-2 border-b border-zinc-200 dark:border-white/[0.10] space-y-0.5">
+                  <div className="p-1.5 border-b border-zinc-200 dark:border-white/[0.10] space-y-0.5">
                     <button
                       type="button"
                       onClick={() => {
                         setDropdownOpen(false);
                         if (onOpenPasswordModal) onOpenPasswordModal();
                       }}
-                      className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                     >
-                      <UserCog className="h-4 w-4 text-zinc-400 shrink-0" />
+                      <UserCog className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
                       <span>Edit Profile &amp; Account</span>
                     </button>
 
@@ -618,33 +618,33 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                         <Link
                           href="/teacher/sections"
                           onClick={() => setDropdownOpen(false)}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
                         >
-                          <School className="h-4 w-4 text-blue-500 shrink-0" />
+                          <School className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                           <span>My Sections</span>
                         </Link>
                         <Link
                           href="/teacher/exams"
                           onClick={() => setDropdownOpen(false)}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
                         >
-                          <FileText className="h-4 w-4 text-emerald-500 shrink-0" />
+                          <FileText className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                           <span>Exam Bank</span>
                         </Link>
                         <Link
                           href="/teacher/students"
                           onClick={() => setDropdownOpen(false)}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
                         >
-                          <Users className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
+                          <Users className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
                           <span>Student Directory</span>
                         </Link>
                         <Link
                           href="/teacher/scan"
                           onClick={() => setDropdownOpen(false)}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors"
                         >
-                          <ScanLine className="h-4 w-4 text-amber-500 shrink-0" />
+                          <ScanLine className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                           <span>Scan Bubble Sheet</span>
                         </Link>
                       </>
@@ -653,33 +653,33 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                         <button
                           type="button"
                           onClick={() => navigateStudentTab("available", "/student/dashboard?tab=available")}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                         >
-                          <PenTool className="h-4 w-4 text-blue-500 shrink-0" />
+                          <PenTool className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                           <span>Available Exams</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => navigateStudentTab("grades", "/student/dashboard?tab=grades")}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                         >
-                          <Award className="h-4 w-4 text-emerald-500 shrink-0" />
+                          <Award className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                           <span>My Graded Exams</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => navigateStudentTab("reviewers", "/student/reviewer")}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                         >
-                          <BookOpen className="h-4 w-4 text-amber-500 shrink-0" />
+                          <BookOpen className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                           <span>Study Reviewers</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => navigateStudentTab("friends", "/student/dashboard?tab=friends")}
-                          className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
                         >
-                          <Users className="h-4 w-4 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
+                          <Users className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#A78BFA] shrink-0" />
                           <span>Friends Circle</span>
                         </button>
                       </>
@@ -687,16 +687,16 @@ export function Navbar({ onOpenPasswordModal }: NavbarProps) {
                   </div>
 
                   {/* Sign Out */}
-                  <div className="p-2">
+                  <div className="p-1.5">
                     <button
                       type="button"
                       onClick={() => {
                         setDropdownOpen(false);
                         setLogoutModalOpen(true);
                       }}
-                      className="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                     >
-                      <LogOut className="h-4 w-4 shrink-0" />
+                      <LogOut className="h-3.5 w-3.5 shrink-0" />
                       <span>Sign out</span>
                     </button>
                   </div>
