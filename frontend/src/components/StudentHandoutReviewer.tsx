@@ -2718,35 +2718,6 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               </ul>
             </section>
           )}
-
-          {/* Custom Cloud Decks */}
-          {customCloudDecks.length > 0 && (
-            <section className="rounded-lg border border-border-default bg-surface-raised shadow-sm">
-              <div className="p-5 sm:p-6 pb-2 sm:pb-2">
-                <h3 className="flex items-center gap-2 text-lg font-bold text-text-primary">
-                  <BookOpen className="h-5 w-5 text-tan" />
-                  My custom decks
-                </h3>
-                <p className="text-sm text-text-muted">Saved to your account</p>
-              </div>
-              <ul className="space-y-1 p-2.5 sm:p-3.5">
-                {customCloudDecks.map((cDeck) =>
-                  renderSourceRow({
-                    key: cDeck.id,
-                    title: cDeck.title,
-                    subtitle: `${getCardCount(cDeck.deck)} cards · ${getQuizCount(cDeck.deck)} quiz`,
-                    active: activeDeck?.title === cDeck.title,
-                    leading: (
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-tan-ghost border border-tan-border text-tan">
-                        <Edit3 className="h-5 w-5" />
-                      </span>
-                    ),
-                    onOpen: () => openSharedDeck(cDeck.deck),
-                  })
-                )}
-              </ul>
-            </section>
-          )}
         </div>
       )}
 

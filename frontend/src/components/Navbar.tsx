@@ -115,16 +115,19 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
 
   useEffect(() => {
     if (user?.role === "STUDENT") {
-      if (pathname.startsWith("/student/reviewer")) {
-        setStudentCurrentTab("reviewers");
-        return;
-      }
-      if (pathname.startsWith("/student/dashboard")) {
-        if (typeof window !== "undefined") {
+      const syncFromLocation = () => {
+        if (pathname.startsWith("/student/reviewer")) {
+          setStudentCurrentTab("reviewers");
+          return;
+        }
+        if (pathname.startsWith("/student/dashboard") && typeof window !== "undefined") {
           const tab = new URLSearchParams(window.location.search).get("tab") || "dashboard";
           setStudentCurrentTab(tab);
         }
-      }
+      };
+
+      syncFromLocation();
+
       const handler = (e: Event) => {
         const detail = (e as CustomEvent).detail;
         if (detail) {
@@ -132,7 +135,11 @@ export function Navbar({ onOpenPasswordModal, onOpenCloset }: NavbarProps) {
         }
       };
       window.addEventListener("studentTabChange", handler);
-      return () => window.removeEventListener("studentTabChange", handler);
+      window.addEventListener("popstate", syncFromLocation);
+      return () => {
+        window.removeEventListener("studentTabChange", handler);
+        window.removeEventListener("popstate", syncFromLocation);
+      };
     }
   }, [user, pathname]);
 

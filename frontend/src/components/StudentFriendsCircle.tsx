@@ -49,6 +49,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
   const [searchResults, setSearchResults] = useState<StudentFriendCard[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
   const [friendToRemove, setFriendToRemove] = useState<{ id: string; name: string } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [previewStudent, setPreviewStudent] = useState<StudentFriendCard | null>(null);
@@ -58,16 +59,16 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const loadFriendsData = async () => {
+  const loadFriendsData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const res = await studentApi.getFriends();
       setData(res);
     } catch (err: any) {
       setError(err?.detail || "Could not load friends list");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -78,7 +79,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
   // Listen to cross-component updates from notification bell
   useEffect(() => {
     const handleUpdate = () => {
-      loadFriendsData();
+      loadFriendsData(true);
     };
     window.addEventListener("evalo_friends_updated", handleUpdate);
     return () => window.removeEventListener("evalo_friends_updated", handleUpdate);
@@ -109,20 +110,55 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
   }, [searchQuery]);
 
   const handleSendRequest = async (targetStudentId: string, name: string) => {
+    if (pendingIds.has(targetStudentId)) return;
+    const prevData = data;
+    const prevSearch = searchResults;
+
+    setPendingIds((prev) => new Set(prev).add(targetStudentId));
+
     try {
-      setActionLoadingId(targetStudentId);
       const res = await studentApi.sendFriendRequest(targetStudentId);
+      // Optimistically update local lists in-place without full-page spinner
+      setData((prev) => {
+        const targetClassmate = prev.classmates.find((c) => c.student_id === targetStudentId);
+        return {
+          ...prev,
+          classmates: prev.classmates.filter((c) => c.student_id !== targetStudentId),
+          outgoing_requests: targetClassmate
+            ? [
+                ...prev.outgoing_requests,
+                {
+                  ...targetClassmate,
+                  friendship_status: "PENDING",
+                },
+              ]
+            : prev.outgoing_requests,
+        };
+      });
+      setSearchResults((prev) =>
+        prev.map((s) =>
+          s.student_id === targetStudentId ? { ...s, friendship_status: "PENDING" } : s
+        )
+      );
       showToast(res.message || `Friend request sent to ${name}!`);
-      await loadFriendsData();
-      if (searchQuery.trim().length >= 2) {
-        const updated = await studentApi.searchFriends(searchQuery.trim());
-        setSearchResults(updated);
-      }
+      loadFriendsData(true);
       window.dispatchEvent(new Event("evalo_notifications_refresh"));
-    } catch (err: any) {
-      showToast(err?.detail || "Could not send friend request");
+    } catch (err: unknown) {
+      setData(prevData);
+      setSearchResults(prevSearch);
+      const errMsg =
+        err && typeof err === "object" && "detail" in err
+          ? String((err as { detail?: unknown }).detail)
+          : err instanceof Error
+          ? err.message
+          : "Could not send friend request";
+      showToast(errMsg);
     } finally {
-      setActionLoadingId(null);
+      setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(targetStudentId);
+        return next;
+      });
     }
   };
 
@@ -131,7 +167,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
       setActionLoadingId(requestId);
       const res = await studentApi.respondFriendRequest(requestId, action);
       showToast(res.message);
-      await loadFriendsData();
+      await loadFriendsData(true);
       window.dispatchEvent(new Event("evalo_notifications_refresh"));
     } catch (err: any) {
       showToast(err?.detail || "Failed to respond to request");
@@ -201,7 +237,7 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by student name or 6-digit student number..."
+            placeholder="Search by student name or student ID..."
             className="w-full pl-11 pr-4 py-3 bg-surface-base border border-border-default rounded-xl text-sm focus:outline-none focus:border-steel focus:ring-2 focus:ring-steel/20 text-text-primary placeholder:text-text-faint transition"
           />
           {isSearching && (
@@ -492,16 +528,25 @@ export function StudentFriendsCircle({ onOpenReviewerWithDeck }: StudentFriendsC
                   </div>
                 </div>
                 <button
-                  onClick={() => handleSendRequest(cm.student_id, cm.full_name)}
-                  disabled={actionLoadingId === cm.student_id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-steel/15 hover:bg-steel text-steel hover:text-white rounded-xl text-xs font-semibold transition border border-steel/30 shrink-0 cursor-pointer disabled:opacity-50"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSendRequest(cm.student_id, cm.full_name);
+                  }}
+                  disabled={pendingIds.has(cm.student_id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 text-xs font-medium transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                 >
-                  {actionLoadingId === cm.student_id ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  {pendingIds.has(cm.student_id) ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-neutral-500" />
+                      <span>Adding...</span>
+                    </>
                   ) : (
-                    <UserPlus className="w-3.5 h-3.5" />
+                    <>
+                      <UserPlus className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Add</span>
+                    </>
                   )}
-                  Add
                 </button>
               </div>
             ))}

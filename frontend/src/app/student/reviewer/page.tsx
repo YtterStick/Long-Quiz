@@ -159,30 +159,17 @@ export default function StudentReviewerPage() {
       <main className="flex-1 mx-auto max-w-7xl w-full px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-16 space-y-4 sm:space-y-6">
         {/* Streamlined Reviewer Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg bg-white dark:bg-[#111113] border border-[#E5E5E5] dark:border-[#27272A]">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              href="/student/dashboard"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E5E5E5] dark:border-[#27272A] bg-[#FAFAFA] dark:bg-[#18181B] text-[#525252] dark:text-[#A1A1AA] hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors text-xs font-medium shrink-0"
-              title="Return to Student Dashboard"
-              aria-label="Return to Student Dashboard"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              <LayoutDashboard className="h-3.5 w-3.5 text-neutral-500" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </Link>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap font-mono text-[10px] uppercase tracking-wider text-neutral-500">
-                <Link href="/student/dashboard" className="hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors">
-                  Dashboard
-                </Link>
-                <span>/</span>
-                <span>Study Reviewers</span>
-              </div>
-              <h1 className="font-display text-base sm:text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] truncate leading-tight mt-0.5">
-                Flashcards &amp; Practice Reviewer
-              </h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+              <Link href="/student/dashboard" className="hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors">
+                Dashboard
+              </Link>
+              <span>/</span>
+              <span>Study Reviewers</span>
             </div>
+            <h1 className="font-display text-base sm:text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA] truncate leading-tight mt-0.5">
+              Flashcards &amp; Practice Reviewer
+            </h1>
           </div>
 
           {/* Sub-mode Switcher: AI Handout vs Teacher Decks */}

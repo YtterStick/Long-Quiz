@@ -2362,7 +2362,7 @@ export default function StudentDashboard() {
                               maxScore={grade.max_score}
                               percentage={grade.percentage}
                               variant="card"
-                              color="tan"
+                              color="default"
                               showVerificationSeal={true}
                               studentId={user?.id || info?.full_student_id}
                               examId={grade.exam_id}
