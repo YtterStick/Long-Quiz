@@ -377,6 +377,7 @@ export function StudentHandoutReviewer() {
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [editingDeck, setEditingDeck] = useState<GeneratedReviewerDeck | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [removeFileModalOpen, setRemoveFileModalOpen] = useState(false);
   const [deleteDeckTarget, setDeleteDeckTarget] = useState<string | null>(null);
 
@@ -2103,55 +2104,31 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
         /* LIBRARY VIEW — generate, browse & organise decks              */
         /* ════════════════════════════════════════════════════════════ */
         <div className="space-y-5 rv-fade">
-          {/* Hero */}
-          <section className="relative overflow-hidden rounded-lg border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm">
-            <div className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-steel/15 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-tan/10 blur-3xl" />
-            <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-wider text-tan">AI Study Reviewer</p>
-              <h2 className="mt-1 text-xl sm:text-2xl font-bold leading-tight tracking-tight text-text-primary">
-                Turn your handouts into a reviewer
-              </h2>
-              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-text-secondary">
-                Upload a handout or paste notes — get key pointers, flashcards and a practice quiz in seconds.
-              </p>
-
-              <div
-                title="Shared and saved decks don't use your monthly quota."
-                className={`mt-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                  quotaInfo && quotaInfo.remaining === 0
-                    ? "border-tan-border bg-tan-ghost text-tan"
-                    : quotaLow
-                    ? "border-tan-border bg-tan-ghost text-tan"
-                    : "border-sage-border bg-sage-ghost text-sage"
-                }`}
-              >
-                {quotaInfo && quotaInfo.remaining === 0 ? (
-                  <>
-                    <Timer className="h-3.5 w-3.5" />
-                    Quota reached • Unlimited saved & shared decks
-                  </>
-                ) : (
-                  <>
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {quotaInfo
-                      ? `${quotaInfo.remaining} of ${quotaInfo.limit} generations left this month`
-                      : "10 generations per month"}
-                  </>
-                )}
+          {/* Compact Top Action Bar */}
+          <section className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h2 className="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#111111] dark:text-[#FAFAFA]">
+                    Study Reviewers
+                  </h2>
+                  <span
+                    title="Shared and saved decks don't use your monthly quota."
+                    className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[11px] tabular-nums text-neutral-500"
+                  >
+                    {quotaInfo && quotaInfo.remaining === 0
+                      ? "Quota reached · Unlimited saved decks"
+                      : quotaInfo
+                      ? `${quotaInfo.remaining} / ${quotaInfo.limit} generations left this month`
+                      : "10 / 10 generations left this month"}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#525252] dark:text-[#A1A1AA]">
+                  Turn handouts into pointers, 3D flashcards, and practice quizzes.
+                </p>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  id="reviewer-toggle-generator"
-                  type="button"
-                  onClick={() => setGeneratorOpen((o) => !o)}
-                  aria-expanded={generatorOpen}
-                  className="rv-btn-primary flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold shadow-md active:scale-[0.98] cursor-pointer"
-                >
-                  {generatorOpen ? <X className="h-4 w-4" /> : <UploadCloud className="h-4 w-4" />}
-                  {generatorOpen ? "Close generator" : "Generate from handout"}
-                </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   id="reviewer-create-custom"
                   type="button"
@@ -2159,10 +2136,20 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                     setEditingDeck(null);
                     setCustomModalOpen(true);
                   }}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-default bg-surface-raised px-4 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#111113] px-3.5 py-2 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
                 >
-                  <Plus className="h-4 w-4 text-steel" />
-                  Create custom deck
+                  <Plus className="h-3.5 w-3.5 text-neutral-500" />
+                  <span>Create custom deck</span>
+                </button>
+                <button
+                  id="reviewer-toggle-generator"
+                  type="button"
+                  onClick={() => setGeneratorOpen((o) => !o)}
+                  aria-expanded={generatorOpen}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#111111] dark:bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] transition-colors cursor-pointer"
+                >
+                  {generatorOpen ? <X className="h-3.5 w-3.5" /> : <UploadCloud className="h-3.5 w-3.5" />}
+                  <span>{generatorOpen ? "Close generator" : "Generate from handout"}</span>
                 </button>
               </div>
             </div>
@@ -2172,14 +2159,16 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           {generatorOpen && (
             <section
               id="reviewer-generator"
-              className="rounded-lg border border-border-default bg-surface-raised p-5 sm:p-6 shadow-sm space-y-4 rv-fade"
+              className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-5 sm:p-6 space-y-4 rv-fade"
             >
               <div>
-                <h3 className="text-lg font-bold text-text-primary">New reviewer</h3>
-                <p className="mt-0.5 text-sm text-text-muted">Choose how you want to add your lesson.</p>
+                <h3 className="font-display text-base font-bold text-[#111111] dark:text-[#FAFAFA]">
+                  New reviewer
+                </h3>
+                <p className="mt-0.5 text-xs text-neutral-500">Choose how you want to add your lesson.</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-surface-subtle p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 dark:bg-neutral-900 p-1 border border-neutral-200 dark:border-neutral-800">
                 {(
                   [
                     { id: "file", label: "Upload file", icon: UploadCloud },
@@ -2194,11 +2183,13 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       id={`reviewer-mode-${m.id}`}
                       type="button"
                       onClick={() => setInputMode(m.id)}
-                      className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-                        isActive ? "bg-surface-raised text-text-primary shadow-sm" : "text-text-muted hover:text-text-primary"
+                      className={`flex min-h-9 items-center justify-center gap-2 rounded text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 shadow-xs"
+                          : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white border border-transparent"
                       }`}
                     >
-                      <Icon className={`h-4 w-4 ${isActive ? "text-steel" : ""}`} />
+                      <Icon className="h-3.5 w-3.5 text-neutral-500" />
                       {m.label}
                     </button>
                   );
@@ -2206,23 +2197,23 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
               </div>
 
               {error && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-burgundy-border bg-burgundy-ghost p-3.5 text-sm text-burgundy">
+                <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-700 dark:text-rose-300">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
               <div>
-                <label htmlFor="reviewer-deck-title" className="mb-1.5 block text-sm font-semibold text-text-secondary">
-                  Deck title <span className="font-normal text-text-muted">(optional)</span>
+                <label htmlFor="reviewer-deck-title" className="mb-1.5 block text-xs font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                  Deck title <span className="font-normal text-neutral-500">(optional)</span>
                 </label>
                 <input
                   id="reviewer-deck-title"
                   type="text"
-                  placeholder="e.g. Advance Database – Prelims"
+                  placeholder="e.g. Advanced Database – Prelims"
                   value={deckTitle}
                   onChange={(e) => setDeckTitle(e.target.value)}
-                  className="w-full rounded-lg border border-border-default bg-surface-base px-4 py-3 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
+                  className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3.5 py-2 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
                 />
               </div>
 
@@ -2316,15 +2307,34 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                       id="reviewer-dropzone"
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="group w-full rounded-lg border-2 border-dashed border-border-emphasis bg-surface-base/60 p-6 sm:p-8 text-center hover:border-steel hover:bg-steel-ghost transition cursor-pointer"
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setIsDragging(true);
+                      }}
+                      onDragLeave={() => setIsDragging(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsDragging(false);
+                        if (e.dataTransfer.files && e.dataTransfer.files.length > 0 && fileInputRef.current) {
+                          const dt = new DataTransfer();
+                          Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                          fileInputRef.current.files = dt.files;
+                          fileInputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
+                        }
+                      }}
+                      className={`group w-full rounded-lg border-2 border-dashed p-6 sm:p-8 text-center transition-colors cursor-pointer ${
+                        isDragging
+                          ? "border-[#111111] dark:border-[#FAFAFA] bg-neutral-100 dark:bg-neutral-900"
+                          : "border-neutral-300 dark:border-neutral-700 bg-[#FAFAFA] dark:bg-[#18181B] hover:border-neutral-500 dark:hover:border-neutral-500"
+                      }`}
                     >
-                      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-steel-ghost border border-steel-border text-steel transition-transform group-hover:scale-105">
-                        <UploadCloud className="h-6 w-6" />
+                      <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] text-neutral-500">
+                        <UploadCloud className="h-5 w-5" />
                       </span>
-                      <span className="block text-[15px] font-semibold text-text-primary">
-                        Tap to choose 1 to {MAX_HANDOUT_FILES} handouts
+                      <span className="block text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
+                        Click or drag &amp; drop 1–{MAX_HANDOUT_FILES} handouts
                       </span>
-                      <span className="mt-1 block text-[13px] text-text-muted">
+                      <span className="mt-1 block text-xs text-neutral-500">
                         PDF, DOCX, TXT or MD · up to {MAX_HANDOUT_FILES} files combined in 1 reviewer
                       </span>
                     </button>
@@ -2381,30 +2391,43 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                 </div>
               )}
 
-              <button
-                id="reviewer-generate"
-                type="button"
-                onClick={handleGenerate}
-                disabled={loading || (quotaInfo !== null && quotaInfo.remaining <= 0) || (inputMode === "file" && selectedFiles.length === 0) || (inputMode === "text" && !rawText.trim())}
-                className="rv-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 text-[15px] font-semibold shadow-md active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 cursor-pointer disabled:cursor-not-allowed"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    Generating your reviewer…
-                  </>
-                ) : quotaInfo && quotaInfo.remaining <= 0 ? (
-                  <>
-                    <Timer className="h-5 w-5" />
-                    Quota Limit Reached for This Cycle
-                  </>
-                ) : (
-                  <>
-                    <BookOpen className="h-5 w-5" />
-                    Generate reviewer
-                  </>
-                )}
-              </button>
+              {(() => {
+                const isGenerateDisabled =
+                  loading ||
+                  (quotaInfo !== null && quotaInfo.remaining <= 0) ||
+                  (inputMode === "file" && selectedFiles.length === 0) ||
+                  (inputMode === "text" && !rawText.trim());
+                return (
+                  <button
+                    id="reviewer-generate"
+                    type="button"
+                    onClick={handleGenerate}
+                    disabled={isGenerateDisabled}
+                    className={`flex h-11 w-full items-center justify-center gap-2 rounded-md px-5 text-xs font-semibold transition-colors ${
+                      isGenerateDisabled
+                        ? "bg-neutral-100 dark:bg-neutral-900 text-neutral-400 dark:text-neutral-600 border border-neutral-200 dark:border-neutral-800 cursor-not-allowed"
+                        : "bg-[#111111] dark:bg-[#FAFAFA] text-white dark:text-[#111111] hover:bg-[#262626] dark:hover:bg-[#E4E4E7] cursor-pointer"
+                    }`}
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Generating your reviewer…
+                      </>
+                    ) : quotaInfo && quotaInfo.remaining <= 0 ? (
+                      <>
+                        <Timer className="h-4 w-4" />
+                        Quota Limit Reached for This Cycle
+                      </>
+                    ) : (
+                      <>
+                        <BookOpen className="h-4 w-4" />
+                        Generate reviewer
+                      </>
+                    )}
+                  </button>
+                );
+              })()}
             </section>
           )}
 
@@ -2436,177 +2459,191 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
           )}
 
           {/* Library */}
-          <section className="rounded-lg border border-border-default bg-surface-raised shadow-sm">
-            <div className="space-y-4 p-5 sm:p-6 pb-2 sm:pb-2">
+          <section className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113]">
+            <div className="space-y-4 p-5 border-b border-neutral-200 dark:border-neutral-800">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-text-primary">My study decks</h3>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-steel-ghost px-2 py-0.5 text-[11px] font-semibold text-steel border border-steel/20">
-                      <Cloud className="h-3 w-3" />
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#111111] dark:text-[#FAFAFA]">
+                      My study decks
+                    </h3>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs text-neutral-500">
+                      <Cloud className="h-3.5 w-3.5 text-neutral-400" />
                       Cloud-saved
                     </span>
                   </div>
-                  <p className="text-sm text-text-muted">
+                  <p className="font-mono text-xs tabular-nums text-neutral-500 mt-0.5">
                     {savedDecks.length} {savedDecks.length === 1 ? "deck" : "decks"} · {folders.length}{" "}
-                    {folders.length === 1 ? "folder" : "folders"} · Accessible on phone & PC
+                    {folders.length === 1 ? "folder" : "folders"}
                   </p>
                 </div>
                 <button
                   id="reviewer-new-folder"
                   type="button"
                   onClick={() => setCreateFolderModalOpen(true)}
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border-default px-3.5 text-sm font-semibold text-text-primary hover:bg-surface-subtle transition cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-3 py-1.5 text-xs font-medium text-[#111111] dark:text-[#FAFAFA] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
                 >
-                  <FolderPlus className="h-4 w-4 text-steel" />
+                  <FolderPlus className="h-3.5 w-3.5 text-neutral-500" />
                   New folder
                 </button>
               </div>
 
-              {savedDecks.length > 0 && (
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-faint" />
-                  <input
-                    id="reviewer-deck-search"
-                    type="search"
-                    value={deckSearchQuery}
-                    onChange={(e) => setDeckSearchQuery(e.target.value)}
-                    placeholder="Search decks or topics"
-                    className="w-full rounded-lg border border-border-default bg-surface-base py-3 pl-10 pr-4 text-[15px] text-text-primary placeholder:text-text-faint focus:border-steel focus:outline-none transition"
-                  />
+              {/* Combined Horizontal Toolbar: Folder Filters + Search */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  {[{ id: "all", name: "All", color: "steel" as const }, ...folders].map((folder) => {
+                    const isAll = folder.id === "all";
+                    const count = isAll
+                      ? savedDecks.length
+                      : savedDecks.filter((d: any) =>
+                          folder.id === "general"
+                            ? !d.folder_id || d.folder_id === "general"
+                            : d.folder_id === folder.id
+                        ).length;
+                    const isSelected = selectedFolderId === folder.id;
+                    return (
+                      <button
+                        key={folder.id}
+                        id={`reviewer-folder-${folder.id}`}
+                        type="button"
+                        onClick={() => setSelectedFolderId(folder.id)}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          isSelected
+                            ? "border-[#111111] bg-[#111111] text-white dark:border-[#FAFAFA] dark:bg-[#FAFAFA] dark:text-[#111111]"
+                            : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] text-neutral-600 dark:text-neutral-300 hover:text-[#111111] dark:hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        {isAll ? (
+                          <Layers className="h-3.5 w-3.5" />
+                        ) : (
+                          <Folder className="h-3.5 w-3.5" />
+                        )}
+                        <span className="max-w-36 truncate">{folder.name}</span>
+                        <span className="font-mono text-[11px] tabular-nums opacity-70">{count}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
 
-              {/* Folder chips */}
-              <div className="mobile-chip-row -mx-5 px-5 sm:-mx-6 sm:px-6">
-                {[{ id: "all", name: "All", color: "steel" as const }, ...folders].map((folder) => {
-                  const isAll = folder.id === "all";
-                  const count = isAll
-                    ? savedDecks.length
-                    : savedDecks.filter((d: any) =>
-                        folder.id === "general"
-                          ? !d.folder_id || d.folder_id === "general"
-                          : d.folder_id === folder.id
-                      ).length;
-                  const isSelected = selectedFolderId === folder.id;
-                  const colors = FOLDER_COLORS[folder.color] || FOLDER_COLORS.steel;
-                  return (
-                    <button
-                      key={folder.id}
-                      id={`reviewer-folder-${folder.id}`}
-                      type="button"
-                      onClick={() => setSelectedFolderId(folder.id)}
-                      className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition cursor-pointer ${
-                        isSelected
-                          ? "border-transparent bg-[#111111] text-white dark:bg-[#FAFAFA] dark:text-[#111111] shadow-xs rv-chip-active"
-                          : "border-border-default bg-surface-base text-text-secondary hover:text-text-primary"
-                      }`}
-                    >
-                      {isAll ? (
-                        <Layers className="h-4 w-4" />
-                      ) : (
-                        <Folder className={`h-4 w-4 ${isSelected ? "" : colors.text}`} />
-                      )}
-                      <span className="max-w-40 truncate">{folder.name}</span>
-                      <span className={`text-xs ${isSelected ? "opacity-70" : "text-text-faint"}`}>{count}</span>
-                    </button>
-                  );
-                })}
+                {savedDecks.length > 0 && (
+                  <div className="relative w-full sm:w-64 shrink-0">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+                    <input
+                      id="reviewer-deck-search"
+                      type="search"
+                      value={deckSearchQuery}
+                      onChange={(e) => setDeckSearchQuery(e.target.value)}
+                      placeholder="Search decks or topics"
+                      className="w-full rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] py-1.5 pl-9 pr-3 text-xs text-[#111111] dark:text-[#FAFAFA] placeholder:text-neutral-400 focus:border-[#111111] dark:focus:border-[#FAFAFA] focus:outline-none transition"
+                    />
+                  </div>
+                )}
               </div>
 
               {selectedFolder && selectedFolder.id !== "general" && (
-                <div className="flex items-center justify-between gap-3 rounded-lg bg-surface-base px-4 py-2.5">
-                  <p className="min-w-0 truncate text-sm text-text-secondary">
-                    <Folder className={`mr-1.5 inline h-4 w-4 align-[-3px] ${FOLDER_COLORS[selectedFolder.color]?.text}`} />
+                <div className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] px-3.5 py-2">
+                  <p className="min-w-0 truncate text-xs text-neutral-600 dark:text-neutral-300">
+                    <Folder className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-neutral-500" />
                     {selectedFolder.name}
                   </p>
                   <button
                     type="button"
                     onClick={() => setDeleteFolderTarget(selectedFolder)}
-                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-burgundy hover:underline cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-rose-600 hover:underline cursor-pointer"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                     Delete folder
                   </button>
                 </div>
               )}
             </div>
 
-            <div className="p-2.5 sm:p-3.5">
+            <div className="p-4 sm:p-5">
               {filteredDecks.length === 0 ? (
-                <div className="m-2.5 rounded-lg border-2 border-dashed border-border-default p-8 text-center">
-                  <FolderOpen className="mx-auto h-8 w-8 text-text-faint" />
-                  <p className="mt-2 text-[15px] font-semibold text-text-secondary">
+                <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center">
+                  <FolderOpen className="mx-auto h-7 w-7 text-neutral-400" />
+                  <p className="mt-2 text-sm font-semibold text-[#111111] dark:text-[#FAFAFA]">
                     {normalizedQuery
                       ? "No decks match your search."
                       : selectedFolderId === "all"
                       ? "No saved decks yet."
                       : "This folder is empty."}
                   </p>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-text-muted">
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500">
                     {normalizedQuery
                       ? "Try a different keyword."
-                      : "Generate a reviewer from a handout, or move decks here from the menu."}
+                      : "Generate a reviewer from a handout, or create a custom deck."}
                   </p>
                 </div>
               ) : (
-                <ul className="space-y-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {filteredDecks.map((deck: any) => {
                     const isActive = activeDeck?.title === deck.title;
                     const folder = getDeckFolder(deck);
-                    const colors = FOLDER_COLORS[folder.color] || FOLDER_COLORS.steel;
                     const menuOpen = openMenuDeck === deck.title;
                     return (
-                      <li key={deck.title} className="relative">
-                        <div
-                          className={`flex items-center gap-2 rounded-lg p-2.5 sm:p-3 transition-colors ${
-                            isActive ? "bg-steel-ghost" : "hover:bg-surface-subtle/70"
-                          }`}
-                        >
+                      <div
+                        key={deck.title}
+                        onClick={() => handleSelectDeckToStudy(deck)}
+                        className={`group relative rounded-lg border p-4 flex flex-col justify-between transition-colors cursor-pointer ${
+                          isActive
+                            ? "border-[#111111] dark:border-[#FAFAFA] bg-[#FAFAFA] dark:bg-[#18181B]"
+                            : "border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#18181B] hover:border-neutral-400 dark:hover:border-neutral-600"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <h4 className="text-sm font-medium text-[#111111] dark:text-[#FAFAFA] line-clamp-2 leading-snug">
+                              {deck.title}
+                            </h4>
+                            {isActive && (
+                              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                Currently studying
+                              </span>
+                            )}
+                          </div>
                           <button
                             type="button"
-                            onClick={() => handleSelectDeckToStudy(deck)}
-                            className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4 text-left cursor-pointer"
-                          >
-                            <span
-                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${colors.bg} ${colors.text} ${colors.border}`}
-                            >
-                              <Layers className="h-5 w-5" />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-[15px] font-bold leading-snug text-text-primary line-clamp-2 wrap-break-word">
-                                {deck.title}
-                              </span>
-                              <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-text-muted">
-                                <span>{getCardCount(deck)} cards</span>
-                                <span aria-hidden>·</span>
-                                <span>{getQuizCount(deck)} quiz</span>
-                                <span aria-hidden>·</span>
-                                <span className={`font-semibold ${colors.text}`}>{folder.name}</span>
-                              </span>
-                              {isActive && (
-                                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-steel">
-                                  <CheckCircle2 className="h-3.5 w-3.5" />
-                                  Currently studying
-                                </span>
-                              )}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setOpenMenuDeck(menuOpen ? null : deck.title)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuDeck(menuOpen ? null : deck.title);
+                            }}
                             aria-label={`More actions for ${deck.title}`}
                             aria-expanded={menuOpen}
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-muted hover:bg-surface-subtle hover:text-text-primary transition cursor-pointer"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 hover:text-[#111111] dark:hover:text-[#FAFAFA] transition-colors cursor-pointer"
                           >
-                            <MoreVertical className="h-5 w-5" />
+                            <MoreVertical className="h-4 w-4" />
                           </button>
+                        </div>
+
+                        <div className="pt-3 mt-3 border-t border-neutral-200/80 dark:border-neutral-800/80 flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs tabular-nums text-neutral-500">
+                            {getCardCount(deck)} cards · {getQuizCount(deck)} quiz
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-500">
+                              {folder.name}
+                            </span>
+                            <span className="font-mono text-[11px] font-medium text-neutral-400 group-hover:text-[#111111] dark:group-hover:text-[#FAFAFA] transition-colors">
+                              Study &rarr;
+                            </span>
+                          </div>
                         </div>
 
                         {menuOpen && (
                           <>
-                            <div className="fixed inset-0 z-30" onClick={() => setOpenMenuDeck(null)} />
-                            <div className="absolute right-2 top-14 z-40 w-56 rounded-lg border border-border-default bg-surface-raised p-1.5 shadow-md rv-pop">
+                            <div
+                              className="fixed inset-0 z-30"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenMenuDeck(null);
+                              }}
+                            />
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-2 top-11 z-40 w-52 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111113] p-1.5 shadow-lg rv-pop"
+                            >
                               {[
                                 {
                                   label: "Study now",
@@ -2662,10 +2699,10 @@ Subnet Mask: A 32-bit number used in IPv4 to divide an IP address into network a
                             </div>
                           </>
                         )}
-                      </li>
+                      </div>
                     );
                   })}
-                </ul>
+                </div>
               )}
             </div>
           </section>
